@@ -1,40 +1,46 @@
 import { PlayLeetcodeLanding } from "@/components/leetcode-arena/play-landing";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
+import { Space_Grotesk, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 
-const syne = Syne({
+const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-arena-display",
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700"],
 });
 
-const dmSans = DM_Sans({
+const body = IBM_Plex_Sans({
   subsets: ["latin"],
   variable: "--font-arena-body",
   weight: ["400", "500", "600", "700"],
 });
 
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-arena-mono",
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "LeetCode Arena — Pair grind with live video | Mentr",
+  title: "Doom Arena — Live LeetCode grind | Mentr",
   description:
-    "Create a shareable room, join with a 6-character code, get a random LeetCode problem, and solve together over video and screen share.",
+    "Latveria-green pair rooms: join with a code, countdown, generate a LeetCode problem, share screens, solve live.",
   alternates: { canonical: "/playleetcode" },
   openGraph: {
-    title: "LeetCode Arena | Mentr",
-    description: "Meet-style rooms for grinding LeetCode together.",
+    title: "Doom Arena | Mentr",
+    description: "HackerRank grit. Live cams. One problem. No mercy.",
     url: "/playleetcode",
   },
 };
 
 export default function PlayLeetcodePage() {
   return (
-    <div className={`${syne.variable} ${dmSans.variable} font-[family-name:var(--font-arena-body)]`}>
+    <div className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "WebApplication",
-          name: "Mentr LeetCode Arena",
+          name: "Mentr Doom Arena",
           applicationCategory: "EducationalApplication",
           offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
           description:

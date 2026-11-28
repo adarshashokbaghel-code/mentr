@@ -3,44 +3,59 @@
 import { useAuth } from "@/components/auth/auth-provider";
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
-import { cn } from "@/lib/utils";
-import { ArrowRight, Monitor, Share2, Users, Video } from "lucide-react";
+import "@/components/leetcode-arena/arena-theme.css";
+import { ArrowRight, Crosshair, Eye, Lock, Monitor, Terminal, Users, Zap } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 const STEPS = [
   {
+    n: "01",
     icon: Users,
-    title: "Create or join",
-    text: "Get a 6-character code. Invite up to 3 people — start when at least 2 are in.",
+    title: "Assemble",
+    text: "Host drops a 6-character code. Two enter. The room arms itself.",
   },
   {
-    icon: Video,
-    title: "Meet face to face",
-    text: "Camera tiles like a call. When you are ready, the host hits Start.",
+    n: "02",
+    icon: Crosshair,
+    title: "Lock target",
+    text: "Countdown. Generate. We hunt a LeetCode problem and pin it for everyone.",
   },
   {
-    icon: Share2,
-    title: "Same LeetCode problem",
-    text: "A random question unlocks for everyone. Open it, share your screen, solve together.",
+    n: "03",
+    icon: Eye,
+    title: "Share & grind",
+    text: "Grant screen share, open the question, float your cam — solve under watch.",
   },
+];
+
+const PILLARS = [
+  { k: "WebRTC", v: "Live cams + screen" },
+  { k: "Realtime", v: "Supabase signaling" },
+  { k: "Vercel", v: "Hobby-ready deploy" },
+  { k: "Mesh", v: "2–3 peers / room" },
 ];
 
 export function PlayLeetcodeLanding() {
   const { user, loading, openRoleChooser } = useAuth();
-  const stageRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const tiles = el.querySelectorAll<HTMLElement>("[data-tile]");
-    tiles.forEach((tile, i) => {
-      tile.animate(
+    const root = heroRef.current;
+    if (!root) return;
+    const nodes = root.querySelectorAll<HTMLElement>("[data-rise]");
+    nodes.forEach((node, i) => {
+      node.animate(
         [
-          { transform: "translateY(10px)", opacity: 0.4 },
-          { transform: "translateY(0)", opacity: 1 },
+          { opacity: 0, transform: "translateY(18px)" },
+          { opacity: 1, transform: "translateY(0)" },
         ],
-        { duration: 700, delay: 120 * i, fill: "forwards", easing: "cubic-bezier(.2,.8,.2,1)" },
+        {
+          duration: 650,
+          delay: 90 * i,
+          fill: "forwards",
+          easing: "cubic-bezier(.16,1,.3,1)",
+        },
       );
     });
   }, []);
@@ -54,112 +69,177 @@ export function PlayLeetcodeLanding() {
   }
 
   return (
-    <div className="arena-landing min-h-screen bg-[#071018] text-[#e8f0e4]">
+    <div className="arena-root arena-landing min-h-screen">
       <Navbar />
       <main>
-        <section className="relative isolate min-h-[100dvh] overflow-hidden">
+        {/* HERO — brand first, one composition */}
+        <section ref={heroRef} className="relative isolate min-h-[100dvh] overflow-hidden">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 80% 60% at 70% 20%, rgba(184,242,110,0.16), transparent 55%), radial-gradient(ellipse 50% 40% at 10% 80%, rgba(56,189,248,0.1), transparent 50%), linear-gradient(180deg, #071018 0%, #0b1520 100%)",
+                "radial-gradient(ellipse 70% 55% at 78% 12%, rgba(57,255,120,0.22), transparent 55%), radial-gradient(ellipse 45% 40% at 8% 88%, rgba(10,92,50,0.35), transparent 50%), linear-gradient(180deg, #010503 0%, #041108 55%, #020805 100%)",
             }}
+          />
+          <div aria-hidden className="arena-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+          <div aria-hidden className="arena-scan absolute inset-0 opacity-40" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 top-24 h-[420px] w-[420px] rounded-full border border-[rgba(57,255,120,0.12)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.35]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(232,240,228,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(232,240,228,0.04) 1px, transparent 1px)",
-              backgroundSize: "48px 48px",
-              maskImage: "radial-gradient(ellipse at center, black 20%, transparent 75%)",
-            }}
+            className="pointer-events-none absolute -right-8 top-40 h-[280px] w-[280px] rounded-full border border-[rgba(57,255,120,0.2)]"
+            style={{ animation: "arena-pulse-ring 3.2s ease-out infinite" }}
           />
 
-          <div className="relative mx-auto flex min-h-[100dvh] max-w-6xl flex-col justify-center px-5 pb-20 pt-28 sm:px-8">
-            <p className="font-[family-name:var(--font-arena-display)] text-5xl tracking-tight text-[#b8f26e] sm:text-7xl md:text-8xl">
-              Mentr
+          <div className="relative mx-auto flex min-h-[100dvh] max-w-6xl flex-col justify-end px-5 pb-16 pt-28 sm:justify-center sm:px-8 sm:pb-24">
+            <p
+              data-rise
+              className="font-mono-arena text-[11px] uppercase tracking-[0.35em] text-[var(--arena-green)] opacity-0"
+            >
+              Mentr // classified ops
             </p>
-            <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-arena-display)] text-3xl leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
-              LeetCode Arena
+            <h1
+              data-rise
+              className="font-display mt-4 max-w-4xl text-5xl font-extrabold leading-[0.92] tracking-tight text-[var(--arena-green)] opacity-0 sm:text-7xl md:text-8xl"
+            >
+              DOOM
+              <span className="block text-white">ARENA</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base text-white/65 sm:text-lg">
-              Pair up on a random LeetCode problem over live video and screen share — Meet-style rooms with WebRTC in the browser and Supabase Realtime signaling (works on free Vercel).
+            <p
+              data-rise
+              className="mt-2 font-display text-xl font-semibold tracking-wide text-white/80 opacity-0 sm:text-2xl"
+            >
+              LeetCode. Live. No mercy.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={enterArena}
-                disabled={loading}
-                className="inline-flex items-center gap-2 rounded-full bg-[#b8f26e] px-6 py-3.5 text-sm font-semibold text-[#102010] transition hover:bg-[#c8ff86]"
-              >
+            <p data-rise className="mt-5 max-w-lg text-sm leading-relaxed text-[var(--arena-muted)] opacity-0 sm:text-base">
+              Pair rooms with face cams, full screen share, and one random problem. Green terminal
+              discipline — HackerRank grit, Latveria precision.
+            </p>
+
+            <div data-rise className="mt-8 flex flex-wrap items-center gap-3 opacity-0">
+              <button type="button" onClick={enterArena} disabled={loading} className="arena-btn-primary">
                 Enter arena <ArrowRight className="h-4 w-4" />
               </button>
-              <Link
-                href="#how"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white/75 hover:bg-white/5"
-              >
-                How it works
+              <Link href="#protocol" className="arena-btn-ghost">
+                <Terminal className="h-3.5 w-3.5" /> Protocol
               </Link>
             </div>
 
-            <div ref={stageRef} className="relative mt-14 grid max-w-3xl grid-cols-3 gap-3 sm:gap-4">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  data-tile
-                  className={cn(
-                    "aspect-[4/3] rounded-2xl border border-white/10 bg-[#0f1822] opacity-0 shadow-lg",
-                    i === 1 && "translate-y-4 border-[#b8f26e]/30",
-                  )}
-                >
-                  <div className="flex h-full flex-col justify-between p-3">
-                    <div className="h-2 w-10 rounded-full bg-white/15" />
-                    <div className="flex items-end justify-between">
-                      <div className="h-8 w-8 rounded-full bg-[#b8f26e]/25" />
-                      {i === 1 ? <Monitor className="h-4 w-4 text-[#b8f26e]/70" /> : <Video className="h-4 w-4 text-white/30" />}
+            {/* Full-bleed stage visual — edge to edge feel via wide strip */}
+            <div
+              data-rise
+              className="relative mt-12 w-full max-w-4xl overflow-hidden border border-[var(--arena-line)] opacity-0"
+              style={{ boxShadow: "var(--arena-glow)" }}
+            >
+              <div className="flex items-center gap-2 border-b border-[var(--arena-line)] bg-[var(--arena-panel)] px-3 py-2">
+                <span className="h-2 w-2 rounded-full bg-[var(--arena-green)]" />
+                <span className="font-mono-arena text-[10px] uppercase tracking-[0.2em] text-[var(--arena-muted)]">
+                  live_feed · encrypted
+                </span>
+              </div>
+              <div className="relative grid aspect-[21/9] grid-cols-3 gap-px bg-[var(--arena-line)] sm:aspect-[2.4/1]">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="relative flex flex-col justify-between bg-[var(--arena-bg)] p-3 sm:p-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-arena text-[9px] text-[var(--arena-green)]/70">
+                        CAM_{i + 1}
+                      </span>
+                      {i === 1 ? (
+                        <Monitor className="h-3.5 w-3.5 text-[var(--arena-green)]" />
+                      ) : (
+                        <Zap className="h-3.5 w-3.5 text-white/25" />
+                      )}
                     </div>
+                    <div
+                      className="mx-auto my-2 h-10 w-10 rounded-full border border-[var(--arena-line-strong)] bg-[rgba(57,255,120,0.08)] sm:h-14 sm:w-14"
+                      style={i === 1 ? { boxShadow: "var(--arena-glow)" } : undefined}
+                    />
+                    <div className="h-1 w-1/2 bg-[rgba(57,255,120,0.25)]" />
                   </div>
-                </div>
-              ))}
+                ))}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--arena-void)] to-transparent" />
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="how" className="border-t border-white/10 px-5 py-20 sm:px-8">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="font-[family-name:var(--font-arena-display)] text-3xl text-white sm:text-4xl">
-              One room. One problem. Live.
-            </h2>
-            <p className="mt-3 max-w-2xl text-white/55">
-              No installs. Sign in, create a code, wait for your partner, start — then open LeetCode and share your editor.
+        {/* PROTOCOL */}
+        <section id="protocol" className="relative border-t border-[var(--arena-line)] px-5 py-20 sm:px-8">
+          <div className="arena-grid-bg pointer-events-none absolute inset-0 opacity-30" />
+          <div className="relative mx-auto max-w-5xl">
+            <p className="font-mono-arena text-[11px] uppercase tracking-[0.3em] text-[var(--arena-green)]">
+              // protocol
             </p>
-            <ul className="mt-12 grid gap-8 sm:grid-cols-3">
+            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+              Three beats. One kill.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm text-[var(--arena-muted)] sm:text-base">
+              Join → countdown → generate → share. No clutter. No soft UI.
+            </p>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-3">
               {STEPS.map((step) => (
-                <li key={step.title}>
-                  <step.icon className="h-5 w-5 text-[#b8f26e]" />
-                  <h3 className="mt-3 text-lg font-semibold text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/55">{step.text}</p>
+                <li key={step.n} className="arena-panel relative overflow-hidden p-5">
+                  <span className="font-mono-arena text-3xl font-bold text-[var(--arena-green)]/25">
+                    {step.n}
+                  </span>
+                  <step.icon className="mt-4 h-5 w-5 text-[var(--arena-green)]" />
+                  <h3 className="font-display mt-3 text-lg font-bold text-white">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--arena-muted)]">{step.text}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="border-t border-white/10 px-5 py-16 sm:px-8">
-          <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 rounded-3xl border border-white/10 bg-[#0d1620] px-6 py-10 sm:flex-row sm:items-center sm:px-10">
-            <div>
-              <h2 className="font-[family-name:var(--font-arena-display)] text-2xl text-white sm:text-3xl">
-                Ready to grind?
+        {/* SPECS */}
+        <section className="border-t border-[var(--arena-line)] px-5 py-16 sm:px-8">
+          <div className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-4">
+            {PILLARS.map((p) => (
+              <div key={p.k} className="arena-panel px-4 py-5">
+                <p className="font-mono-arena text-[10px] uppercase tracking-[0.25em] text-[var(--arena-green)]">
+                  {p.k}
+                </p>
+                <p className="mt-2 text-sm font-semibold text-white">{p.v}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="border-t border-[var(--arena-line)] px-5 py-16 sm:px-8">
+          <div
+            className="relative mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 overflow-hidden border border-[var(--arena-line-strong)] bg-[var(--arena-panel)] px-6 py-10 sm:flex-row sm:items-center sm:px-10"
+            style={{ boxShadow: "var(--arena-glow)" }}
+          >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40"
+              style={{
+                background:
+                  "radial-gradient(ellipse at right, rgba(57,255,120,0.25), transparent 70%)",
+              }}
+            />
+            <div className="relative">
+              <div className="flex items-center gap-2 text-[var(--arena-green)]">
+                <Lock className="h-4 w-4" />
+                <span className="font-mono-arena text-[10px] uppercase tracking-[0.3em]">
+                  clearance required
+                </span>
+              </div>
+              <h2 className="font-display mt-3 text-2xl font-bold text-white sm:text-4xl">
+                Suit up. Code dies here.
               </h2>
-              <p className="mt-2 text-sm text-white/55">Logged-in users go straight to create / join.</p>
+              <p className="mt-2 max-w-md text-sm text-[var(--arena-muted)]">
+                Sign in once. Create a code. Wait for your co-conspirator. Then generate the problem.
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={enterArena}
-              className="inline-flex items-center gap-2 rounded-full bg-[#b8f26e] px-6 py-3 text-sm font-semibold text-[#102010] hover:bg-[#c8ff86]"
-            >
+            <button type="button" onClick={enterArena} className="arena-btn-primary relative shrink-0">
               {user ? "Open arena" : "Sign in & enter"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
