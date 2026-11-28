@@ -62,9 +62,12 @@ export function useOpponentPip() {
       <style>
         * { box-sizing: border-box; margin: 0; }
         html, body { height: 100%; background: #0a0f14; color: #fff; font-family: system-ui, sans-serif; }
-        .wrap { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 6px; }
-        .grid { display: flex; flex: 1; gap: 6px; min-height: 0; }
-        .tile { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 10px; background: #121a22; border: 1px solid rgba(255,255,255,.12); }
+        .wrap { display: flex; flex-direction: column; gap: 6px; height: 100%; max-height: 100%; padding: 6px; overflow: auto; overscroll-behavior: contain; }
+        .grid { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-height: 0; }
+        @media (min-width: 420px) {
+          .grid.both-row { flex-direction: row; }
+        }
+        .tile { position: relative; flex: 1 1 auto; min-width: 0; min-height: 120px; max-height: min(52vh, 420px); overflow: hidden; border-radius: 4px; background: #0a1a10; border: 1px solid rgba(57,255,120,.22); }
         .tile.screen {
           display: flex;
           align-items: center;
@@ -179,7 +182,7 @@ export function useOpponentPip() {
     } else {
       const { view, self } = mode;
       const grid = doc.createElement("div");
-      grid.className = "grid";
+      grid.className = view.mode === "both" ? "grid both-row" : "grid";
 
       if (view.mode === "camera" || view.mode === "both") {
         grid.appendChild(addTile(view.camera, `${view.name} · cam`));
@@ -191,8 +194,7 @@ export function useOpponentPip() {
 
       if (self?.stream) {
         const strip = doc.createElement("div");
-        strip.style.height = "72px";
-        strip.style.flexShrink = "0";
+        strip.style.cssText = "height:72px;max-height:72px;flex-shrink:0;min-height:72px";
         strip.appendChild(addTile(self.stream, "You", { mirror: true }));
         wrap.appendChild(strip);
       }
@@ -367,23 +369,48 @@ export function useOpponentPip() {
     [ensureWindow, paint],
   );
 
+  /** Update <video srcObject> without tearing down the PiP DOM (avoids lag). */
+  const patchVideos = useCallback((win: Window, streams: (MediaStream | null)[]) => {
+    const videos = win.document.querySelectorAll("video");
+    streams.forEach((stream, i) => {
+      const video = videos[i];
+      if (!video || !stream) return;
+      if (video.srcObject !== stream) video.srcObject = stream;
+    });
+  }, []);
+
   const syncFeeds = useCallback(
     (feeds: PipFeed[], opponents?: PipOpponentAction[]) => {
       const win = pipWin.current;
       const cur = modeRef.current;
       if (!win || win.closed || !cur) return;
       if (cur.kind === "self") {
-        paint(win, {
-          kind: "self",
-          feeds,
-          opponents: opponents ?? cur.opponents,
-        });
+        const nextOpponents = opponents ?? cur.opponents;
+        const sameStructure =
+          cur.opponents.length === nextOpponents.length &&
+          cur.opponents.every((o, i) => o.peerId === nextOpponents[i]?.peerId);
+        modeRef.current = { kind: "self", feeds, opponents: nextOpponents };
+        if (sameStructure && win.document.querySelector("video")) {
+          const self = feeds.find((f) => f.mirror) || feeds[0];
+          patchVideos(win, [self?.stream ?? null]);
+          return;
+        }
+        paint(win, { kind: "self", feeds, opponents: nextOpponents });
       } else {
         const self = feeds.find((f) => f.mirror) || null;
+        modeRef.current = { kind: "opponent", view: cur.view, self };
+        const streams: (MediaStream | null)[] = [];
+        if (cur.view.mode === "camera" || cur.view.mode === "both") streams.push(cur.view.camera);
+        if (cur.view.mode === "screen" || cur.view.mode === "both") streams.push(cur.view.screen);
+        if (self?.stream) streams.push(self.stream);
+        if (win.document.querySelector("video")) {
+          patchVideos(win, streams);
+          return;
+        }
         paint(win, { kind: "opponent", view: cur.view, self });
       }
     },
-    [paint],
+    [paint, patchVideos],
   );
 
   const syncOpponentView = useCallback(
@@ -392,9 +419,19 @@ export function useOpponentPip() {
       const cur = modeRef.current;
       if (!win || win.closed || !cur || cur.kind !== "opponent") return;
       if (cur.view.peerId !== view.peerId) return;
-      paint(win, { kind: "opponent", view: { ...view, mode: cur.view.mode }, self: selfFeed });
+      const next = { ...view, mode: cur.view.mode };
+      modeRef.current = { kind: "opponent", view: next, self: selfFeed };
+      if (cur.view.mode === next.mode && win.document.querySelector("video")) {
+        const streams: (MediaStream | null)[] = [];
+        if (next.mode === "camera" || next.mode === "both") streams.push(next.camera);
+        if (next.mode === "screen" || next.mode === "both") streams.push(next.screen);
+        if (selfFeed?.stream) streams.push(selfFeed.stream);
+        patchVideos(win, streams);
+        return;
+      }
+      paint(win, { kind: "opponent", view: next, self: selfFeed });
     },
-    [paint],
+    [paint, patchVideos],
   );
 
   const closePip = useCallback(async () => {

@@ -2,6 +2,8 @@
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { ArenaRoom } from "@/components/leetcode-arena/arena-room";
+import "@/components/leetcode-arena/arena-theme.css";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 
 export function ArenaShell() {
@@ -9,28 +11,33 @@ export function ArenaShell() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#0a0f14] text-white/50">
-        Loading…
+      <div className="arena-root flex min-h-[100dvh] items-center justify-center">
+        <p className="font-mono-arena text-xs uppercase tracking-[0.3em] text-[var(--arena-green)]">
+          Booting arena…
+        </p>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[#0a0f14] px-5 text-center text-white">
-        <h1 className="font-[family-name:var(--font-arena-display)] text-3xl">Sign in to enter the arena</h1>
-        <p className="max-w-md text-sm text-white/55">
-          Create or join a room with a shareable code. Signaling runs on Supabase Realtime — works on free Vercel.
-          Cameras &amp; screen share use WebRTC in your browser.
+      <div className="arena-root relative flex min-h-[100dvh] flex-col items-center justify-center gap-5 px-5 text-center">
+        <div className="arena-grid-bg pointer-events-none absolute inset-0 opacity-40" />
+        <Lock className="relative h-6 w-6 text-[var(--arena-green)]" />
+        <h1 className="font-display relative text-3xl font-bold text-white sm:text-4xl">
+          Clearance required
+        </h1>
+        <p className="relative max-w-md text-sm text-[var(--arena-muted)]">
+          Sign in to create or join a Doom Arena room. Cams and screen share run in your browser.
         </p>
         <button
           type="button"
           onClick={() => openRoleChooser("/leetcode-arena")}
-          className="rounded-full bg-[#b8f26e] px-6 py-3 text-sm font-semibold text-[#102010]"
+          className="arena-btn-primary relative"
         >
           Sign in
         </button>
-        <Link href="/playleetcode" className="text-sm text-white/45 hover:text-white">
+        <Link href="/playleetcode" className="relative text-xs text-[var(--arena-muted)] hover:text-[var(--arena-green)]">
           ← Back to landing
         </Link>
       </div>
@@ -41,12 +48,14 @@ export function ArenaShell() {
     user.profile?.name || user.parentProfile?.name || user.email.split("@")[0] || "Player";
 
   return (
-    <ArenaRoom
-      userId={user.id}
-      displayName={displayName}
-      onExit={() => {
-        window.location.href = "/playleetcode";
-      }}
-    />
+    <div className="arena-root min-h-[100dvh]">
+      <ArenaRoom
+        userId={user.id}
+        displayName={displayName}
+        onExit={() => {
+          window.location.href = "/playleetcode";
+        }}
+      />
+    </div>
   );
 }

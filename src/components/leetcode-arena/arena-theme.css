@@ -1,0 +1,139 @@
+/* Latveria / HackerRank arena — toxic green on void black */
+.arena-root {
+  --arena-void: #010503;
+  --arena-bg: #041108;
+  --arena-panel: #0a1a10;
+  --arena-panel-2: #0d2216;
+  --arena-line: rgba(57, 255, 120, 0.18);
+  --arena-line-strong: rgba(57, 255, 120, 0.45);
+  --arena-green: #39ff78;
+  --arena-green-dim: #1db954;
+  --arena-green-deep: #0a5c32;
+  --arena-ink: #03140a;
+  --arena-text: #e8ffef;
+  --arena-muted: rgba(200, 255, 220, 0.55);
+  --arena-danger: #ff5c5c;
+  --arena-glow: 0 0 40px rgba(57, 255, 120, 0.18);
+  color: #e8ffef;
+  background: var(--arena-void);
+  font-family: var(--font-arena-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+.arena-root .font-display {
+  font-family: var(--font-arena-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.arena-root .font-mono-arena {
+  font-family: var(--font-arena-mono), ui-monospace, monospace;
+}
+
+.arena-grid-bg {
+  background-image:
+    linear-gradient(rgba(57, 255, 120, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 120, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.arena-scan {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+  pointer-events: none;
+}
+
+@keyframes arena-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes arena-countdown-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes arena-search-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.arena-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 2px;
+  background: var(--arena-green);
+  color: var(--arena-ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 0.85rem 1.5rem;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--arena-glow);
+}
+
+.arena-btn-primary:hover:not(:disabled) {
+  background: #5dff94;
+  transform: translateY(-1px);
+}
+
+.arena-btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.arena-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 2px;
+  border: 1px solid var(--arena-line);
+  color: var(--arena-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.15rem;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.arena-btn-ghost:hover {
+  border-color: var(--arena-line-strong);
+  color: var(--arena-green);
+  background: rgba(57, 255, 120, 0.06);
+}
+
+.arena-panel {
+  border: 1px solid var(--arena-line);
+  background: linear-gradient(160deg, var(--arena-panel) 0%, #06140c 100%);
+  border-radius: 2px;
+}

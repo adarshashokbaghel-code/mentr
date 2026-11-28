@@ -17,9 +17,10 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type PopupMode = "camera" | "screen" | "both";
+type LobbyBeat = "waiting" | "countdown" | "armed" | "searching";
 
 export function ArenaRoom({
   userId,
@@ -44,15 +45,20 @@ export function ArenaRoom({
   });
 
   const [joinCode, setJoinCode] = useState("");
-  const [maxPeers, setMaxPeers] = useState<2 | 3>(3);
+  const [maxPeers, setMaxPeers] = useState<2 | 3>(2);
   const [copied, setCopied] = useState(false);
   const [problemDocked, setProblemDocked] = useState(false);
   const [openingQuestion, setOpeningQuestion] = useState(false);
+  const [lobbyBeat, setLobbyBeat] = useState<LobbyBeat>("waiting");
+  const [countdown, setCountdown] = useState(5);
   const [activeOpponentView, setActiveOpponentView] = useState<{
     peerId: string;
     mode: PopupMode;
   } | null>(null);
   const pip = useOpponentPip();
+  const countdownKeyRef = useRef<string | null>(null);
+  const lobbyBeatRef = useRef(lobbyBeat);
+  lobbyBeatRef.current = lobbyBeat;
 
   useEffect(() => {
     void webrtc.startCamera();
@@ -66,7 +72,43 @@ export function ArenaRoom({
   const room = signaling.room;
   const selfId = signaling.peerId;
   const isHost = room?.hostId === selfId;
-  const canStart = Boolean(room && isHost && room.phase === "lobby" && room.peers.length >= room.minPeers);
+  const phase = room?.phase;
+  const minPeers = room?.minPeers ?? 2;
+  const peerCount = room?.peers.length ?? 0;
+  const rosterReady = Boolean(room && peerCount >= minPeers && phase === "lobby");
+  const rosterKey = room
+    ? `${room.code}:${room.peers.map((p) => p.id).sort().join(",")}`
+    : "";
+
+  // Both joined → countdown 5 → armed (Generate). Stable deps so presence churn doesn't reset.
+  useEffect(() => {
+    if (phase !== "lobby") {
+      countdownKeyRef.current = null;
+      setLobbyBeat("waiting");
+      return;
+    }
+    if (!rosterReady) {
+      countdownKeyRef.current = null;
+      setLobbyBeat("waiting");
+      return;
+    }
+    if (lobbyBeatRef.current === "searching") return;
+    if (countdownKeyRef.current === rosterKey) return;
+
+    countdownKeyRef.current = rosterKey;
+    setLobbyBeat("countdown");
+    setCountdown(5);
+    let n = 5;
+    const id = window.setInterval(() => {
+      n -= 1;
+      setCountdown(n);
+      if (n <= 0) {
+        window.clearInterval(id);
+        setLobbyBeat("armed");
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [phase, rosterReady, rosterKey]);
 
   const selfPipFeeds = useMemo(
     () =>
@@ -97,35 +139,34 @@ export function ArenaRoom({
   } = pip;
 
   useEffect(() => {
-    if (!pipActive) return;
-    if (activeOpponentView) {
-      const peerId = activeOpponentView.peerId;
-      const remote = webrtc.remotes.find((r) => r.peerId === peerId);
-      syncOpponentView(
-        {
-          peerId,
-          name: room?.peers.find((p) => p.id === peerId)?.name || "Opponent",
-          mode: activeOpponentView.mode,
-          camera: peerId === selfId ? webrtc.localCamera : remote?.camera || null,
-          screen: peerId === selfId ? webrtc.localScreen : remote?.screen || null,
-        },
-        selfPipFeeds[0] || null,
-      );
-      return;
-    }
+    if (!pipActive || activeOpponentView) return;
     syncFeeds(selfPipFeeds, pipOpponents);
+  }, [pipActive, activeOpponentView, selfPipFeeds, pipOpponents, syncFeeds]);
+
+  useEffect(() => {
+    if (!pipActive || !activeOpponentView) return;
+    const peerId = activeOpponentView.peerId;
+    const remote = webrtc.remotes.find((r) => r.peerId === peerId);
+    syncOpponentView(
+      {
+        peerId,
+        name: room?.peers.find((p) => p.id === peerId)?.name || "Opponent",
+        mode: activeOpponentView.mode,
+        camera: peerId === selfId ? webrtc.localCamera : remote?.camera || null,
+        screen: peerId === selfId ? webrtc.localScreen : remote?.screen || null,
+      },
+      selfPipFeeds[0] || null,
+    );
   }, [
     pipActive,
     activeOpponentView,
-    selfPipFeeds,
-    pipOpponents,
-    syncFeeds,
     syncOpponentView,
     webrtc.remotes,
     webrtc.localCamera,
     webrtc.localScreen,
     room?.peers,
     selfId,
+    selfPipFeeds,
   ]);
 
   const openFloatingPeerView = useCallback(
@@ -174,6 +215,25 @@ export function ArenaRoom({
     await openPip(selfPipFeeds, pipOpponents);
   }, [openPip, selfPipFeeds, pipOpponents]);
 
+  const dismissOverlaps = useCallback(async () => {
+    setActiveOpponentView(null);
+    await closePip();
+  }, [closePip]);
+
+  // Leave tab → float cams. Return to arena → close popup overlaps.
+  useEffect(() => {
+    if (room?.phase !== "live" || !problemDocked) return;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") {
+        void popOutSelfCam();
+      } else {
+        void dismissOverlaps();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [dismissOverlaps, popOutSelfCam, problemDocked, room?.phase]);
+
   async function copyCode() {
     if (!room) return;
     try {
@@ -190,18 +250,19 @@ export function ArenaRoom({
     return room?.peers.find((p) => p.id === id)?.name || "Player";
   }
 
-  /**
-   * Open question CTA (same click gesture):
-   * 1) float YOUR camera only (+ opponent Cam/Screen/Both buttons)
-   * 2) browser share picker (prefer full screen / monitor)
-   * 3) open LeetCode
-   */
+  async function generateProblem() {
+    if (!isHost || lobbyBeat !== "armed") return;
+    setLobbyBeat("searching");
+    await new Promise((r) => window.setTimeout(r, 1800));
+    setProblemDocked(false);
+    await signaling.startRoom();
+  }
+
   async function openQuestion(url: string) {
     if (openingQuestion) return;
     setOpeningQuestion(true);
     setProblemDocked(true);
     try {
-      // PiP first so Document PiP still has user activation
       await openPip(selfPipFeeds, pipOpponents);
       if (!webrtc.localScreen) {
         await webrtc.startScreen();
@@ -212,25 +273,27 @@ export function ArenaRoom({
     }
   }
 
-  // Keep self-cam PiP when leaving the arena tab (after problem is docked / sharing).
-  useEffect(() => {
-    if (room?.phase !== "live" || !problemDocked) return;
-    const onVis = () => {
-      if (document.visibilityState === "hidden") void popOutSelfCam();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, [popOutSelfCam, problemDocked, room?.phase]);
-
   if (!room) {
     return (
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-10">
+      <div className="relative mx-auto flex w-full max-w-lg flex-col gap-5 px-4 py-12">
+        <div className="arena-grid-bg pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative text-center">
+          <p className="font-mono-arena text-[10px] uppercase tracking-[0.35em] text-[var(--arena-green)]">
+            Doom Arena
+          </p>
+          <h1 className="font-display mt-2 text-3xl font-bold text-white">Deploy a room</h1>
+        </div>
         {signaling.joining ? (
-          <p className="text-center text-sm text-white/55">Connecting to room…</p>
+          <p className="relative text-center font-mono-arena text-xs text-[var(--arena-muted)]">
+            Linking channel…
+          </p>
         ) : null}
-        <div className="rounded-2xl border border-white/10 bg-[#121a22] p-6 shadow-xl">
-          <h2 className="font-[family-name:var(--font-arena-display)] text-2xl text-white">Create a room</h2>
-          <p className="mt-1 text-sm text-white/55">Share a 6-character code. Min 2 players, max {maxPeers}.</p>
+
+        <div className="arena-panel relative p-6">
+          <h2 className="font-display text-xl font-bold text-white">Create</h2>
+          <p className="mt-1 text-sm text-[var(--arena-muted)]">
+            6-character code · min 2 · max {maxPeers}
+          </p>
           <div className="mt-4 flex gap-2">
             {([2, 3] as const).map((n) => (
               <button
@@ -238,8 +301,10 @@ export function ArenaRoom({
                 type="button"
                 onClick={() => setMaxPeers(n)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium transition",
-                  maxPeers === n ? "bg-[#b8f26e] text-[#102010]" : "bg-white/8 text-white/70 hover:bg-white/12",
+                  "border px-4 py-2 font-mono-arena text-xs uppercase tracking-wider transition",
+                  maxPeers === n
+                    ? "border-[var(--arena-green)] bg-[var(--arena-green)] text-[var(--arena-ink)]"
+                    : "border-[var(--arena-line)] text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]",
                 )}
               >
                 Max {n}
@@ -250,35 +315,45 @@ export function ArenaRoom({
             type="button"
             disabled={!signaling.connected}
             onClick={() => void signaling.createRoom(maxPeers)}
-            className="mt-5 w-full rounded-full bg-[#b8f26e] py-3 text-sm font-semibold text-[#102010] transition hover:bg-[#c8ff86] disabled:opacity-50"
+            className="arena-btn-primary mt-5 w-full"
           >
             {signaling.connected ? "Create room" : "Connecting…"}
           </button>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#121a22] p-6 shadow-xl">
-          <h2 className="font-[family-name:var(--font-arena-display)] text-2xl text-white">Join a room</h2>
-          <p className="mt-1 text-sm text-white/55">Enter the host’s shareable code.</p>
+        <div className="arena-panel relative p-6">
+          <h2 className="font-display text-xl font-bold text-white">Join</h2>
+          <p className="mt-1 text-sm text-[var(--arena-muted)]">Enter the host code.</p>
           <input
             value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+            onChange={(e) =>
+              setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))
+            }
             placeholder="ABC123"
-            className="mt-4 w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 font-mono text-lg tracking-[0.35em] text-white outline-none focus:border-[#b8f26e]/50"
+            className="mt-4 w-full border border-[var(--arena-line)] bg-black/40 px-4 py-3 font-mono-arena text-lg tracking-[0.4em] text-[var(--arena-green)] outline-none focus:border-[var(--arena-green)]"
           />
           <button
             type="button"
             disabled={!signaling.connected || joinCode.length !== 6}
             onClick={() => void signaling.joinRoom(joinCode)}
-            className="mt-4 w-full rounded-full border border-white/20 py-3 text-sm font-semibold text-white transition hover:bg-white/8 disabled:opacity-50"
+            className="arena-btn-ghost mt-4 w-full justify-center"
           >
             Join room
           </button>
         </div>
 
-        {signaling.error ? <p className="text-center text-sm text-[#ffb4a2]">{signaling.error}</p> : null}
-        {webrtc.mediaError ? <p className="text-center text-sm text-[#ffb4a2]">{webrtc.mediaError}</p> : null}
+        {signaling.error ? (
+          <p className="text-center text-sm text-[var(--arena-danger)]">{signaling.error}</p>
+        ) : null}
+        {webrtc.mediaError ? (
+          <p className="text-center text-sm text-[var(--arena-danger)]">{webrtc.mediaError}</p>
+        ) : null}
 
-        <button type="button" onClick={onExit} className="text-sm text-white/45 hover:text-white">
+        <button
+          type="button"
+          onClick={onExit}
+          className="text-center text-xs text-[var(--arena-muted)] hover:text-[var(--arena-green)]"
+        >
           ← Back
         </button>
       </div>
@@ -286,68 +361,77 @@ export function ArenaRoom({
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col bg-[#0a0f14] text-white">
-      <header className="relative z-20 flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
+    <div className="relative flex min-h-[100dvh] flex-col">
+      <header className="relative z-20 flex flex-wrap items-center gap-3 border-b border-[var(--arena-line)] bg-[var(--arena-bg)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-[#b8f26e]" />
-          <span className="font-mono text-lg tracking-[0.3em] text-[#b8f26e]">{room.code}</span>
-          <button type="button" onClick={() => void copyCode()} className="rounded-full bg-white/8 p-1.5 hover:bg-white/12" title="Copy code">
+          <Users className="h-4 w-4 text-[var(--arena-green)]" />
+          <span className="font-mono-arena text-lg tracking-[0.28em] text-[var(--arena-green)]">
+            {room.code}
+          </span>
+          <button
+            type="button"
+            onClick={() => void copyCode()}
+            className="border border-[var(--arena-line)] p-1.5 text-[var(--arena-muted)] hover:border-[var(--arena-green)] hover:text-[var(--arena-green)]"
+            title="Copy code"
+          >
             <Copy className="h-3.5 w-3.5" />
           </button>
-          {copied ? <span className="text-xs text-white/50">Copied</span> : null}
+          {copied ? <span className="font-mono-arena text-[10px] text-[var(--arena-muted)]">COPIED</span> : null}
         </div>
-        <span className="text-xs text-white/45">
-          {room.peers.length}/{room.maxPeers} · {room.phase === "lobby" ? "Waiting" : "Live"}
+        <span className="font-mono-arena text-[10px] uppercase tracking-[0.2em] text-[var(--arena-muted)]">
+          {room.peers.length}/{room.maxPeers} · {room.phase === "lobby" ? lobbyBeat : "live"}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {room.phase === "live" ? (
             <button
               type="button"
-              onClick={() => void (pipActive ? closePip() : popOutSelfCam())}
+              onClick={() => void (pipActive ? dismissOverlaps() : popOutSelfCam())}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
+                "inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider",
                 pipActive
-                  ? "bg-[#b8f26e]/20 text-[#b8f26e]"
-                  : "bg-white/8 text-white/80 hover:bg-white/12",
+                  ? "border-[var(--arena-green)] text-[var(--arena-green)]"
+                  : "border-[var(--arena-line)] text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]",
               )}
-              title="Float your camera over LeetCode"
             >
               <PictureInPicture2 className="h-3.5 w-3.5" />
-              {pipActive ? "Hide my cam" : "My cam popup"}
+              {pipActive ? "Hide cam" : "My cam"}
             </button>
           ) : null}
           {webrtc.localScreen ? (
             <button
               type="button"
               onClick={() => webrtc.stopScreen()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ff6b4a]/20 px-3 py-1.5 text-xs font-medium text-[#ffb4a2]"
+              className="inline-flex items-center gap-1.5 border border-[var(--arena-danger)]/40 px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider text-[var(--arena-danger)]"
             >
               <MonitorOff className="h-3.5 w-3.5" /> Stop share
             </button>
-          ) : (
+          ) : room.phase === "live" ? (
             <button
               type="button"
               onClick={() => void webrtc.startScreen()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1.5 text-xs font-medium text-white/80 hover:bg-white/12"
+              className="inline-flex items-center gap-1.5 border border-[var(--arena-line)] px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]"
             >
-              <MonitorUp className="h-3.5 w-3.5" /> Share screen
+              <MonitorUp className="h-3.5 w-3.5" /> Share
             </button>
-          )}
+          ) : null}
           <button
             type="button"
             onClick={() => {
-              void closePip();
+              void dismissOverlaps();
               void signaling.leaveRoom();
               webrtc.stopScreen();
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/12"
+            className="inline-flex items-center gap-1.5 border border-[var(--arena-line)] px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider text-[var(--arena-muted)] hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" /> Leave
           </button>
         </div>
       </header>
+
       {pipError ? (
-        <p className="bg-[#3a1a12] px-4 py-1.5 text-center text-[11px] text-[#ffb4a2]">{pipError}</p>
+        <p className="bg-[#2a120e] px-4 py-1.5 text-center font-mono-arena text-[11px] text-[#ffb4a2]">
+          {pipError}
+        </p>
       ) : null}
 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -357,13 +441,11 @@ export function ArenaRoom({
             selfId={selfId}
             localCamera={webrtc.localCamera}
             remotes={webrtc.remotes}
-            canStart={canStart}
             isHost={isHost}
             minPeers={room.minPeers}
-            onStart={() => {
-              setProblemDocked(false);
-              void signaling.startRoom();
-            }}
+            beat={lobbyBeat}
+            countdown={countdown}
+            onGenerate={() => void generateProblem()}
           />
         ) : (
           <LiveStage
@@ -384,12 +466,12 @@ export function ArenaRoom({
       </div>
 
       {signaling.error ? (
-        <p className="absolute bottom-16 left-1/2 z-30 -translate-x-1/2 rounded-full bg-[#3a1a12] px-4 py-2 text-xs text-[#ffb4a2]">
+        <p className="absolute bottom-16 left-1/2 z-30 -translate-x-1/2 border border-[var(--arena-danger)]/40 bg-[#2a120e] px-4 py-2 font-mono-arena text-xs text-[#ffb4a2]">
           {signaling.error}
         </p>
       ) : null}
       {webrtc.mediaError ? (
-        <p className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-full bg-[#3a1a12] px-4 py-2 text-xs text-[#ffb4a2]">
+        <p className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 border border-[var(--arena-danger)]/40 bg-[#2a120e] px-4 py-2 font-mono-arena text-xs text-[#ffb4a2]">
           {webrtc.mediaError}
         </p>
       ) : null}
@@ -402,60 +484,106 @@ function LobbyStage({
   selfId,
   localCamera,
   remotes,
-  canStart,
   isHost,
   minPeers,
-  onStart,
+  beat,
+  countdown,
+  onGenerate,
 }: {
   peers: ArenaPeer[];
   selfId: string | null;
   localCamera: MediaStream | null;
   remotes: { peerId: string; camera: MediaStream | null }[];
-  canStart: boolean;
   isHost: boolean;
   minPeers: number;
-  onStart: () => void;
+  beat: LobbyBeat;
+  countdown: number;
+  onGenerate: () => void;
 }) {
   return (
-    <div className="relative flex flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
-      <div className="grid w-full max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {peers.map((p) => {
-          const stream =
-            p.id === selfId ? localCamera : remotes.find((r) => r.peerId === p.id)?.camera || null;
-          return (
-            <VideoTile
-              key={p.id}
-              stream={stream}
-              muted={p.id === selfId}
-              mirror={p.id === selfId}
-              label={p.id === selfId ? `${p.name} (you)` : p.name}
-              className="aspect-video rounded-2xl border border-white/10"
-            />
-          );
-        })}
-      </div>
+    <div className="relative flex flex-1 flex-col overflow-y-auto">
+      <div className="arena-grid-bg pointer-events-none absolute inset-0 opacity-25" />
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 px-4 py-10">
+        <div
+          className="grid w-full gap-3"
+          style={{
+            gridTemplateColumns: `repeat(${Math.min(peers.length, 3)}, minmax(0, 1fr))`,
+          }}
+        >
+          {peers.map((p) => {
+            const stream =
+              p.id === selfId ? localCamera : remotes.find((r) => r.peerId === p.id)?.camera || null;
+            return (
+              <div key={p.id} className="arena-panel overflow-hidden">
+                <VideoTile
+                  stream={stream}
+                  muted={p.id === selfId}
+                  mirror={p.id === selfId}
+                  label={p.id === selfId ? `${p.name} (you)` : p.name}
+                  className="aspect-video w-full"
+                />
+              </div>
+            );
+          })}
+        </div>
 
-      <div className="text-center">
-        <p className="text-sm text-white/50">
-          Waiting for teammates · {peers.length}/{minPeers} minimum
-        </p>
-        {isHost ? (
-          <button
-            type="button"
-            disabled={!canStart}
-            onClick={onStart}
-            className={cn(
-              "mt-4 inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold transition",
-              canStart
-                ? "bg-[#b8f26e] text-[#102010] hover:bg-[#c8ff86]"
-                : "cursor-not-allowed bg-white/10 text-white/35",
-            )}
-          >
-            <Sparkles className="h-4 w-4" /> Generate problem
-          </button>
-        ) : (
-          <p className="mt-3 text-sm text-white/45">Waiting for the host to generate a problem…</p>
-        )}
+        <div className="text-center">
+          {beat === "waiting" ? (
+            <>
+              <p className="font-mono-arena text-[11px] uppercase tracking-[0.3em] text-[var(--arena-muted)]">
+                Awaiting squad · {peers.length}/{minPeers}
+              </p>
+              <p className="mt-2 text-sm text-[var(--arena-muted)]">
+                {isHost ? "Share the code. Countdown starts when the room fills." : "Host will generate after countdown."}
+              </p>
+            </>
+          ) : null}
+
+          {beat === "countdown" ? (
+            <div className="flex flex-col items-center gap-3">
+              <p className="font-mono-arena text-[11px] uppercase tracking-[0.3em] text-[var(--arena-green)]">
+                Squad locked · arming
+              </p>
+              <div
+                key={countdown}
+                className="font-display text-7xl font-bold text-[var(--arena-green)] sm:text-8xl"
+                style={{ animation: "arena-countdown-pop 0.45s ease-out" }}
+              >
+                {countdown}
+              </div>
+            </div>
+          ) : null}
+
+          {beat === "armed" ? (
+            <div className="flex flex-col items-center gap-4">
+              <p className="font-mono-arena text-[11px] uppercase tracking-[0.3em] text-[var(--arena-green)]">
+                Systems hot
+              </p>
+              {isHost ? (
+                <button type="button" onClick={onGenerate} className="arena-btn-primary px-10 py-4 text-sm">
+                  <Sparkles className="h-4 w-4" /> Generate problem
+                </button>
+              ) : (
+                <p className="text-sm text-[var(--arena-muted)]">Waiting for host to generate…</p>
+              )}
+            </div>
+          ) : null}
+
+          {beat === "searching" ? (
+            <div className="mx-auto w-full max-w-md overflow-hidden border border-[var(--arena-line)] bg-[var(--arena-panel)] p-8">
+              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[var(--arena-green)]" />
+              <p className="font-mono-arena mt-4 text-[11px] uppercase tracking-[0.3em] text-[var(--arena-green)]">
+                Searching LeetCode…
+              </p>
+              <div className="relative mt-5 h-1 overflow-hidden bg-[rgba(57,255,120,0.12)]">
+                <div
+                  className="absolute inset-y-0 w-1/3 bg-[var(--arena-green)]"
+                  style={{ animation: "arena-search-sweep 1.1s linear infinite" }}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -488,11 +616,11 @@ function LiveStage({
   onViewPeer: (id: string, mode: "camera" | "screen" | "both") => void;
   peerName: (id: string) => string;
 }) {
-  const [reveal, setReveal] = useState<"loading" | "ready">("loading");
+  const [reveal, setReveal] = useState<"boot" | "ready">("boot");
 
   useEffect(() => {
-    setReveal("loading");
-    const t = window.setTimeout(() => setReveal("ready"), 900);
+    setReveal("boot");
+    const t = window.setTimeout(() => setReveal("ready"), 700);
     return () => window.clearTimeout(t);
   }, [problem?.id]);
 
@@ -501,14 +629,13 @@ function LiveStage({
     const remote = remotes.find((r) => r.peerId === p.id);
     const camera = isSelf ? localCamera : remote?.camera || null;
     const screen = isSelf ? localScreen : remote?.screen || null;
-    const sharing = Boolean(screen);
     return {
       id: p.id,
       name: isSelf ? "You" : p.name,
       isSelf,
       camera,
       screen,
-      sharing,
+      sharing: Boolean(screen),
     };
   });
 
@@ -518,25 +645,24 @@ function LiveStage({
   const anyoneSharing = remoteScreens.length > 0 || presentingSelf;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       {anyoneSharing ? (
-        /* Meet-style: full shared desktop (contain = no crop) + camera strip */
-        <div className="flex min-h-0 flex-1 flex-row gap-1 p-1">
-          <div className="relative min-h-0 min-w-0 flex-[1_1_78%] overflow-hidden rounded-xl border border-white/10 bg-black">
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1 sm:flex-row sm:overflow-hidden">
+          <div className="relative min-h-[42vh] min-w-0 flex-[1_1_78%] overflow-hidden border border-[var(--arena-line)] bg-black sm:min-h-0">
             {remoteScreens.length > 0 ? (
               <div
                 className={cn(
-                  "grid h-full w-full gap-1",
-                  remoteScreens.length === 1 ? "grid-cols-1" : "grid-cols-2",
+                  "grid h-full min-h-[42vh] w-full gap-1 sm:min-h-0",
+                  remoteScreens.length === 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2",
                 )}
               >
                 {remoteScreens.map((p) => (
                   <button
                     key={p.id}
                     type="button"
-                    className="relative h-full min-h-0 min-w-0 w-full bg-black"
+                    className="relative h-full min-h-[240px] w-full bg-black sm:min-h-0"
                     onClick={() => onViewPeer(p.id, "screen")}
-                    title="Pop out full screen"
+                    title="Pop out screen"
                   >
                     <VideoTile
                       stream={p.screen}
@@ -548,23 +674,23 @@ function LiveStage({
                 ))}
               </div>
             ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-3 px-4">
-                <MonitorUp className="h-8 w-8 text-[#b8f26e]" />
-                <p className="text-sm font-medium text-white">You’re presenting</p>
-                <p className="max-w-sm text-center text-xs text-white/45">
-                  Partner sees your full shared screen (Meet-style). Share a LeetCode window — not this arena tab.
+              <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-4">
+                <MonitorUp className="h-8 w-8 text-[var(--arena-green)]" />
+                <p className="font-display text-sm font-semibold text-white">You’re presenting</p>
+                <p className="max-w-sm text-center text-xs text-[var(--arena-muted)]">
+                  Partner sees your full share. Prefer a LeetCode window — not this arena tab.
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex w-[132px] shrink-0 flex-col gap-1 sm:w-[168px]">
+          <div className="flex max-h-[28vh] w-full shrink-0 gap-1 overflow-x-auto sm:max-h-none sm:w-[148px] sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden lg:w-[168px]">
             {panes.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => onViewPeer(p.id, p.sharing ? "both" : "camera")}
-                className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-white/15 bg-[#0c1218]"
+                className="relative h-[112px] w-[160px] shrink-0 overflow-hidden border border-[var(--arena-line)] bg-[var(--arena-panel)] sm:h-auto sm:min-h-[100px] sm:w-full sm:flex-1 sm:max-h-[220px]"
               >
                 <VideoTile
                   stream={p.camera}
@@ -578,11 +704,11 @@ function LiveStage({
           </div>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-row gap-1 p-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1 sm:flex-row sm:overflow-hidden">
           {panes.map((pane) => (
             <div
               key={pane.id}
-              className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#0c1218]"
+              className="relative min-h-[220px] min-w-0 flex-1 overflow-hidden border border-[var(--arena-line)] bg-[var(--arena-panel)] sm:min-h-0"
             >
               <VideoTile
                 stream={pane.camera}
@@ -596,38 +722,37 @@ function LiveStage({
         </div>
       )}
 
-      {/* Docked controls after Open */}
       {problem && problemDocked ? (
-        <div className="absolute bottom-3 left-1/2 z-30 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2">
+        <div className="absolute bottom-3 left-1/2 z-30 flex max-w-[min(96vw,720px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             disabled={openingQuestion}
             onClick={() => onOpenQuestion(problem.url)}
-            className="inline-flex max-w-[240px] items-center gap-2 rounded-full border border-[#b8f26e]/35 bg-[#101820]/95 px-4 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur hover:border-[#b8f26e]/70 disabled:opacity-60"
+            className="inline-flex max-w-[240px] items-center gap-2 border border-[var(--arena-line-strong)] bg-[var(--arena-panel)] px-4 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur hover:border-[var(--arena-green)] disabled:opacity-60"
           >
             <span className="truncate">{problem.title}</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#b8f26e]" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--arena-green)]" />
           </button>
           <button
             type="button"
             onClick={onPopOutSelf}
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-3 py-2 text-[10px] text-white/80 hover:bg-black/90"
+            className="inline-flex items-center gap-1 border border-[var(--arena-line)] bg-black/70 px-3 py-2 font-mono-arena text-[10px] uppercase text-[var(--arena-muted)] hover:text-[var(--arena-green)]"
           >
-            <PictureInPicture2 className="h-3.5 w-3.5" /> My cam
+            <PictureInPicture2 className="h-3.5 w-3.5" /> Cam
           </button>
           {opponents.map((p) => (
             <div
               key={p.id}
-              className="flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[10px] text-white/75"
+              className="flex items-center gap-1 border border-[var(--arena-line)] bg-black/70 px-2 py-1 font-mono-arena text-[10px] text-[var(--arena-muted)]"
             >
               <span className="max-w-[72px] truncate">{peerName(p.id)}</span>
-              <button type="button" className="rounded px-1.5 py-0.5 hover:bg-white/10" onClick={() => onViewPeer(p.id, "camera")}>
+              <button type="button" className="px-1.5 py-0.5 hover:text-[var(--arena-green)]" onClick={() => onViewPeer(p.id, "camera")}>
                 Cam
               </button>
-              <button type="button" className="rounded px-1.5 py-0.5 hover:bg-white/10" onClick={() => onViewPeer(p.id, "screen")}>
+              <button type="button" className="px-1.5 py-0.5 hover:text-[var(--arena-green)]" onClick={() => onViewPeer(p.id, "screen")}>
                 Screen
               </button>
-              <button type="button" className="rounded px-1.5 py-0.5 hover:bg-white/10" onClick={() => onViewPeer(p.id, "both")}>
+              <button type="button" className="px-1.5 py-0.5 hover:text-[var(--arena-green)]" onClick={() => onViewPeer(p.id, "both")}>
                 Both
               </button>
             </div>
@@ -635,31 +760,34 @@ function LiveStage({
         </div>
       ) : null}
 
-      {/* Generate-only reveal → Open CTA starts share + LeetCode */}
       {problem && !problemDocked ? (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
-          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#b8f26e]/30 bg-[#101820] px-6 py-8 text-center shadow-2xl">
-            {reveal === "loading" ? (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+          <div className="arena-panel pointer-events-auto w-full max-w-md overflow-hidden px-6 py-8 text-center shadow-2xl">
+            {reveal === "boot" ? (
               <>
-                <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#b8f26e]" />
-                <p className="mt-4 text-sm text-white/55">Picking a LeetCode problem…</p>
+                <Loader2 className="mx-auto h-7 w-7 animate-spin text-[var(--arena-green)]" />
+                <p className="font-mono-arena mt-4 text-[11px] uppercase tracking-[0.25em] text-[var(--arena-muted)]">
+                  Locking target…
+                </p>
               </>
             ) : (
               <>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#b8f26e]/85">Today’s problem</p>
-                <h2 className="mt-3 font-[family-name:var(--font-arena-display)] text-2xl leading-tight text-white sm:text-3xl">
+                <p className="font-mono-arena text-[11px] uppercase tracking-[0.25em] text-[var(--arena-green)]">
+                  Target acquired
+                </p>
+                <h2 className="font-display mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl">
                   {problem.title}
                 </h2>
-                <p className="mt-2 text-sm text-white/45">{problem.difficulty}</p>
+                <p className="mt-2 text-sm text-[var(--arena-muted)]">{problem.difficulty}</p>
                 <button
                   type="button"
                   disabled={openingQuestion}
                   onClick={() => onOpenQuestion(problem.url)}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#b8f26e] px-7 py-3 text-sm font-semibold text-[#102010] hover:bg-[#c8ff86] disabled:opacity-60"
+                  className="arena-btn-primary mt-6"
                 >
                   {openingQuestion ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Sharing…
+                      <Loader2 className="h-4 w-4 animate-spin" /> Share permission…
                     </>
                   ) : (
                     <>
@@ -667,8 +795,9 @@ function LiveStage({
                     </>
                   )}
                 </button>
-                <p className="mt-3 text-[11px] leading-relaxed text-white/40">
-                  Opens the share picker first (pick your full screen or LeetCode window), floats your camera, then opens the problem.
+                <p className="mt-3 text-[11px] leading-relaxed text-[var(--arena-muted)]">
+                  Asks for screen share, floats your cam, then opens LeetCode. Returning here closes the
+                  floating overlap.
                 </p>
               </>
             )}
