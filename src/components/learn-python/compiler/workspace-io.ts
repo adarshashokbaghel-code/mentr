@@ -10,7 +10,8 @@ function triggerDownload(blob: Blob, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Defer revoke — some browsers cancel the download if the URL dies immediately.
+  window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
 }
 
 export function downloadTextFile(filename: string, text: string) {
@@ -32,36 +33,74 @@ export async function downloadWorkspaceZip(entries: PythonFileEntry[], zipName =
   triggerDownload(blob, zipName);
 }
 
-export async function copyText(text: string) {
-  await navigator.clipboard.writeText(text);
+function copyWithExecCommand(text: string) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
 }
 
-export function pickPythonFile(): Promise<{ name: string; content: string } | null> {
+export async function copyText(text: string) {
+  // Prefer the sync path first so menu clicks keep their user-gesture
+  // (awaiting clipboard.writeText can lose it and make execCommand fail).
+  if (copyWithExecCommand(text)) return;
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  throw new Error("Could not copy to clipboard");
+}
+
+function pickFile(accept: string): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".py,text/x-python,text/plain";
-    input.onchange = async () => {
-      const file = input.files?.[0];
-      if (!file) {
-        resolve(null);
-        return;
-      }
-      const content = await file.text();
-      resolve({ name: file.name.replace(/\\/g, "/").split("/").pop() || "main.py", content });
+    input.accept = accept;
+    input.style.display = "none";
+    let settled = false;
+    const finish = (file: File | null) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener("focus", onFocus);
+      input.remove();
+      resolve(file);
     };
+    const onFocus = () => {
+      // Cancel / dismiss often leaves files empty; give the dialog a beat to settle.
+      window.setTimeout(() => {
+        if (!settled && !input.files?.length) finish(null);
+      }, 400);
+    };
+    input.addEventListener("change", () => finish(input.files?.[0] ?? null));
+    input.addEventListener("cancel", () => finish(null));
+    document.body.appendChild(input);
+    window.addEventListener("focus", onFocus);
     input.click();
   });
+}
+
+export async function pickPythonFile(): Promise<{ name: string; content: string } | null> {
+  const file = await pickFile(".py,text/x-python,text/plain");
+  if (!file) return null;
+  const content = await file.text();
+  return { name: file.name.replace(/\\/g, "/").split("/").pop() || "main.py", content };
 }
 
 export function pickZipFile(): Promise<File | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".zip,application/zip";
-    input.onchange = () => resolve(input.files?.[0] ?? null);
-    input.click();
-  });
+  return pickFile(".zip,application/zip");
 }
 
 const NAME = /^[A-Za-z_][A-Za-z0-9._-]{0,48}$/;
@@ -102,8 +141,9 @@ export async function entriesFromZip(file: File): Promise<{ entries: PythonFileE
   }
 
   const files = entries.filter((e) => e.kind === "file");
-  if (files.length === 0) return { error: "No .py files found in that zip." };
+  const pyFiles = files.filter((f) => f.path.endsWith(".py"));
+  if (pyFiles.length === 0) return { error: "No .py files found in that zip." };
   if (entries.length > 80) return { error: "That zip has too many files." };
-  const main = files.find((f) => f.path === "main.py" || f.path.endsWith("/main.py")) ?? files[0];
+  const main = pyFiles.find((f) => f.path === "main.py" || f.path.endsWith("/main.py")) ?? pyFiles[0];
   return { entries, activePath: main.path };
 }

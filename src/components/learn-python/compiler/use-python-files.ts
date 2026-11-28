@@ -365,15 +365,18 @@ export function usePythonFiles(mode: PythonFilesMode) {
 
   const seedDemo = useCallback(() => {
     const next = entries.map((entry) => ({ ...entry }));
+    // Always restore the demo package tree (handles rename/move leftovers).
     for (const entry of DEMO_FILES) {
-      if (!next.some((item) => item.path === entry.path)) next.push({ ...entry });
+      const existing = next.find((item) => item.path === entry.path);
+      if (!existing) next.push({ ...entry });
+      else if (entry.kind === "file") existing.content = entry.content;
     }
     const main = next.find((entry) => entry.path === "main.py" && entry.kind === "file");
     const mainTaken = Boolean(main && main.content.trim() && main.content !== DEMO_MAIN);
     const mainPath = mainTaken ? "preview_main.py" : "main.py";
     const slot = next.find((entry) => entry.path === mainPath && entry.kind === "file");
     if (!slot) next.push({ path: mainPath, kind: "file", content: DEMO_MAIN });
-    else if (!slot.content.trim() || slot.content === DEMO_MAIN) slot.content = DEMO_MAIN;
+    else slot.content = DEMO_MAIN;
     commit(next, mainPath);
   }, [commit, entries]);
 
