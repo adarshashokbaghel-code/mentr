@@ -1,12 +1,15 @@
 "use client";
 
 import { VideoTile } from "@/components/leetcode-arena/video-tile";
+import type { ArenaQuality } from "@/components/leetcode-arena/rtc-config";
+import { useArenaRecorder } from "@/components/leetcode-arena/use-arena-recorder";
 import { useArenaSignaling } from "@/components/leetcode-arena/use-arena-signaling";
 import { useArenaWebRtc, type RemoteMedia } from "@/components/leetcode-arena/use-arena-webrtc";
 import { useOpponentPip } from "@/components/leetcode-arena/use-opponent-pip";
 import type { ArenaPeer, ArenaProblem } from "@/lib/leetcode-arena/problems";
 import { cn } from "@/lib/utils";
 import {
+  Circle,
   Copy,
   ExternalLink,
   Loader2,
@@ -32,6 +35,7 @@ export function ArenaRoom({
   onExit: () => void;
 }) {
   const signaling = useArenaSignaling({ userId, displayName });
+  const [quality, setQuality] = useState<ArenaQuality>("live");
   const peerIds = useMemo(
     () => signaling.room?.peers.map((p) => p.id) ?? [],
     [signaling.room?.peers],
@@ -42,7 +46,9 @@ export function ArenaRoom({
     sendSignal: signaling.sendSignal,
     onSignal: signaling.onSignal,
     onPeerLeft: signaling.onPeerLeft,
+    quality,
   });
+  const recorder = useArenaRecorder(quality);
 
   const [joinCode, setJoinCode] = useState("");
   const [maxPeers, setMaxPeers] = useState<2 | 3>(2);
@@ -382,6 +388,65 @@ export function ArenaRoom({
           {room.peers.length}/{room.maxPeers} · {room.phase === "lobby" ? lobbyBeat : "live"}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setQuality((q) => (q === "live" ? "yt" : "live"))}
+            className={cn(
+              "border px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider",
+              quality === "yt"
+                ? "border-[var(--arena-green)] bg-[rgba(57,255,120,0.12)] text-[var(--arena-green)]"
+                : "border-[var(--arena-line)] text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]",
+            )}
+            title="YT mode: 1080p30 screen, higher bitrate. Needs strong Wi‑Fi + private TURN."
+          >
+            {quality === "yt" ? "YT HD on" : "YT HD"}
+          </button>
+          {room.phase === "live" ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (recorder.recording) {
+                  void recorder.stop();
+                  return;
+                }
+                const remote = webrtc.remotes[0];
+                const leftMain = webrtc.localScreen || webrtc.localCamera;
+                const rightMain = remote?.screen || remote?.camera || null;
+                void recorder.start({
+                  left: {
+                    stream: leftMain,
+                    label: webrtc.localScreen ? "You · screen" : "You",
+                    fit: webrtc.localScreen ? "contain" : "cover",
+                  },
+                  right: {
+                    stream: rightMain,
+                    label: remote
+                      ? `${room.peers.find((p) => p.id === remote.peerId)?.name || "Opponent"}${remote.screen ? " · screen" : ""}`
+                      : "Waiting…",
+                    fit: remote?.screen ? "contain" : "cover",
+                  },
+                  cameras: [
+                    { stream: webrtc.localCamera, label: "You", mirror: true },
+                    ...webrtc.remotes.map((r) => ({
+                      stream: r.camera,
+                      label: room.peers.find((p) => p.id === r.peerId)?.name || "Peer",
+                    })),
+                  ],
+                  mic: webrtc.localCamera,
+                });
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono-arena text-[10px] uppercase tracking-wider",
+                recorder.recording
+                  ? "border-[var(--arena-danger)] text-[var(--arena-danger)]"
+                  : "border-[var(--arena-line)] text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]",
+              )}
+              title="Records both sides full + bird’s-eye cams bottom-right"
+            >
+              <Circle className={cn("h-3 w-3", recorder.recording && "fill-current")} />
+              {recorder.recording ? `Stop ${recorder.elapsed}s` : "Record"}
+            </button>
+          ) : null}
           {room.phase === "live" ? (
             <button
               type="button"
@@ -431,6 +496,11 @@ export function ArenaRoom({
       {pipError ? (
         <p className="bg-[#2a120e] px-4 py-1.5 text-center font-mono-arena text-[11px] text-[#ffb4a2]">
           {pipError}
+        </p>
+      ) : null}
+      {recorder.error ? (
+        <p className="bg-[#2a120e] px-4 py-1.5 text-center font-mono-arena text-[11px] text-[#ffb4a2]">
+          {recorder.error}
         </p>
       ) : null}
 
