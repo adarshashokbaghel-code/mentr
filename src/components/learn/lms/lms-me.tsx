@@ -253,6 +253,7 @@ export function LmsMe() {
       <div className="grid w-full gap-5 lg:grid-cols-2">
       <Card title="Account">
         <dl>
+          {/* test */}
           <Fact label="Parent" value={parentName} />
           {email ? <Fact label="Email" value={email} /> : null}
           {phone ? <Fact label="Phone" value={phone} /> : null}
