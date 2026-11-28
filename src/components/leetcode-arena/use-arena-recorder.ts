@@ -3,17 +3,13 @@
 import { getProfile, type ArenaQuality } from "@/components/leetcode-arena/rtc-config";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type RecordPane = {
-  stream: MediaStream | null;
-  label?: string;
-  /** object-fit contain for screens; cover for cams used as main */
-  fit?: "contain" | "cover";
-};
-
-export type RecordCam = {
-  stream: MediaStream | null;
-  label?: string;
-  mirror?: boolean;
+export type RecordPlayer = {
+  name: string;
+  /** Shared desktop / LeetCode window — fills the pane */
+  screen: MediaStream | null;
+  /** Webcam — corner of that player's pane */
+  camera: MediaStream | null;
+  mirrorCam?: boolean;
 };
 
 function makeVideo(stream: MediaStream | null) {
@@ -25,14 +21,30 @@ function makeVideo(stream: MediaStream | null) {
   return video;
 }
 
-function drawFitted(
+function drawContain(
   ctx: CanvasRenderingContext2D,
   video: HTMLVideoElement,
   x: number,
   y: number,
   w: number,
   h: number,
-  fit: "contain" | "cover",
+) {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(x, y, w, h);
+  if (!video.videoWidth) return;
+  const scale = Math.min(w / video.videoWidth, h / video.videoHeight);
+  const dw = video.videoWidth * scale;
+  const dh = video.videoHeight * scale;
+  ctx.drawImage(video, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  video: HTMLVideoElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
   mirror?: boolean,
 ) {
   if (!video.videoWidth) {
@@ -40,52 +52,42 @@ function drawFitted(
     ctx.fillRect(x, y, w, h);
     return;
   }
-  const vw = video.videoWidth;
-  const vh = video.videoHeight;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-
   if (mirror) {
     ctx.translate(x + w, y);
     ctx.scale(-1, 1);
-    x = 0;
-    y = 0;
-  }
-
-  if (fit === "cover") {
-    const scale = Math.max(w / vw, h / vh);
-    const dw = vw * scale;
-    const dh = vh * scale;
-    ctx.drawImage(video, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    const scale = Math.max(w / video.videoWidth, h / video.videoHeight);
+    const dw = video.videoWidth * scale;
+    const dh = video.videoHeight * scale;
+    ctx.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
   } else {
-    const scale = Math.min(w / vw, h / vh);
-    const dw = vw * scale;
-    const dh = vh * scale;
-    ctx.fillStyle = "#000";
-    ctx.fillRect(mirror ? 0 : x, mirror ? 0 : y, w, h);
-    ctx.drawImage(video, (mirror ? 0 : x) + (w - dw) / 2, (mirror ? 0 : y) + (h - dh) / 2, dw, dh);
+    const scale = Math.max(w / video.videoWidth, h / video.videoHeight);
+    const dw = video.videoWidth * scale;
+    const dh = video.videoHeight * scale;
+    ctx.drawImage(video, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
   ctx.restore();
 }
 
-function drawLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
-  if (!text) return;
-  ctx.font = "600 14px ui-sans-serif, system-ui, sans-serif";
-  const padX = 8;
-  const padY = 4;
-  const tw = ctx.measureText(text).width;
-  ctx.fillStyle = "rgba(0,0,0,0.55)";
-  ctx.fillRect(x, y - 16 - padY, tw + padX * 2, 16 + padY * 2);
-  ctx.fillStyle = "#e8ffef";
-  ctx.fillText(text, x + padX, y - padY - 2);
+function drawNameTag(ctx: CanvasRenderingContext2D, name: string, x: number, y: number) {
+  ctx.font = "700 22px ui-sans-serif, system-ui, sans-serif";
+  const padX = 12;
+  const padY = 8;
+  const tw = ctx.measureText(name).width;
+  ctx.fillStyle = "rgba(1,5,3,0.72)";
+  ctx.fillRect(x, y, tw + padX * 2, 36);
+  ctx.strokeStyle = "rgba(57,255,120,0.55)";
+  ctx.strokeRect(x + 0.5, y + 0.5, tw + padX * 2 - 1, 35);
+  ctx.fillStyle = "#39ff78";
+  ctx.fillText(name, x + padX, y + 25);
 }
 
 /**
- * YouTube composite:
- * - Full frame: both sides side-by-side (screens / main views)
- * - Bottom-right bird's-eye strip of small cams
+ * Side-by-side YouTube layout:
+ * each half = that player's screen (full) + their cam in that half's bottom corner + name.
  */
 export function useArenaRecorder(quality: ArenaQuality) {
   const [recording, setRecording] = useState(false);
@@ -111,8 +113,7 @@ export function useArenaRecorder(quality: ArenaQuality) {
 
     const blob = await new Promise<Blob | null>((resolve) => {
       rec.onstop = () => {
-        const type = rec.mimeType || "video/webm";
-        resolve(new Blob(chunksRef.current, { type }));
+        resolve(new Blob(chunksRef.current, { type: rec.mimeType || "video/webm" }));
         chunksRef.current = [];
       };
       try {
@@ -138,22 +139,21 @@ export function useArenaRecorder(quality: ArenaQuality) {
   }, []);
 
   const start = useCallback(
-    async (opts: {
-      left: RecordPane;
-      right: RecordPane;
-      cameras: RecordCam[];
-      mic?: MediaStream | null;
-    }) => {
+    async (opts: { players: RecordPlayer[]; mic?: MediaStream | null }) => {
       setError(null);
-      if (!opts.left.stream && !opts.right.stream && !opts.cameras.some((c) => c.stream)) {
-        setError("Need at least one screen or camera to record.");
+      const players = opts.players.slice(0, 2);
+      while (players.length < 2) {
+        players.push({ name: "Waiting…", screen: null, camera: null });
+      }
+      if (!players.some((p) => p.screen || p.camera)) {
+        setError("Need camera or screen share before recording.");
         return false;
       }
 
       const profile = getProfile(quality);
       const W = 1920;
       const H = 1080;
-      const gap = 4;
+      const gap = 6;
       const canvas = document.createElement("canvas");
       canvas.width = W;
       canvas.height = H;
@@ -163,75 +163,64 @@ export function useArenaRecorder(quality: ArenaQuality) {
         return false;
       }
 
-      const leftVideo = makeVideo(opts.left.stream);
-      const rightVideo = makeVideo(opts.right.stream);
-      const camVideos = opts.cameras.map((c) => ({
-        video: makeVideo(c.stream),
-        label: c.label || "",
-        mirror: Boolean(c.mirror),
-        hasStream: Boolean(c.stream),
+      const panes = players.map((p) => ({
+        name: p.name,
+        screenVideo: makeVideo(p.screen),
+        camVideo: makeVideo(p.camera),
+        hasScreen: Boolean(p.screen),
+        hasCam: Boolean(p.camera),
+        mirrorCam: Boolean(p.mirrorCam),
       }));
 
-      await Promise.all([
-        opts.left.stream ? leftVideo.play().catch(() => undefined) : Promise.resolve(),
-        opts.right.stream ? rightVideo.play().catch(() => undefined) : Promise.resolve(),
-        ...camVideos.map((c) =>
-          c.hasStream ? c.video.play().catch(() => undefined) : Promise.resolve(),
-        ),
-      ]);
+      await Promise.all(
+        panes.flatMap((p) => [
+          p.hasScreen ? p.screenVideo.play().catch(() => undefined) : Promise.resolve(),
+          p.hasCam ? p.camVideo.play().catch(() => undefined) : Promise.resolve(),
+        ]),
+      );
 
       const draw = () => {
         ctx.fillStyle = "#010503";
         ctx.fillRect(0, 0, W, H);
 
-        // Side-by-side mains (full frame)
         const paneW = (W - gap) / 2;
-        drawFitted(
-          ctx,
-          leftVideo,
-          0,
-          0,
-          paneW,
-          H,
-          opts.left.fit || "contain",
-        );
-        drawFitted(
-          ctx,
-          rightVideo,
-          paneW + gap,
-          0,
-          paneW,
-          H,
-          opts.right.fit || "contain",
-        );
+        panes.forEach((p, i) => {
+          const x = i * (paneW + gap);
+          // Main: that player's screen (or cam fallback if not sharing)
+          if (p.hasScreen && p.screenVideo.videoWidth) {
+            drawContain(ctx, p.screenVideo, x, 0, paneW, H);
+          } else if (p.hasCam && p.camVideo.videoWidth) {
+            drawCover(ctx, p.camVideo, x, 0, paneW, H, p.mirrorCam);
+          } else {
+            ctx.fillStyle = "#0a1a10";
+            ctx.fillRect(x, 0, paneW, H);
+            ctx.fillStyle = "rgba(57,255,120,0.45)";
+            ctx.font = "600 20px ui-sans-serif, system-ui";
+            const msg = p.hasScreen ? "Starting share…" : "Not sharing yet";
+            const tw = ctx.measureText(msg).width;
+            ctx.fillText(msg, x + (paneW - tw) / 2, H / 2);
+          }
+
+          // Corner cam — bottom of THIS player's half (bird view)
+          if (p.hasCam && p.camVideo.videoWidth) {
+            const pipW = Math.round(paneW * 0.28);
+            const pipH = Math.round(pipW * (3 / 4));
+            const pad = 18;
+            const pipX = i === 0 ? x + pad : x + paneW - pad - pipW;
+            const pipY = H - pad - pipH;
+            ctx.fillStyle = "rgba(57,255,120,0.55)";
+            ctx.fillRect(pipX - 3, pipY - 3, pipW + 6, pipH + 6);
+            ctx.fillStyle = "#010503";
+            ctx.fillRect(pipX, pipY, pipW, pipH);
+            drawCover(ctx, p.camVideo, pipX, pipY, pipW, pipH, p.mirrorCam);
+          }
+
+          drawNameTag(ctx, p.name, x + 16, 16);
+        });
 
         // Center divider
-        ctx.fillStyle = "rgba(57,255,120,0.35)";
+        ctx.fillStyle = "rgba(57,255,120,0.4)";
         ctx.fillRect(paneW, 0, gap, H);
-
-        drawLabel(ctx, opts.left.label || "You", 16, H - 12);
-        drawLabel(ctx, opts.right.label || "Opponent", paneW + gap + 16, H - 12);
-
-        // Bird's-eye cams — bottom-right stack
-        const cams = camVideos.filter((c) => c.hasStream && c.video.videoWidth);
-        if (cams.length > 0) {
-          const pipW = Math.round(W * 0.16);
-          const pipH = Math.round(pipW * (3 / 4));
-          const pad = 20;
-          const stackGap = 10;
-          cams.forEach((c, i) => {
-            const fromRight = cams.length - 1 - i;
-            const x = W - pad - pipW;
-            const y = H - pad - pipH - fromRight * (pipH + stackGap);
-            // green rim
-            ctx.fillStyle = "rgba(57,255,120,0.45)";
-            ctx.fillRect(x - 2, y - 2, pipW + 4, pipH + 4);
-            ctx.fillStyle = "#010503";
-            ctx.fillRect(x, y, pipW, pipH);
-            drawFitted(ctx, c.video, x, y, pipW, pipH, "cover", c.mirror);
-            drawLabel(ctx, c.label, x + 6, y + pipH - 4);
-          });
-        }
 
         rafRef.current = requestAnimationFrame(draw);
       };
@@ -245,22 +234,16 @@ export function useArenaRecorder(quality: ArenaQuality) {
         opts.mic ||
         (await navigator.mediaDevices
           .getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-            },
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
             video: false,
           })
           .catch(() => null));
       mic?.getAudioTracks().forEach((t) => mixed.addTrack(t));
 
-      const mimeCandidates = [
-        "video/webm;codecs=vp9,opus",
-        "video/webm;codecs=vp8,opus",
-        "video/webm",
-      ];
-      const mime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+      const mime =
+        ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((m) =>
+          MediaRecorder.isTypeSupported(m),
+        ) || "";
       chunksRef.current = [];
 
       try {
@@ -295,9 +278,7 @@ export function useArenaRecorder(quality: ArenaQuality) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (timerRef.current) window.clearInterval(timerRef.current);
       try {
-        if (recorderRef.current && recorderRef.current.state !== "inactive") {
-          recorderRef.current.stop();
-        }
+        if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
       } catch {
         // ignore
       }

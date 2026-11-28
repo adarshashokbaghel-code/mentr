@@ -410,27 +410,23 @@ export function ArenaRoom({
                   return;
                 }
                 const remote = webrtc.remotes[0];
-                const leftMain = webrtc.localScreen || webrtc.localCamera;
-                const rightMain = remote?.screen || remote?.camera || null;
+                const remoteName =
+                  remote
+                    ? room.peers.find((p) => p.id === remote.peerId)?.name || "Opponent"
+                    : "Waiting…";
                 void recorder.start({
-                  left: {
-                    stream: leftMain,
-                    label: webrtc.localScreen ? "You · screen" : "You",
-                    fit: webrtc.localScreen ? "contain" : "cover",
-                  },
-                  right: {
-                    stream: rightMain,
-                    label: remote
-                      ? `${room.peers.find((p) => p.id === remote.peerId)?.name || "Opponent"}${remote.screen ? " · screen" : ""}`
-                      : "Waiting…",
-                    fit: remote?.screen ? "contain" : "cover",
-                  },
-                  cameras: [
-                    { stream: webrtc.localCamera, label: "You", mirror: true },
-                    ...webrtc.remotes.map((r) => ({
-                      stream: r.camera,
-                      label: room.peers.find((p) => p.id === r.peerId)?.name || "Peer",
-                    })),
+                  players: [
+                    {
+                      name: displayName || "You",
+                      screen: webrtc.localScreen,
+                      camera: webrtc.localCamera,
+                      mirrorCam: true,
+                    },
+                    {
+                      name: remoteName,
+                      screen: remote?.screen || null,
+                      camera: remote?.camera || null,
+                    },
                   ],
                   mic: webrtc.localCamera,
                 });
@@ -441,7 +437,7 @@ export function ArenaRoom({
                   ? "border-[var(--arena-danger)] text-[var(--arena-danger)]"
                   : "border-[var(--arena-line)] text-[var(--arena-muted)] hover:border-[var(--arena-line-strong)]",
               )}
-              title="Records both sides full + bird’s-eye cams bottom-right"
+              title="Side-by-side: each player's screen + their cam in that corner"
             >
               <Circle className={cn("h-3 w-3", recorder.recording && "fill-current")} />
               {recorder.recording ? `Stop ${recorder.elapsed}s` : "Record"}
