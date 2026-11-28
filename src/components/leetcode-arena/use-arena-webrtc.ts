@@ -2,9 +2,13 @@
 
 import {
   applySenderTuning,
+  getActiveQuality,
   getArenaRtcConfig,
+  getProfile,
+  setActiveQuality,
   tuneReceiver,
   tuneSender,
+  type ArenaQuality,
 } from "@/components/leetcode-arena/rtc-config";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -50,28 +54,31 @@ function trackLooksLikeScreen(track: MediaStreamTrack): boolean {
   return false;
 }
 
-async function downgradeCameraTrack(track: MediaStreamTrack | undefined, hard: boolean) {
+async function applyCamConstraints(track: MediaStreamTrack | undefined, mode: "full" | "sharing") {
   if (!track || track.kind !== "video") return;
+  const q = getActiveQuality();
+  const p = getProfile(q);
   try {
-    await track.applyConstraints(
-      hard
-        ? {
-            width: { ideal: 320, max: 480 },
-            height: { ideal: 180, max: 270 },
-            frameRate: { ideal: 12, max: 15 },
-          }
-        : {
-            width: { ideal: 640, max: 960 },
-            height: { ideal: 360, max: 540 },
-            frameRate: { ideal: 24, max: 30 },
-          },
-    );
+    if (mode === "sharing" && q === "live") {
+      await track.applyConstraints({
+        width: { ideal: 320, max: 480 },
+        height: { ideal: 180, max: 270 },
+        frameRate: { ideal: 12, max: 15 },
+      });
+    } else {
+      await track.applyConstraints({
+        width: { ideal: p.camIdeal.width, max: p.camMax.width },
+        height: { ideal: p.camIdeal.height, max: p.camMax.height },
+        frameRate: { ideal: p.camIdeal.frameRate, max: p.camMax.frameRate },
+      });
+    }
   } catch {
     // device may reject
   }
 }
 
-export function useArenaWebRtc(signaling: Signaling) {
+export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }) {
+  const quality = signaling.quality ?? "live";
   const [localCamera, setLocalCamera] = useState<MediaStream | null>(null);
   const [localScreen, setLocalScreen] = useState<MediaStream | null>(null);
   const [remotes, setRemotes] = useState<RemoteMedia[]>([]);
@@ -92,8 +99,9 @@ export function useArenaWebRtc(signaling: Signaling) {
 
   const retuneAll = useCallback(async () => {
     const sharing = Boolean(localScreenRef.current);
+    const q = getActiveQuality();
     for (const pc of pcs.current.values()) {
-      await applySenderTuning(pc, localScreenTrackIds.current, sharing);
+      await applySenderTuning(pc, localScreenTrackIds.current, sharing, q);
     }
   }, []);
 
@@ -127,7 +135,7 @@ export function useArenaWebRtc(signaling: Signaling) {
         for (const track of cam.getTracks()) {
           if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
             const sender = pc.addTrack(track, cam);
-            void tuneSender(sender, "camera", Boolean(localScreenRef.current));
+            void tuneSender(sender, "camera", Boolean(localScreenRef.current), getActiveQuality());
           }
         }
       }
@@ -136,11 +144,16 @@ export function useArenaWebRtc(signaling: Signaling) {
         for (const track of screen.getTracks()) {
           if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
             const sender = pc.addTrack(track, screen);
-            if (track.kind === "video") void tuneSender(sender, "screen", true);
+            if (track.kind === "video") void tuneSender(sender, "screen", true, getActiveQuality());
           }
         }
       }
-      void applySenderTuning(pc, localScreenTrackIds.current, Boolean(localScreenRef.current));
+      void applySenderTuning(
+        pc,
+        localScreenTrackIds.current,
+        Boolean(localScreenRef.current),
+        getActiveQuality(),
+      );
     },
     [],
   );
@@ -159,7 +172,7 @@ export function useArenaWebRtc(signaling: Signaling) {
       const pc = pcs.current.get(remoteId);
       if (pc) {
         for (const receiver of pc.getReceivers()) {
-          if (receiver.track?.id === track.id) tuneReceiver(receiver);
+          if (receiver.track?.id === track.id) tuneReceiver(receiver, getActiveQuality());
         }
       }
 
@@ -246,13 +259,18 @@ export function useArenaWebRtc(signaling: Signaling) {
 
       pc.onconnectionstatechange = () => {
         if (pc!.connectionState === "connected") {
-          void applySenderTuning(pc!, localScreenTrackIds.current, Boolean(localScreenRef.current));
+          void applySenderTuning(
+            pc!,
+            localScreenTrackIds.current,
+            Boolean(localScreenRef.current),
+            getActiveQuality(),
+          );
         }
       };
 
       pc.ontrack = (ev) => {
         placeRemoteTrack(remoteId, ev.track);
-        if (ev.receiver) tuneReceiver(ev.receiver);
+        if (ev.receiver) tuneReceiver(ev.receiver, getActiveQuality());
       };
 
       attachLocalTracks(pc);
@@ -316,7 +334,12 @@ export function useArenaWebRtc(signaling: Signaling) {
             await pc.setLocalDescription();
             sendSignal(from, { description: pc.localDescription });
           }
-          void applySenderTuning(pc, localScreenTrackIds.current, Boolean(localScreenRef.current));
+          void applySenderTuning(
+            pc,
+            localScreenTrackIds.current,
+            Boolean(localScreenRef.current),
+            getActiveQuality(),
+          );
         } else if (msg.candidate) {
           // Skip TCP relay candidates — they add huge latency when UDP works
           const cand = msg.candidate.candidate || "";
@@ -348,18 +371,18 @@ export function useArenaWebRtc(signaling: Signaling) {
 
   const startCamera = useCallback(async () => {
     try {
+      const p = getProfile(getActiveQuality());
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
         },
-        // Lower than 720p — strip cams don't need 1280; saves encode CPU + bandwidth
         video: {
           facingMode: "user",
-          width: { ideal: 640, max: 960 },
-          height: { ideal: 360, max: 540 },
-          frameRate: { ideal: 24, max: 30 },
+          width: { ideal: p.camIdeal.width, max: p.camMax.width },
+          height: { ideal: p.camIdeal.height, max: p.camMax.height },
+          frameRate: { ideal: p.camIdeal.frameRate, max: p.camMax.frameRate },
         },
       });
       stream.getVideoTracks().forEach((t) => {
@@ -377,7 +400,12 @@ export function useArenaWebRtc(signaling: Signaling) {
           if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
             const sender = pc.addTrack(track, stream);
             if (track.kind === "video") {
-              void tuneSender(sender, "camera", Boolean(localScreenRef.current));
+              void tuneSender(
+                sender,
+                "camera",
+                Boolean(localScreenRef.current),
+                getActiveQuality(),
+              );
             }
           }
         }
@@ -398,12 +426,12 @@ export function useArenaWebRtc(signaling: Signaling) {
 
   const startScreen = useCallback(async () => {
     try {
+      const p = getProfile(getActiveQuality());
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: {
-          // Cap capture a bit — 1080p@30 + cam melts consumer CPUs / home Wi‑Fi
-          width: { ideal: 1280, max: 1920 },
-          height: { ideal: 720, max: 1080 },
-          frameRate: { ideal: 15, max: 20 },
+          width: { ideal: p.screenIdeal.width, max: p.screenMax.width },
+          height: { ideal: p.screenIdeal.height, max: p.screenMax.height },
+          frameRate: { ideal: p.screenIdeal.frameRate, max: p.screenMax.frameRate },
           displaySurface: "monitor",
         } as MediaTrackConstraints,
         audio: false,
@@ -422,8 +450,7 @@ export function useArenaWebRtc(signaling: Signaling) {
         localScreenTrackIds.current.add(t.id);
       });
 
-      // Meet-style: shrink camera while presenting so screen stays sharp/smooth
-      await downgradeCameraTrack(localCamRef.current?.getVideoTracks()[0], true);
+      await applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "sharing");
 
       localScreenRef.current = stream;
       setLocalScreen(stream);
@@ -431,7 +458,9 @@ export function useArenaWebRtc(signaling: Signaling) {
         for (const track of stream.getTracks()) {
           if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
             const sender = pc.addTrack(track, stream);
-            if (track.kind === "video") void tuneSender(sender, "screen", true);
+            if (track.kind === "video") {
+              void tuneSender(sender, "screen", true, getActiveQuality());
+            }
           }
         }
       }
@@ -443,7 +472,7 @@ export function useArenaWebRtc(signaling: Signaling) {
         localScreenRef.current = null;
         setLocalScreen(null);
         announceScreenTracks(null);
-        void downgradeCameraTrack(localCamRef.current?.getVideoTracks()[0], false);
+        void applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "full");
         for (const pc of pcs.current.values()) {
           for (const sender of pc.getSenders()) {
             if (sender.track && stream.getTracks().includes(sender.track)) {
@@ -477,9 +506,30 @@ export function useArenaWebRtc(signaling: Signaling) {
     localScreenRef.current = null;
     setLocalScreen(null);
     announceScreenTracks(null);
-    void downgradeCameraTrack(localCamRef.current?.getVideoTracks()[0], false);
+    void applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "full");
     void retuneAll();
   }, [announceScreenTracks, retuneAll]);
+
+  // When quality flips to YT mid-session, re-apply constraints + encodings
+  useEffect(() => {
+    setActiveQuality(quality);
+    void applyCamConstraints(
+      localCamRef.current?.getVideoTracks()[0],
+      localScreenRef.current ? "sharing" : "full",
+    );
+    const screenTrack = localScreenRef.current?.getVideoTracks()[0];
+    if (screenTrack) {
+      const p = getProfile(quality);
+      void screenTrack
+        .applyConstraints({
+          width: { ideal: p.screenIdeal.width, max: p.screenMax.width },
+          height: { ideal: p.screenIdeal.height, max: p.screenMax.height },
+          frameRate: { ideal: p.screenIdeal.frameRate, max: p.screenMax.frameRate },
+        })
+        .catch(() => undefined);
+    }
+    void retuneAll();
+  }, [quality, retuneAll]);
 
   useEffect(() => {
     return () => {
