@@ -275,7 +275,11 @@ export function PyCompiler({
     const picked = await pickPythonFile();
     if (!picked) return;
     const path = picked.name.endsWith(".py") ? picked.name : `${picked.name}.py`;
-    files.ensureFile(path, picked.content);
+    const err = files.ensureFile(path, picked.content);
+    if (err) {
+      flash(err);
+      return;
+    }
     load(picked.content, stdin);
     setFilesOpen(true);
     setTab("code");
@@ -285,19 +289,24 @@ export function PyCompiler({
   function onDownloadFile() {
     const name = (files.activePath || "main.py").split("/").pop() || "main.py";
     downloadTextFile(name.endsWith(".py") ? name : `${name}.py`, code);
+    flash(`Downloaded ${name.endsWith(".py") ? name : `${name}.py`}`);
   }
 
   async function onDownloadZip() {
-    const entries =
-      files.entries.length > 0
-        ? files.entries.map((entry) =>
-            entry.kind === "file" && entry.path === (files.activePath || "main.py")
-              ? { ...entry, content: code }
-              : entry,
-          )
-        : [{ path: "main.py", kind: "file" as const, content: code }];
-    await downloadWorkspaceZip(entries);
-    flash("Workspace zip downloaded");
+    try {
+      const entries =
+        files.entries.length > 0
+          ? files.entries.map((entry) =>
+              entry.kind === "file" && entry.path === (files.activePath || "main.py")
+                ? { ...entry, content: code }
+                : entry,
+            )
+          : [{ path: "main.py", kind: "file" as const, content: code }];
+      await downloadWorkspaceZip(entries);
+      flash("Workspace zip downloaded");
+    } catch {
+      flash("Could not build zip — try again");
+    }
   }
 
   async function onImportZip() {
@@ -318,10 +327,14 @@ export function PyCompiler({
   }
 
   async function onCopyCode() {
-    await copyText(code);
-    setCopied(true);
-    flash("Code copied");
-    window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await copyText(code);
+      setCopied(true);
+      flash("Code copied");
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      flash("Could not copy — select the code and press ⌘/Ctrl+C");
+    }
   }
 
   async function onShare() {
@@ -345,8 +358,12 @@ export function PyCompiler({
       });
       const url = `${window.location.origin}${created.path}`;
       setSharedUrl(url);
-      await copyText(url);
-      flash("Share link copied");
+      try {
+        await copyText(url);
+        flash("Share link copied");
+      } catch {
+        flash("Link ready — copy it from the Share button tooltip");
+      }
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not create share link");
     } finally {
@@ -553,7 +570,7 @@ export function PyCompiler({
   return (
     <CompilerLightContext.Provider value={light}>
     <div data-theme={theme} className={cn("py-compiler py-ide relative flex h-full min-h-0 flex-col", light ? "bg-[#e7eef6] text-ink" : "bg-[#101820] text-white")}>
-      <header className={cn("flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-2.5 backdrop-blur-xl sm:px-5", light ? "border-white/60 bg-white/55" : "border-white/10 bg-white/5")}>
+      <header className={cn("relative z-[100] flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-2.5 backdrop-blur-xl sm:px-5", light ? "border-white/60 bg-white/55" : "border-white/10 bg-white/5")}>
         {homeHref ? (
           <a
             href={homeHref}

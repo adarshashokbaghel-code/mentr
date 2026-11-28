@@ -218,6 +218,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `http://localhost:${backendPort}/api/:path*`,
       },
+      {
+        source: "/ws/:path*",
+        destination: `http://localhost:${backendPort}/ws/:path*`,
+      },
     ];
   },
   async redirects() {

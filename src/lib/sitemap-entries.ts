@@ -88,6 +88,7 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     ...compilerSitemapEntries(BUILD_DATE),
     entry(TOOLS_HUB.path, 0.95, "weekly"),
     ...TOOLS.map((t) => entry(`/tools/${t.slug}`, 0.9, "weekly")),
+    entry("/playleetcode", 0.9, "weekly"),
     entry("/technical/bgremover", 0.75, "monthly"),
     entry("/llms.txt", 0.4, "monthly"),
     entry("/search", 0.9, "daily"),

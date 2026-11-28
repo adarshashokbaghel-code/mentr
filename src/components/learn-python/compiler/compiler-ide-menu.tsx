@@ -65,7 +65,7 @@ function Menu({
       {open ? (
         <div
           className={cn(
-            "absolute top-[calc(100%+6px)] z-40 min-w-[220px] overflow-hidden rounded-xl border py-1 shadow-xl",
+            "absolute top-[calc(100%+6px)] z-[120] min-w-[220px] overflow-hidden rounded-xl border py-1 shadow-xl",
             align === "right" ? "right-0" : "left-0",
             light ? "border-hairline bg-white text-ink" : "border-white/10 bg-[#15202c] text-white",
           )}
