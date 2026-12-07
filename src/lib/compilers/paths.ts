@@ -14,9 +14,9 @@ export const COMPILERS_HUB_PATH = "/compilers";
 export const COMPILER_LINKS: { id: CompilerId; label: string; href: string; description: string }[] = [
   {
     id: "python",
-    label: "Online Python compiler",
+    label: "Free Python compiler",
     href: COMPILER_PATHS.python,
-    description: "Write and run Python in your browser, free",
+    description: "Run Python 3.14 online — browser IDE, no sign-up",
   },
 ];
 

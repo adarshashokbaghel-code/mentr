@@ -105,15 +105,15 @@ const sections = [
     title: "Advertising on public pages",
     body: [
       "To support a free product, public marketing and guide pages aimed at parents and tutors may show third-party ads (for example Google AdSense) as described in the Privacy policy.",
-      "We do not show third-party ads on Mentr Learn (/learn), inside the Learn app, on logged-in dashboards, or during account signup flows.",
+      "We do not show third-party ads on logged-in dashboards or during account signup flows.",
       "Ads lead to third-party sites under their own terms.",
     ],
   },
   {
-    title: "Children & Mentr Learn",
+    title: "Children & learning products",
     body: [
       "Mentr accounts are for adults (parents, guardians, adult students, and tutors).",
-      "Mentr Learn is parent-enrolled. Children use it under adult supervision. Learn pages do not carry AdSense.",
+      "Learn Python and other learning tools should be used by children only with adult supervision.",
       "Do not create accounts for children under 13. Report concerns to hello@mentr.in.",
     ],
   },

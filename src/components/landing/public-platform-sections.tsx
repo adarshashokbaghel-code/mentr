@@ -1,9 +1,7 @@
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 import { SITE_BRAND } from "@/lib/seo";
 import {
   BookOpen,
   ClipboardList,
-  GraduationCap,
   ShieldCheck,
   Sparkles,
   Wrench,
@@ -101,58 +99,26 @@ export function PublicPlatformSections() {
             </Link>
           </article>
 
-          {LEARN_PUBLIC ? (
-            <article>
-              <div className="flex items-center gap-2 text-coral">
-                <GraduationCap className="h-5 w-5" />
-                <h3 className="text-lg font-bold text-ink">Mentr Learn</h3>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                <strong className="font-semibold text-ink">Mentr Learn</strong>{" "}
-                (on{" "}
-                <Link href="/learn" className="font-semibold text-coral hover:underline">
-                  mentr.in/learn
-                </Link>
-                ) is free coding for Class 3–5 kids — computer science, AI
-                literacy, and math-for-coding across 60 modules. Narrated
-                lessons, Build Arena, Practice, and Problem of the Day. ₹0
-                forever. Parents can read the syllabus before enrolling; no
-                credit card.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-                <Link href="/learn" className="text-coral hover:underline">
-                  Open Mentr Learn →
-                </Link>
-                <Link href="/learn/start" className="text-coral hover:underline">
-                  Enroll free →
-                </Link>
-                <Link href="/learn/syllabus" className="text-coral hover:underline">
-                  Syllabus →
-                </Link>
-              </div>
-            </article>
-          ) : (
-            <article>
-              <div className="flex items-center gap-2 text-coral">
-                <BookOpen className="h-5 w-5" />
-                <h3 className="text-lg font-bold text-ink">
-                  Educational resources
-                </h3>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                Our blog publishes original guides for parents (how to hire a
-                tutor, fee benchmarks), students (study plans, exam prep), and
-                tutors (profiles, worksheets, responsible AI). Guides link to
-                related tools and search when that helps you act on the advice.
-              </p>
-              <Link
-                href="/blog"
-                className="mt-4 inline-block text-sm font-semibold text-coral hover:underline"
-              >
+          <article>
+            <div className="flex items-center gap-2 text-coral">
+              <BookOpen className="h-5 w-5" />
+              <h3 className="text-lg font-bold text-ink">Learn Python</h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              <strong className="font-semibold text-ink">Learn Python</strong>{" "}
+              is a free beginner and intermediate path with lessons, practice,
+              and a browser compiler — ₹0, no card. Prefer reading first? Our
+              blog publishes original guides for parents, students, and tutors.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
+              <Link href="/learnpython" className="text-coral hover:underline">
+                Open Learn Python →
+              </Link>
+              <Link href="/blog" className="text-coral hover:underline">
                 Read guides →
               </Link>
-            </article>
-          )}
+            </div>
+          </article>
         </div>
 
         <div className="mt-12 grid gap-8 border-t border-hairline pt-12 sm:grid-cols-3">

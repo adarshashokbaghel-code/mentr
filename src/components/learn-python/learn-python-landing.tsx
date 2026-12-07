@@ -566,11 +566,11 @@ export function LearnPythonLanding() {
         >
           <div>
             <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-white/45">
-              <Link href="/learn" className="hover:text-white">
-                mentr learn
+              <Link href="/" className="hover:text-white">
+                mentr
               </Link>
               <span className="mx-2">/</span>
-              <span className="text-white/75">python</span>
+              <span className="text-white/75">learn python</span>
             </nav>
             <h1 className="mt-6 text-[40px] font-extrabold leading-[1.04] tracking-tight sm:text-[58px] lg:text-[66px]">
               Learn Python by building.
@@ -1313,11 +1313,9 @@ export function LearnPythonLanding() {
           </div>
           <div className="mt-12 grid gap-10 lg:ml-[220px] lg:grid-cols-2">
             <p className="text-[14.5px] leading-relaxed text-ink/70">
-              <strong className="text-ink">Younger learner?</strong> For Class 3–5, start with{" "}
-              <Link href="/learn" className="font-semibold text-coral-dark hover:underline">
-                Mentr Learn
-              </Link>{" "}
-              — coding, AI and maths with no typing.
+              <strong className="text-ink">Prefer a tutor first?</strong> Find a
+              verified Python mentor on Mentr and book a free demo — the course
+              stays open either way.
             </p>
             <aside className="self-start border-l-2 border-coral pl-6">
               <p className="text-[15px] font-bold text-ink">Want a mentor as well?</p>

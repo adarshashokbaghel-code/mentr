@@ -33,7 +33,13 @@ export function ArenaRoom({
   userId: string;
   displayName: string;
   onExit: () => void;
-}) {
+}) 
+
+
+
+
+
+{
   const signaling = useArenaSignaling({ userId, displayName });
   const [quality, setQuality] = useState<ArenaQuality>("live");
   const peerIds = useMemo(
@@ -583,7 +589,7 @@ function LobbyStage({
               <div key={p.id} className="arena-panel overflow-hidden">
                 <VideoTile
                   stream={stream}
-                  muted={p.id === selfId}
+                  muted
                   mirror={p.id === selfId}
                   label={p.id === selfId ? `${p.name} (you)` : p.name}
                   className="aspect-video w-full"
@@ -760,7 +766,7 @@ function LiveStage({
               >
                 <VideoTile
                   stream={p.camera}
-                  muted={p.isSelf}
+                  muted
                   mirror={p.isSelf}
                   label={p.sharing ? `${p.name} · live` : p.name}
                   className="absolute inset-0 h-full w-full"
@@ -778,7 +784,7 @@ function LiveStage({
             >
               <VideoTile
                 stream={pane.camera}
-                muted={pane.isSelf}
+                muted
                 mirror={pane.isSelf}
                 label={pane.name}
                 className="h-full w-full"

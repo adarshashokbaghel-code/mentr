@@ -11,13 +11,8 @@ export const SOCIAL_LINK_PATHS = [
   "/search",
   "/parent/signup",
   "/faculty/signup",
-  "/learn",
-  "/learn/start",
-  "/learn/india",
-  "/learn/uae",
-  "/learn/australia",
-  "/learn/sri-lanka",
-  "/learn/pakistan",
+  "/learnpython",
+  "/openpythoncompiler",
 ] as const;
 
 export type SocialLinkPath = (typeof SOCIAL_LINK_PATHS)[number] | string;

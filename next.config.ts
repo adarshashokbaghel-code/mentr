@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
       "./public/models/**",
       "./public/ort/**",
       "./public/pyodide/**",
-      "./public/learn/**",
       "./videos/**",
       "./.cache/**",
       "./docs/**",
@@ -31,7 +30,6 @@ const nextConfig: NextConfig = {
       "./public/ncert/**",
       "./public/models/**",
       "./public/ort/**",
-      "./public/learn/**",
       "./videos/**",
       "./.cache/**",
       "./docs/**",
@@ -46,7 +44,7 @@ const nextConfig: NextConfig = {
       "./.cache/**",
     ],
   },
-  transpilePackages: ["blockly"],
+  transpilePackages: ["blockly", "worstcase"],
   turbopack: {
     // Parent ~/package-lock.json was being picked as the workspace root,
     // breaking PostCSS/Tailwind resolution and hanging page loads.
@@ -229,6 +227,31 @@ const nextConfig: NextConfig = {
     // (primary host). App-level redirects fighting Vercel cause ERR_TOO_MANY_REDIRECTS.
     return [
       {
+        source: "/learn",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
+        source: "/learn/start",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
+        source: "/learn/syllabus",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
+        source: "/learn/app/:path*",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
+        source: "/learn/:path*",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
         source: "/instant-connect",
         destination: "/search?tier=regular",
         permanent: true,
@@ -241,6 +264,46 @@ const nextConfig: NextConfig = {
       {
         source: "/find-tutor",
         destination: "/search?tier=regular",
+        permanent: true,
+      },
+      {
+        source: "/online-compiler/python-programming",
+        destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/online-compiler/python",
+        destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/free-python-compiler",
+        destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/python-compiler",
+        destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/online-python-compiler",
+        destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/mentr-developer-pro",
+        destination: "/loop",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro",
+        destination: "/loop",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/:path*",
+        destination: "/loop/:path*",
         permanent: true,
       },
       {

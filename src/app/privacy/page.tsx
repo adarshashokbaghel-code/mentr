@@ -23,11 +23,11 @@ const sections = [
     ],
   },
   {
-    title: "Children under 13 (and Mentr Learn)",
+    title: "Children under 13",
     body: [
       "Mentr accounts (parent and faculty) are for adults. You must be old enough to enter a binding contract in your country (generally 18+) to create an account.",
-      "Mentr Learn is an optional Class 3–5 learning product. Enrollment uses a parent/guardian email and OTP. Progress is stored on the parent’s account. Children should use Learn only with parental supervision.",
-      "We do not knowingly collect personal information directly from children under 13 for marketing or advertising. We do not show Google AdSense (or other third-party display ads) on /learn or inside the Learn app.",
+      "If a child uses Learn Python or other learning tools, a parent or guardian should supervise. Progress and certificates are tied to the adult account that signed in.",
+      "We do not knowingly collect personal information directly from children under 13 for marketing or advertising.",
       "If you believe a child under 13 created an account or submitted data without parental consent, email hello@mentr.in and we will delete it promptly.",
     ],
   },
@@ -37,7 +37,7 @@ const sections = [
       "Account: email address (verified with a one-time password / OTP), role, and login activity.",
       "Profile you provide: name, mobile/WhatsApp number, country, city, and area.",
       "Hiring activity: tutoring requirements you post, demo bookings you send, pitches you receive or accept, shortlists, and dashboard actions.",
-      "Optional products: Mentr Learn enrollment and progress if you enroll a child; Snap & Grade usage and credits if you use that tool.",
+      "Optional products: Learn Python progress and certificates if you use that course; Snap & Grade usage and credits if you use that tool.",
       "If you send a requirement without logging in (guest form), we collect the name, email, phone, and message you submit so we can notify matching mentors and show the lead in product inboxes.",
       "Parent interest records may also come from multiple lawful sources beyond a Mentr login — for example when a parent or student has enquired about tutoring, mentoring, coaching, or related education services on other websites or partners, and that enquiry is shared with us (including as a paid or partner lead where the enquiry is marked high-intent). We do not publicly name those source portals in this policy. Fields typically include name, phone, email, location signals, and enquiry context needed to offer connectivity.",
     ],
@@ -116,8 +116,8 @@ const sections = [
     title: "Cookies & sessions",
     body: [
       "We use a session cookie / token to keep you signed in.",
-      "We use Google Analytics (gtag.js) on public adult/parent marketing and guide pages to understand traffic. Analytics may set cookies such as _ga. We do not load Google Analytics on /learn.",
-      "We use Google AdSense on public marketing and guide pages aimed at parents and tutors. Google and partners may use cookies for ads, including personalised ads where applicable. We do not load AdSense on /learn or logged-in dashboards.",
+      "We use Google Analytics (gtag.js) on public adult/parent marketing and guide pages to understand traffic. Analytics may set cookies such as _ga.",
+      "We use Google AdSense on public marketing and guide pages aimed at parents and tutors. Google and partners may use cookies for ads, including personalised ads where applicable. We do not load AdSense on logged-in dashboards.",
       "You can manage ad personalisation in Google Ad Settings and control cookies in your browser. See also our Cookie policy.",
     ],
   },
@@ -199,8 +199,7 @@ export default function PrivacyPage() {
                   />
                   Public pages for parents and tutors (home, blog, guides, FAQ, and similar) may show
                   ads served by Google AdSense (publisher ID {ADSENSE_CLIENT_ID}
-                  ). We do not place AdSense on Mentr Learn (/learn) or other
-                  child-directed learning surfaces.
+                  ). We do not place AdSense on logged-in dashboards.
                 </li>
                 <li className="flex gap-2.5 text-[15px] leading-relaxed text-muted">
                   <span

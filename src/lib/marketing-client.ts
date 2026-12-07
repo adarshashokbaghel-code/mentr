@@ -112,6 +112,48 @@ export function markLearnPythonStarted(): void {
   }
 }
 
+const LOOP_JOINED_KEY = "mentr_loop_joined";
+
+/** Persist Loop as acquisition so Admin can filter “joined from Loop”. */
+export function markLoopJoined(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOOP_JOINED_KEY, "1");
+  } catch {
+    /* ignore quota */
+  }
+  persistAttribution({
+    slug: "loop",
+    kind: "page",
+    path: "/loop",
+    href: `${window.location.origin}/loop?utm_source=loop&utm_campaign=loop`,
+  });
+}
+
+/** Prefer Loop attribution when signing up from the Loop OTP sheet. */
+export function resolveLoopAcquisition(): {
+  registrationSource?: string;
+  acquisitionSlug?: string;
+  acquisitionKind?: MarketingKind;
+} {
+  if (typeof window === "undefined") {
+    return { acquisitionSlug: "loop", acquisitionKind: "page" };
+  }
+  const loopHref = `${window.location.origin}/loop?utm_source=loop&utm_campaign=loop&utm_medium=auth_sheet`;
+  persistAttribution({
+    slug: "loop",
+    kind: "page",
+    path: window.location.pathname || "/loop",
+    href: loopHref,
+  });
+  const base = resolveAcquisition();
+  return {
+    registrationSource: loopHref,
+    acquisitionSlug: "loop",
+    acquisitionKind: base.acquisitionKind === "ads" ? "ads" : "page",
+  };
+}
+
 function rememberAttribution(stored: StoredAttribution): StoredAttribution {
   try {
     localStorage.setItem(ATTR_KEY, JSON.stringify(stored));

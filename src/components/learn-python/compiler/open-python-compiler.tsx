@@ -8,7 +8,7 @@ import { LEARN_PYTHON_PATH } from "@/lib/learn-python";
 export function OpenPythonCompiler() {
   return (
     <PyCompilerProvider userId="open">
-      <div id="compiler" className="h-dvh max-h-dvh overflow-hidden">
+      <div id="compiler" className="h-[calc(100dvh-2.75rem)] max-h-[calc(100dvh-2.75rem)] overflow-hidden sm:h-[calc(100dvh-2.5rem)] sm:max-h-[calc(100dvh-2.5rem)]">
         <PyCompiler surface="open" homeHref={LEARN_PYTHON_PATH} homeLabel="Learn Python free on Mentr" />
       </div>
     </PyCompilerProvider>

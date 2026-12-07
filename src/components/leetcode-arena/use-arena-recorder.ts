@@ -99,44 +99,54 @@ export function useArenaRecorder(quality: ArenaQuality) {
   const timerRef = useRef<number | null>(null);
   const startedAt = useRef(0);
 
-  const stop = useCallback(async () => {
-    const rec = recorderRef.current;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    if (timerRef.current) window.clearInterval(timerRef.current);
-    timerRef.current = null;
-
-    if (!rec || rec.state === "inactive") {
-      setRecording(false);
-      return null;
-    }
-
-    const blob = await new Promise<Blob | null>((resolve) => {
-      rec.onstop = () => {
-        resolve(new Blob(chunksRef.current, { type: rec.mimeType || "video/webm" }));
-        chunksRef.current = [];
-      };
-      try {
-        rec.stop();
-      } catch {
-        resolve(null);
-      }
-    });
-
-    recorderRef.current = null;
-    setRecording(false);
-
-    if (blob && blob.size > 0) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-      a.href = url;
-      a.download = `doom-arena-${stamp}.webm`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-    return blob;
+  const downloadRecording = useCallback((blob: Blob) => {
+    if (!blob.size) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    a.href = url;
+    a.download = `doom-arena-${stamp}.webm`;
+    a.click();
+    URL.revokeObjectURL(url);
   }, []);
+
+  const finalizeRecorder = useCallback(
+    async (opts?: { download?: boolean }): Promise<Blob | null> => {
+      const rec = recorderRef.current;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      if (timerRef.current) window.clearInterval(timerRef.current);
+      timerRef.current = null;
+
+      if (!rec || rec.state === "inactive") {
+        setRecording(false);
+        return null;
+      }
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        rec.onstop = () => {
+          resolve(new Blob(chunksRef.current, { type: rec.mimeType || "video/webm" }));
+          chunksRef.current = [];
+        };
+        try {
+          rec.stop();
+        } catch {
+          resolve(null);
+        }
+      });
+
+      recorderRef.current = null;
+      setRecording(false);
+
+      if (blob && blob.size > 0 && opts?.download !== false) {
+        downloadRecording(blob);
+      }
+      return blob;
+    },
+    [downloadRecording],
+  );
+
+  const stop = useCallback(() => finalizeRecorder({ download: true }), [finalizeRecorder]);
 
   const start = useCallback(
     async (opts: { players: RecordPlayer[]; mic?: MediaStream | null }) => {
@@ -275,15 +285,9 @@ export function useArenaRecorder(quality: ArenaQuality) {
 
   useEffect(() => {
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (timerRef.current) window.clearInterval(timerRef.current);
-      try {
-        if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
-      } catch {
-        // ignore
-      }
+      void finalizeRecorder({ download: true });
     };
-  }, []);
+  }, [finalizeRecorder]);
 
   return { recording, elapsed, error, start, stop };
 }

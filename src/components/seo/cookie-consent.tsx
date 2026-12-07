@@ -80,7 +80,7 @@ export function CookieConsent() {
             {thirdParty
               ? ", and on public parent/tutor pages Google Analytics and/or AdSense"
               : ""}
-            . We do not run third-party ads on Mentr Learn. See our{" "}
+            . See our{" "}
             <Link
               href="/privacy"
               className="font-semibold text-ink underline-offset-2 hover:underline"

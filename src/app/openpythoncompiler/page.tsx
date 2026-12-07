@@ -1,4 +1,5 @@
 import { CompilerLanding } from "@/components/compilers/compiler-landing";
+import { CompilerSeoBar } from "@/components/compilers/compiler-seo-bar";
 import { Footer } from "@/components/landing/footer";
 import { OpenPythonCompiler } from "@/components/learn-python/compiler/open-python-compiler";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -14,6 +15,7 @@ export default function OpenPythonCompilerPage() {
     <>
       <JsonLd data={compilerJsonLd(def)} />
       <main>
+        <CompilerSeoBar def={def} />
         <OpenPythonCompiler />
         <CompilerLanding def={def} />
       </main>

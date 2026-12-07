@@ -188,6 +188,44 @@ export interface ILearnPythonCertificate {
   };
 }
 
+/** Loop (/developer-pro) — DSA + aptitude progress for Admin analytics. */
+export interface ILoopCounts {
+  visits: number;
+  dsaAttempts: number;
+  dsaSolved: number;
+  aptitudeAttempts: number;
+  aptitudeSolved: number;
+}
+
+export interface ILoopAttempt {
+  kind: "dsa" | "aptitude";
+  slug: string;
+  title?: string;
+  solved: boolean;
+  lang?: string;
+  passed?: number;
+  total?: number;
+  selectedIndex?: number;
+  categoryId?: string;
+  difficulty?: string;
+  at: Date;
+}
+
+export interface ILoop {
+  visited: boolean;
+  firstVisitAt?: Date;
+  lastVisitAt?: Date;
+  /** True when the user signed in / up via the Loop OTP sheet. */
+  joinedFromLoop: boolean;
+  /** Local calendar days with a Loop visit, YYYY-MM-DD. */
+  days: string[];
+  dsaSolved: string[];
+  aptitudeSolved: string[];
+  /** Recent attempts (newest first), capped server-side. */
+  attempts: ILoopAttempt[];
+  counts: ILoopCounts;
+}
+
 export interface ILearnPython {
   visited: boolean;
   firstVisitAt?: Date;
@@ -298,6 +336,8 @@ export interface IUser extends Document {
   /** Mentr Learn enrollments + progress (parents only). */
   learn?: ILearnProfile;
   learnPython?: ILearnPython;
+  /** Loop DSA + aptitude progress. */
+  loop?: ILoop;
   /** Unique invite link generated when admin sends welcome email — used for referrals. */
   referralUrl?: string;
   /** Auto signup welcome email (Messenger) sent once after first email verify */
@@ -565,6 +605,49 @@ const learnPythonSchema = new Schema<ILearnPython>(
   { _id: false, minimize: false },
 );
 
+const loopCountsSchema = new Schema<ILoopCounts>(
+  {
+    visits: { type: Number, default: 0, min: 0 },
+    dsaAttempts: { type: Number, default: 0, min: 0 },
+    dsaSolved: { type: Number, default: 0, min: 0 },
+    aptitudeAttempts: { type: Number, default: 0, min: 0 },
+    aptitudeSolved: { type: Number, default: 0, min: 0 },
+  },
+  { _id: false },
+);
+
+const loopAttemptSchema = new Schema<ILoopAttempt>(
+  {
+    kind: { type: String, enum: ["dsa", "aptitude"], required: true },
+    slug: { type: String, required: true, trim: true },
+    title: { type: String, trim: true },
+    solved: { type: Boolean, default: false },
+    lang: { type: String, trim: true },
+    passed: { type: Number, min: 0 },
+    total: { type: Number, min: 0 },
+    selectedIndex: { type: Number, min: 0 },
+    categoryId: { type: String, trim: true },
+    difficulty: { type: String, trim: true },
+    at: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
+const loopSchema = new Schema<ILoop>(
+  {
+    visited: { type: Boolean, default: false },
+    firstVisitAt: { type: Date },
+    lastVisitAt: { type: Date },
+    joinedFromLoop: { type: Boolean, default: false },
+    days: { type: [String], default: [] },
+    dsaSolved: { type: [String], default: [] },
+    aptitudeSolved: { type: [String], default: [] },
+    attempts: { type: [loopAttemptSchema], default: [] },
+    counts: { type: loopCountsSchema, default: () => ({}) },
+  },
+  { _id: false, minimize: false },
+);
+
 const premiumMentorPaymentSchema = new Schema<IPremiumMentorPayment>(
   {
     receiptNumber: { type: String, required: true, trim: true },
@@ -633,6 +716,7 @@ const userSchema = new Schema<IUser>(
     parentProfile: { type: parentProfileSchema, required: false },
     learn: { type: learnProfileSchema, required: false },
     learnPython: { type: learnPythonSchema, required: false },
+    loop: { type: loopSchema, required: false },
     referralUrl: { type: String, trim: true },
     signupWelcomeSentAt: { type: Date },
     registrationSource: { type: String, trim: true },
@@ -682,6 +766,9 @@ userSchema.index({ "learnPython.lastVisitAt": -1 }, { sparse: true });
 userSchema.index({ "learnPython.xp": -1 }, { sparse: true });
 userSchema.index({ "learnPython.certificate.id": 1 }, { unique: true, sparse: true });
 userSchema.index({ "learnPython.intermediateCertificate.id": 1 }, { unique: true, sparse: true });
+userSchema.index({ "loop.lastVisitAt": -1 }, { sparse: true });
+userSchema.index({ "loop.joinedFromLoop": 1, "loop.lastVisitAt": -1 }, { sparse: true });
+userSchema.index({ acquisitionSlug: 1, "loop.visited": 1 }, { sparse: true });
 userSchema.index(
   { "learn.starter.status": 1, "learn.starter.progress.xp": -1 },
   { sparse: true },

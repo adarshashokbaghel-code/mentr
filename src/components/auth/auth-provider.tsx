@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import { authApi, clearToken, type AuthUser } from "@/lib/api";
-import { clearLearnClientCache } from "@/lib/learn-enroll";
 import { syncShortlistAfterAuth } from "@/lib/shortlist";
 
 interface AuthContextValue {
@@ -75,7 +74,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Clear local session even if the API is unreachable (CORS, offline, etc.)
     } finally {
-      clearLearnClientCache();
       clearToken();
       setUser(null);
     }

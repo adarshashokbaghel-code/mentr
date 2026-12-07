@@ -3,8 +3,6 @@ import { isDemoUserEmail } from "../lib/demo-users";
 import { Connection } from "../models/Connection";
 import { CouponUsage } from "../models/CouponUsage";
 import { DemoRequest } from "../models/DemoRequest";
-import { LearnPotdAttempt } from "../models/LearnPotdAttempt";
-import { LearnPracticeAttempt } from "../models/LearnPracticeAttempt";
 import { Notification } from "../models/Notification";
 import { OtpSession } from "../models/OtpSession";
 import { ParentContactReveal } from "../models/ParentContactReveal";
@@ -116,8 +114,6 @@ export async function deleteAdminUser(
     ParentContactReveal.deleteMany({
       $or: [{ mentor: oid }, { parent: oid }],
     }),
-    LearnPracticeAttempt.deleteMany({ user: oid }),
-    LearnPotdAttempt.deleteMany({ user: oid }),
     CouponUsage.deleteMany({ $or: [{ user: oid }, { email }] }),
     PremiumCheckoutEvent.deleteMany({ $or: [{ user: oid }, { email }] }),
     SnapGradeEvaluation.deleteMany({ user: oid }),

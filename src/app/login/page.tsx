@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Mentr Login — Parent or Tutor | Free Account Access",
   description:
-    "Mentr login: choose Parent or Tutor. OTP email sign-in for families and faculty. Also enroll free in Mentr Learn (Class 3–5).",
+    "Mentr login: choose Parent or Tutor. OTP email sign-in for families and faculty. Free Learn Python at /learnpython.",
   keywords: [
     "mentr login",
     "mentr app login",
@@ -101,8 +101,8 @@ export default function LoginChooserPage() {
               Tutor signup
             </Link>
             {" · "}
-            <Link href="/learn/start" className="font-bold text-coral hover:underline">
-              Mentr Learn
+            <Link href="/learnpython" className="font-bold text-coral hover:underline">
+              Learn Python
             </Link>
           </p>
           <p className="mt-3 text-[12px] text-muted">

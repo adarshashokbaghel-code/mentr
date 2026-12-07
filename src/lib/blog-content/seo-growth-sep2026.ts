@@ -424,13 +424,13 @@ export const SEO_GROWTH_SEP2026: Record<string, ArticleContent> = {
             items: [
               "Parent / student family → Parent login or Parent signup",
               "Tutor or mentor → Faculty login or Faculty signup",
-              "Mentr Learn (Class 3–5) → Enroll free with parent email on /learn/start",
+              "Learn Python → Free course at /learnpython",
             ],
           },
           {
             type: "callout",
             title: "Bookmark these",
-            text: "Parent: /parent · Tutor: /faculty · Role chooser: /login · Learn enroll: /learn/start",
+            text: "Parent: /parent · Tutor: /faculty · Role chooser: /login · Learn Python: /learnpython",
           },
         ],
       },
@@ -439,7 +439,7 @@ export const SEO_GROWTH_SEP2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Mentr uses email OTP. Check spam, wait 60 seconds before resend, and make sure you are on the same role you registered with. Faculty accounts cannot open the parent Learn enrollment flow without continuing as a parent.",
+            text: "Mentr uses email OTP. Check spam, wait 60 seconds before resend, and make sure you are on the same role you registered with.",
           },
         ],
       },
@@ -460,7 +460,7 @@ export const SEO_GROWTH_SEP2026: Record<string, ArticleContent> = {
       { label: "Login chooser", href: "/login" },
       { label: "Parent login", href: "/parent" },
       { label: "Tutor login", href: "/faculty" },
-      { label: "Enroll Mentr Learn", href: "/learn/start" },
+      { label: "Learn Python free", href: "/learnpython" },
     ],
   },
 };

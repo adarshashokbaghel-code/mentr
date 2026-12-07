@@ -48,16 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const compiler = compilerForHref(post.ctaHref);
   const keywords = compiler
     ? [post.keyword, ...compilerKeywords(compiler).slice(0, 8)]
-    : post.pillar === "kids-learn"
-      ? [
-          post.keyword,
-          "Mentr Learn",
-          "coding for kids",
-          "AI for kids",
-          "Class 3-5",
-          "free coding course India",
-        ]
-      : post.ctaHref.startsWith("/snapandgrade") ||
+    : post.ctaHref.startsWith("/snapandgrade") ||
           post.slug.includes("snap-and-grade")
         ? [
             post.keyword,

@@ -9,7 +9,6 @@ import { MobileNavDrawer } from "@/components/landing/mobile-nav-drawer";
 import { getPublicNavGroups, type PublicNavGroup } from "@/lib/public-nav";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Crown, Megaphone, Menu, Search } from "lucide-react";
-import { LearnDino } from "@/components/landing/lp/learn-dino";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -62,9 +61,6 @@ function NavDropdown({
         aria-controls={panelId}
         onClick={() => (open ? onClose() : onOpen())}
       >
-        {group.id === "learn" && (
-          <LearnDino size={18} className="hidden h-[18px] w-[18px] md:inline" />
-        )}
         {group.label}
         <ChevronDown
           className={cn("h-3.5 w-3.5 transition", open && "rotate-180")}

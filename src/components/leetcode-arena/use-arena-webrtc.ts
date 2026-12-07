@@ -27,14 +27,6 @@ type Signaling = {
   quality?: ArenaQuality;
 };
 
-type PeerPc = {
-  pc: RTCPeerConnection;
-  /** First video transceiver = camera, second = screen */
-  camSender: RTCRtpSender;
-  screenSender: RTCRtpSender;
-  audioSender: RTCRtpSender;
-};
-
 async function applyCamConstraints(track: MediaStreamTrack | undefined, mode: "full" | "sharing") {
   if (!track || track.kind !== "video") return;
   const q = getActiveQuality();
@@ -59,8 +51,8 @@ async function applyCamConstraints(track: MediaStreamTrack | undefined, mode: "f
 }
 
 /**
- * Mesh WebRTC with dedicated cam + screen video transceivers so screen share
- * always renegotiates onto a known second video m-line (fixes black remote screens).
+ * Mesh WebRTC: camera via addTrack, screen via second addTrack + msid announce.
+ * Screen stream id is stable across the wire — used to avoid black/misclassified cams.
  */
 export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }) {
   const quality = signaling.quality ?? "live";
@@ -69,7 +61,7 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
   const [remotes, setRemotes] = useState<RemoteMedia[]>([]);
   const [mediaError, setMediaError] = useState<string | null>(null);
 
-  const peers = useRef(new Map<string, PeerPc>());
+  const pcs = useRef(new Map<string, RTCPeerConnection>());
   const makingOffer = useRef(new Map<string, boolean>());
   const ignoreOffer = useRef(new Map<string, boolean>());
   const politeFor = useRef(new Map<string, boolean>());
@@ -77,20 +69,17 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
   const localScreenRef = useRef<MediaStream | null>(null);
   const remoteCamStreams = useRef(new Map<string, MediaStream>());
   const remoteScreenStreams = useRef(new Map<string, MediaStream>());
-  /** peerId → mid of their screen transceiver (signaled) */
-  const remoteScreenMids = useRef(new Map<string, string>());
+  /** Remote peer → set of MediaStream.id that are screen shares */
+  const remoteScreenStreamIds = useRef(new Map<string, Set<string>>());
   const sendSignal = signaling.sendSignal;
   const peerIdsRef = useRef(signaling.peerIds);
   peerIdsRef.current = signaling.peerIds;
 
   const retuneAll = useCallback(async () => {
     const sharing = Boolean(localScreenRef.current);
-    const q = getActiveQuality();
-    const screenIds = new Set(
-      localScreenRef.current?.getVideoTracks().map((t) => t.id) ?? [],
-    );
-    for (const { pc } of peers.current.values()) {
-      await applySenderTuning(pc, screenIds, sharing, q);
+    const screenIds = new Set(localScreenRef.current?.getVideoTracks().map((t) => t.id) ?? []);
+    for (const pc of pcs.current.values()) {
+      await applySenderTuning(pc, screenIds, sharing, getActiveQuality());
     }
   }, []);
 
@@ -104,56 +93,54 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
 
   const removeRemote = useCallback((peerId: string) => {
     setRemotes((prev) => prev.filter((r) => r.peerId !== peerId));
-    const entry = peers.current.get(peerId);
-    if (entry) {
-      entry.pc.close();
-      peers.current.delete(peerId);
+    const pc = pcs.current.get(peerId);
+    if (pc) {
+      pc.close();
+      pcs.current.delete(peerId);
     }
     makingOffer.current.delete(peerId);
     ignoreOffer.current.delete(peerId);
     politeFor.current.delete(peerId);
     remoteCamStreams.current.delete(peerId);
     remoteScreenStreams.current.delete(peerId);
-    remoteScreenMids.current.delete(peerId);
+    remoteScreenStreamIds.current.delete(peerId);
   }, []);
 
-  const bindLocalToPeer = useCallback(async (entry: PeerPc) => {
-    const cam = localCamRef.current?.getVideoTracks()[0] ?? null;
-    const mic = localCamRef.current?.getAudioTracks()[0] ?? null;
-    const screen = localScreenRef.current?.getVideoTracks()[0] ?? null;
-    try {
-      await entry.camSender.replaceTrack(cam);
-      await entry.audioSender.replaceTrack(mic);
-      await entry.screenSender.replaceTrack(screen);
-      if (cam) void tuneSender(entry.camSender, "camera", Boolean(screen), getActiveQuality());
-      if (screen) void tuneSender(entry.screenSender, "screen", true, getActiveQuality());
-    } catch {
-      // ignore replace races
+  const attachLocalTracks = useCallback((pc: RTCPeerConnection) => {
+    const cam = localCamRef.current;
+    if (cam) {
+      for (const track of cam.getTracks()) {
+        if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
+          const sender = pc.addTrack(track, cam);
+          if (track.kind === "video") {
+            void tuneSender(sender, "camera", Boolean(localScreenRef.current), getActiveQuality());
+          }
+        }
+      }
+    }
+    const screen = localScreenRef.current;
+    if (screen) {
+      for (const track of screen.getTracks()) {
+        if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
+          const sender = pc.addTrack(track, screen);
+          if (track.kind === "video") {
+            void tuneSender(sender, "screen", true, getActiveQuality());
+          }
+        }
+      }
     }
   }, []);
-
-  const announceScreenMid = useCallback(() => {
-    for (const [remoteId, entry] of peers.current) {
-      if (remoteId === signaling.peerId) continue;
-      const mid = entry.screenSender.transport ? entry.pc.getTransceivers().find((t) => t.sender === entry.screenSender)?.mid : null;
-      const t = entry.pc.getTransceivers().find((x) => x.sender === entry.screenSender);
-      sendSignal(remoteId, {
-        screenShare: Boolean(localScreenRef.current),
-        screenMid: t?.mid ?? null,
-      });
-    }
-  }, [sendSignal, signaling.peerId]);
 
   const placeRemoteTrack = useCallback(
-    (remoteId: string, track: MediaStreamTrack, asScreen: boolean) => {
-      const pcEntry = peers.current.get(remoteId);
-      if (pcEntry) {
-        for (const receiver of pcEntry.pc.getReceivers()) {
+    (remoteId: string, track: MediaStreamTrack, stream: MediaStream | null, asScreen: boolean) => {
+      track.enabled = true;
+
+      const pc = pcs.current.get(remoteId);
+      if (pc) {
+        for (const receiver of pc.getReceivers()) {
           if (receiver.track?.id === track.id) tuneReceiver(receiver, getActiveQuality());
         }
       }
-
-      track.enabled = true;
 
       if (track.kind === "audio") {
         let cam = remoteCamStreams.current.get(remoteId);
@@ -161,23 +148,20 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
           cam = new MediaStream();
           remoteCamStreams.current.set(remoteId, cam);
         }
-        if (!cam.getTracks().some((t) => t.id === track.id)) cam.addTrack(track);
+        if (!cam.getAudioTracks().some((t) => t.id === track.id)) cam.addTrack(track);
         upsertRemote(remoteId, { camera: new MediaStream(cam.getTracks()) });
         return;
       }
 
       if (asScreen) {
-        let screen = remoteScreenStreams.current.get(remoteId);
-        if (!screen) {
-          screen = new MediaStream();
-          remoteScreenStreams.current.set(remoteId, screen);
+        if (stream?.id) {
+          const set = remoteScreenStreamIds.current.get(remoteId) ?? new Set();
+          set.add(stream.id);
+          remoteScreenStreamIds.current.set(remoteId, set);
         }
-        // Replace prior screen video tracks
-        for (const t of [...screen.getVideoTracks()]) {
-          screen.removeTrack(t);
-        }
-        screen.addTrack(track);
-        // Pull out of camera bucket if it landed there
+        const screen = new MediaStream([track]);
+        remoteScreenStreams.current.set(remoteId, screen);
+        // Ensure this track isn't stuck on camera
         const cam = remoteCamStreams.current.get(remoteId);
         if (cam) {
           for (const t of [...cam.getVideoTracks()]) {
@@ -185,131 +169,121 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
           }
           upsertRemote(remoteId, {
             camera: cam.getTracks().length ? new MediaStream(cam.getTracks()) : null,
-            screen: new MediaStream(screen.getTracks()),
+            screen,
           });
         } else {
-          upsertRemote(remoteId, { screen: new MediaStream(screen.getTracks()) });
+          upsertRemote(remoteId, { screen });
         }
+        track.onunmute = () => {
+          upsertRemote(remoteId, { screen: new MediaStream([track]) });
+        };
         track.onended = () => {
-          const s = remoteScreenStreams.current.get(remoteId);
-          s?.getTracks().forEach((t) => {
-            if (t.id === track.id) s.removeTrack(t);
-          });
-          const left = s?.getTracks() ?? [];
-          upsertRemote(remoteId, { screen: left.length ? new MediaStream(left) : null });
+          remoteScreenStreams.current.delete(remoteId);
+          upsertRemote(remoteId, { screen: null });
         };
         return;
       }
 
+      // Camera — keep audio tracks, replace video
       let cam = remoteCamStreams.current.get(remoteId);
       if (!cam) {
         cam = new MediaStream();
         remoteCamStreams.current.set(remoteId, cam);
       }
-      for (const t of [...cam.getVideoTracks()]) {
-        if (t.id !== track.id) cam.removeTrack(t);
-      }
-      if (!cam.getTracks().some((t) => t.id === track.id)) cam.addTrack(track);
+      for (const t of [...cam.getVideoTracks()]) cam.removeTrack(t);
+      cam.addTrack(track);
       upsertRemote(remoteId, { camera: new MediaStream(cam.getTracks()) });
+      track.onunmute = () => {
+        upsertRemote(remoteId, { camera: new MediaStream(cam!.getTracks()) });
+      };
       track.onended = () => {
-        cam?.getTracks().forEach((t) => {
+        cam?.getVideoTracks().forEach((t) => {
           if (t.id === track.id) cam!.removeTrack(t);
         });
-        const left = cam?.getTracks() ?? [];
-        upsertRemote(remoteId, { camera: left.length ? new MediaStream(left) : null });
+        upsertRemote(remoteId, {
+          camera: cam && cam.getTracks().length ? new MediaStream(cam.getTracks()) : null,
+        });
       };
     },
     [upsertRemote],
   );
 
+  const negotiate = useCallback(
+    async (remoteId: string, pc: RTCPeerConnection) => {
+      try {
+        makingOffer.current.set(remoteId, true);
+        await pc.setLocalDescription();
+        sendSignal(remoteId, { description: pc.localDescription });
+      } catch {
+        // glare
+      } finally {
+        makingOffer.current.set(remoteId, false);
+      }
+    },
+    [sendSignal],
+  );
+
   const ensurePc = useCallback(
     (remoteId: string) => {
-      const existing = peers.current.get(remoteId);
-      if (existing) return existing.pc;
+      let pc = pcs.current.get(remoteId);
+      if (pc) return pc;
 
-      const pc = new RTCPeerConnection(getArenaRtcConfig());
+      pc = new RTCPeerConnection(getArenaRtcConfig());
+      pcs.current.set(remoteId, pc);
       politeFor.current.set(remoteId, (signaling.peerId || "") < remoteId);
-
-      // Dedicated m-lines: audio, camera video, screen video
-      const audioTr = pc.addTransceiver("audio", { direction: "sendrecv" });
-      const camTr = pc.addTransceiver("video", { direction: "sendrecv" });
-      const screenTr = pc.addTransceiver("video", { direction: "sendrecv" });
-
-      const entry: PeerPc = {
-        pc,
-        camSender: camTr.sender,
-        screenSender: screenTr.sender,
-        audioSender: audioTr.sender,
-      };
-      peers.current.set(remoteId, entry);
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) sendSignal(remoteId, { candidate: ev.candidate });
       };
 
-      pc.onnegotiationneeded = async () => {
-        try {
-          makingOffer.current.set(remoteId, true);
-          await pc.setLocalDescription();
-          sendSignal(remoteId, { description: pc.localDescription });
-          // After SDP, mids exist — tell peer which mid is screen
-          const mid = screenTr.mid;
-          if (mid) {
-            sendSignal(remoteId, {
-              screenShare: Boolean(localScreenRef.current),
-              screenMid: mid,
-            });
-          }
-        } catch {
-          // glare
-        } finally {
-          makingOffer.current.set(remoteId, false);
-        }
+      pc.onnegotiationneeded = () => {
+        void negotiate(remoteId, pc!);
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "connected") {
-          void retuneAll();
-          announceScreenMid();
-        }
+        if (pc!.connectionState === "connected") void retuneAll();
       };
 
       pc.ontrack = (ev) => {
         const track = ev.track;
-        const mid = ev.transceiver?.mid ?? null;
-        const knownScreenMid = remoteScreenMids.current.get(remoteId);
-        const videoTrs = pc
-          .getTransceivers()
-          .filter((t) => t.receiver.track?.kind === "video" || t.mid === camTr.mid || t.mid === screenTr.mid);
+        const inbound = ev.streams[0] ?? null;
+        const knownIds = remoteScreenStreamIds.current.get(remoteId);
+        const streamIsScreen = Boolean(inbound?.id && knownIds?.has(inbound.id));
 
-        // Prefer signaled mid; else second video transceiver = screen
-        let asScreen = false;
-        if (track.kind === "video") {
-          if (knownScreenMid && mid === knownScreenMid) asScreen = true;
-          else if (ev.transceiver === screenTr) asScreen = true;
-          else if (
-            mid &&
-            videoTrs.length >= 2 &&
-            videoTrs[1]?.mid === mid
-          ) {
-            asScreen = true;
-          } else if (
-            // Fallback: already have a camera video → this is screen
-            Boolean(remoteCamStreams.current.get(remoteId)?.getVideoTracks().length) &&
-            track.contentHint === "detail"
-          ) {
-            asScreen = true;
-          }
-        }
+        // Default first video → camera. Screen only if msid announced or detail + already have cam.
+        const hasCamVideo = Boolean(remoteCamStreams.current.get(remoteId)?.getVideoTracks().length);
+        const label = (track.label || "").toLowerCase();
+        const asScreen =
+          track.kind === "video" &&
+          (streamIsScreen ||
+            (hasCamVideo && track.contentHint === "detail") ||
+            (hasCamVideo &&
+              (label.includes("screen") ||
+                label.includes("window") ||
+                label.includes("web contents") ||
+                label.includes("monitor"))));
 
-        placeRemoteTrack(remoteId, track, asScreen);
+        placeRemoteTrack(remoteId, track, inbound, Boolean(asScreen));
         if (ev.receiver) tuneReceiver(ev.receiver, getActiveQuality());
       };
 
-      void bindLocalToPeer(entry);
+      attachLocalTracks(pc);
       return pc;
     },
-    [announceScreenMid, bindLocalToPeer, placeRemoteTrack, retuneAll, sendSignal, signaling.peerId],
+    [attachLocalTracks, negotiate, placeRemoteTrack, retuneAll, sendSignal, signaling.peerId],
+  );
+
+  const announceScreenStream = useCallback(
+    (stream: MediaStream | null) => {
+      for (const id of peerIdsRef.current) {
+        if (id === signaling.peerId) continue;
+        sendSignal(id, {
+          screenShare: Boolean(stream),
+          screenStreamId: stream?.id ?? null,
+        });
+      }
+    },
+    [sendSignal, signaling.peerId],
   );
 
   const onSignal = signaling.onSignal;
@@ -321,25 +295,33 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
         description?: RTCSessionDescriptionInit;
         candidate?: RTCIceCandidateInit;
         screenShare?: boolean;
-        screenMid?: string | null;
+        screenStreamId?: string | null;
       };
 
-      if (msg.screenMid !== undefined || msg.screenShare !== undefined) {
-        if (msg.screenMid) remoteScreenMids.current.set(from, msg.screenMid);
-        if (msg.screenShare === false) {
-          remoteScreenMids.current.delete(from);
-          remoteScreenStreams.current.delete(from);
-          upsertRemote(from, { screen: null });
-        } else if (msg.screenMid && msg.screenShare) {
-          // Reclassify any track already on that transceiver
-          const entry = peers.current.get(from);
-          if (entry) {
-            for (const t of entry.pc.getTransceivers()) {
-              if (t.mid === msg.screenMid && t.receiver.track) {
-                placeRemoteTrack(from, t.receiver.track, true);
+      if (msg.screenStreamId !== undefined || msg.screenShare !== undefined) {
+        const set = remoteScreenStreamIds.current.get(from) ?? new Set<string>();
+        if (msg.screenShare && msg.screenStreamId) {
+          set.add(msg.screenStreamId);
+          remoteScreenStreamIds.current.set(from, set);
+          // Re-bucket any track already received on that stream
+          const pc = pcs.current.get(from);
+          if (pc) {
+            for (const receiver of pc.getReceivers()) {
+              const t = receiver.track;
+              if (!t || t.kind !== "video") continue;
+              // If currently on camera and peer just announced screen id, second video → screen
+              const cam = remoteCamStreams.current.get(from);
+              const camVideos = cam?.getVideoTracks() ?? [];
+              if (camVideos.length > 1) {
+                const extra = camVideos.find((v) => v.id !== camVideos[0]!.id);
+                if (extra) placeRemoteTrack(from, extra, null, true);
               }
             }
           }
+        } else if (msg.screenShare === false) {
+          remoteScreenStreamIds.current.delete(from);
+          remoteScreenStreams.current.delete(from);
+          upsertRemote(from, { screen: null });
         }
         return;
       }
@@ -351,32 +333,20 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
           const offerCollision =
             msg.description.type === "offer" &&
             (makingOffer.current.get(from) || pc.signalingState !== "stable");
-          ignoreOffer.current.set(from, !politeFor.current.get(from) && offerCollision);
+          ignoreOffer.current.set(from, !politeFor.current.get(from) && Boolean(offerCollision));
           if (ignoreOffer.current.get(from)) return;
 
           await pc.setRemoteDescription(msg.description);
           if (msg.description.type === "offer") {
             await pc.setLocalDescription();
             sendSignal(from, { description: pc.localDescription });
-            const entry = peers.current.get(from);
-            const mid = entry
-              ? entry.pc.getTransceivers().find((t) => t.sender === entry.screenSender)?.mid
-              : null;
-            if (mid) {
-              sendSignal(from, {
-                screenShare: Boolean(localScreenRef.current),
-                screenMid: mid,
-              });
-            }
           }
           void retuneAll();
         } else if (msg.candidate) {
           try {
             await pc.addIceCandidate(msg.candidate);
           } catch {
-            if (!ignoreOffer.current.get(from)) {
-              // ignore late candidates
-            }
+            // late / glare
           }
         }
       } catch {
@@ -385,7 +355,16 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
     });
 
     onPeerLeft((id) => removeRemote(id));
-  }, [ensurePc, onPeerLeft, onSignal, placeRemoteTrack, removeRemote, retuneAll, sendSignal, upsertRemote]);
+  }, [
+    ensurePc,
+    onPeerLeft,
+    onSignal,
+    placeRemoteTrack,
+    removeRemote,
+    retuneAll,
+    sendSignal,
+    upsertRemote,
+  ]);
 
   useEffect(() => {
     if (!signaling.peerId) return;
@@ -421,8 +400,16 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
       localCamRef.current = stream;
       setLocalCamera(stream);
       setMediaError(null);
-      for (const entry of peers.current.values()) {
-        await bindLocalToPeer(entry);
+
+      for (const pc of pcs.current.values()) {
+        for (const track of stream.getTracks()) {
+          if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
+            const sender = pc.addTrack(track, stream);
+            if (track.kind === "video") {
+              void tuneSender(sender, "camera", Boolean(localScreenRef.current), getActiveQuality());
+            }
+          }
+        }
       }
       await retuneAll();
       return stream;
@@ -430,16 +417,12 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
       setMediaError("Camera/mic permission denied. Allow access to join with video.");
       return null;
     }
-  }, [bindLocalToPeer, retuneAll]);
+  }, [retuneAll]);
 
   const stopCamera = useCallback(() => {
     localCamRef.current?.getTracks().forEach((t) => t.stop());
     localCamRef.current = null;
     setLocalCamera(null);
-    for (const entry of peers.current.values()) {
-      void entry.camSender.replaceTrack(null);
-      void entry.audioSender.replaceTrack(null);
-    }
   }, []);
 
   const startScreen = useCallback(async () => {
@@ -459,44 +442,48 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
         surfaceSwitching: "include",
         systemAudio: "exclude",
       });
-      const videoTrack = stream.getVideoTracks()[0];
-      if (videoTrack) {
+      stream.getVideoTracks().forEach((t) => {
         try {
-          videoTrack.contentHint = "detail";
+          t.contentHint = "detail";
         } catch {
           // ignore
         }
-      }
+      });
 
       await applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "sharing");
       localScreenRef.current = stream;
       setLocalScreen(stream);
 
-      for (const [remoteId, entry] of peers.current) {
-        await entry.screenSender.replaceTrack(videoTrack ?? null);
-        if (videoTrack) void tuneSender(entry.screenSender, "screen", true, getActiveQuality());
-        // Kick negotiation so remote gets the screen m-line track
-        try {
-          makingOffer.current.set(remoteId, true);
-          await entry.pc.setLocalDescription();
-          sendSignal(remoteId, { description: entry.pc.localDescription });
-          const mid = entry.pc.getTransceivers().find((t) => t.sender === entry.screenSender)?.mid;
-          sendSignal(remoteId, { screenShare: true, screenMid: mid ?? null });
-        } catch {
-          // ignore
-        } finally {
-          makingOffer.current.set(remoteId, false);
+      // Announce msid BEFORE tracks so remotes classify correctly
+      announceScreenStream(stream);
+
+      for (const [remoteId, pc] of pcs.current) {
+        for (const track of stream.getTracks()) {
+          if (!pc.getSenders().some((s) => s.track?.id === track.id)) {
+            const sender = pc.addTrack(track, stream);
+            if (track.kind === "video") {
+              void tuneSender(sender, "screen", true, getActiveQuality());
+            }
+          }
         }
+        await negotiate(remoteId, pc);
+        sendSignal(remoteId, { screenShare: true, screenStreamId: stream.id });
       }
       await retuneAll();
 
-      videoTrack?.addEventListener("ended", () => {
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        for (const [remoteId, pc] of pcs.current) {
+          for (const sender of pc.getSenders()) {
+            if (sender.track && stream.getTracks().includes(sender.track)) {
+              pc.removeTrack(sender);
+            }
+          }
+          sendSignal(remoteId, { screenShare: false, screenStreamId: null });
+          void negotiate(remoteId, pc);
+        }
         localScreenRef.current = null;
         setLocalScreen(null);
-        for (const [remoteId, entry] of peers.current) {
-          void entry.screenSender.replaceTrack(null);
-          sendSignal(remoteId, { screenShare: false, screenMid: null });
-        }
+        announceScreenStream(null);
         void applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "full");
         void retuneAll();
       });
@@ -505,21 +492,27 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
       setMediaError("Screen share was cancelled or blocked.");
       return null;
     }
-  }, [retuneAll, sendSignal]);
+  }, [announceScreenStream, negotiate, retuneAll, sendSignal]);
 
   const stopScreen = useCallback(() => {
     const stream = localScreenRef.current;
     if (!stream) return;
-    for (const [remoteId, entry] of peers.current) {
-      void entry.screenSender.replaceTrack(null);
-      sendSignal(remoteId, { screenShare: false, screenMid: null });
+    for (const [remoteId, pc] of pcs.current) {
+      for (const sender of pc.getSenders()) {
+        if (sender.track && stream.getTracks().includes(sender.track)) {
+          pc.removeTrack(sender);
+        }
+      }
+      sendSignal(remoteId, { screenShare: false, screenStreamId: null });
+      void negotiate(remoteId, pc);
     }
     stream.getTracks().forEach((t) => t.stop());
     localScreenRef.current = null;
     setLocalScreen(null);
+    announceScreenStream(null);
     void applyCamConstraints(localCamRef.current?.getVideoTracks()[0], "full");
     void retuneAll();
-  }, [retuneAll, sendSignal]);
+  }, [announceScreenStream, negotiate, retuneAll, sendSignal]);
 
   useEffect(() => {
     setActiveQuality(quality);
@@ -527,17 +520,6 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
       localCamRef.current?.getVideoTracks()[0],
       localScreenRef.current ? "sharing" : "full",
     );
-    const screenTrack = localScreenRef.current?.getVideoTracks()[0];
-    if (screenTrack) {
-      const p = getProfile(quality);
-      void screenTrack
-        .applyConstraints({
-          width: { ideal: p.screenIdeal.width, max: p.screenMax.width },
-          height: { ideal: p.screenIdeal.height, max: p.screenMax.height },
-          frameRate: { ideal: p.screenIdeal.frameRate, max: p.screenMax.frameRate },
-        })
-        .catch(() => undefined);
-    }
     void retuneAll();
   }, [quality, retuneAll]);
 
@@ -545,8 +527,8 @@ export function useArenaWebRtc(signaling: Signaling & { quality?: ArenaQuality }
     return () => {
       stopCamera();
       stopScreen();
-      for (const { pc } of peers.current.values()) pc.close();
-      peers.current.clear();
+      for (const pc of pcs.current.values()) pc.close();
+      pcs.current.clear();
     };
   }, [stopCamera, stopScreen]);
 

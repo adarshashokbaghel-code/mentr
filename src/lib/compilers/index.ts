@@ -92,7 +92,12 @@ export function compilerJsonLd(def: CompilerDef): object[] {
       "@type": "WebApplication",
       "@id": `${url}#app`,
       name: `${def.name} by ${SITE_BRAND}`,
-      alternateName: [`Mentr ${def.language} compiler`, `${def.language} compiler online`],
+      alternateName: [
+        `Mentr ${def.language} compiler`,
+        `${def.language} compiler online`,
+        `Free ${def.language} compiler`,
+        "Free Python compiler online",
+      ],
       url,
       description: def.seo.description,
       applicationCategory: "DeveloperApplication",

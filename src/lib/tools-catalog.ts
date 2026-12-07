@@ -71,6 +71,8 @@ export const TOOLS_HUB = {
     "पीडीएफ मर्ज",
     "सीजीपीए कैलकुलेटर",
     "Mentr tools",
+    "free python compiler",
+    "online python compiler",
   ],
 } as const;
 

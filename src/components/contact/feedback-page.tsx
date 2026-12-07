@@ -171,7 +171,7 @@ export function FeedbackPage({
                   <dt className="font-semibold text-ink">Advertising</dt>
                   <dd>
                     AdSense may appear on public parent/tutor pages. Not on
-                    Mentr Learn (/learn) or logged-in dashboards.
+                    logged-in dashboards.
                   </dd>
                 </div>
                 <div>

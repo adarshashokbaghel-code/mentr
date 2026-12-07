@@ -8,21 +8,9 @@ export type FaqItem = {
 export const FAQS: FaqItem[] = [
   {
     category: "general",
-    question: "What is Mentr Learn? Where is learn on mentr.in?",
-    answer:
-      "Mentr Learn is Mentr’s free kids coding product at https://mentr.in/learn (also called Mentr Starter). It is a Class 3–5 track covering computer science, AI literacy, and math-for-coding — 60 modules, narrated lessons, Build Arena, Practice, and Problem of the Day, ₹0 forever. Enroll at https://mentr.in/learn/start with a parent email. Syllabus: https://mentr.in/learn/syllabus.",
-  },
-  {
-    category: "general",
-    question: "Is coding for kids free on Mentr Learn?",
-    answer:
-      "Yes. The Class 3–5 Mentr Learn path is completely free — no credit card. Parents enroll with email OTP. Mentr does not charge for lessons, quizzes, Build Arena, or the published syllabus. Optional paid tutoring on the main Mentr marketplace is separate from Learn.",
-  },
-  {
-    category: "general",
     question: "Who is behind Mentr?",
     answer:
-      "Mentr is a product of Paprly (paprly.in). It is a free tutor-parent connector: search locally or online, post requirements, and connect on WhatsApp with zero platform fees. The product is MIT open source on GitHub. Mentr Learn (mentr.in/learn) is the free Class 3–5 coding track on the same site.",
+      "Mentr is a product of Paprly (paprly.in). It is a free tutor-parent connector: search locally or online, post requirements, and connect on WhatsApp with zero platform fees. The product is MIT open source on GitHub. Learn Python (mentr.in/learnpython) is the free beginner/intermediate coding path on the same site.",
   },
   {
     category: "general",
@@ -46,7 +34,7 @@ export const FAQS: FaqItem[] = [
     category: "general",
     question: "Is Mentr really 100% free?",
     answer:
-      "The tutor marketplace is free for both sides, forever — search, profiles, booking a demo, and pitches, with no coins or commission. Mentr Learn (Class 3–5) is also free. Snap & Grade is a separate CBSE practice tool: 100 free credits once, then optional recharge from ₹1. Listing and contacting tutors is never paywalled.",
+      "The tutor marketplace is free for both sides, forever — search, profiles, booking a demo, and pitches, with no coins or commission. Learn Python is also free. Snap & Grade is a separate CBSE practice tool: 100 free credits once, then optional recharge from ₹1. Listing and contacting tutors is never paywalled.",
   },
   {
     category: "general",

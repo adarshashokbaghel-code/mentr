@@ -27,14 +27,20 @@
     "prebuild": "node scripts/fetch-bg-models.mjs && node scripts/copy-pyodide.mjs"
   },
   "dependencies": {
+    "@babel/parser": "^8.1.5",
+    "@babel/types": "^8.1.5",
     "@huggingface/transformers": "^4.3.0",
+    "@jsheaven/perf": "^1.1.1",
     "@monaco-editor/react": "^4.7.0",
+    "@paper-design/shaders-react": "^0.0.84",
     "@supabase/supabase-js": "^2.116.0",
+    "@tabler/icons-react": "^3.55.0",
     "@vercel/analytics": "^2.0.1",
     "bcryptjs": "^3.0.3",
     "blockly": "^13.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -43,6 +49,7 @@
     "jsonwebtoken": "^9.0.3",
     "jszip": "^3.10.2",
     "leaflet": "^1.9.4",
+    "lenis": "^1.3.30",
     "lucide-react": "^1.17.0",
     "monaco-editor": "^0.58.0",
     "mongoose": "^9.7.0",
@@ -60,6 +67,7 @@
     "tailwind-merge": "^3.6.0",
     "tesseract.js": "^7.0.0",
     "uuid": "^14.0.0",
+    "worstcase": "^1.2.0",
     "ws": "^8.23.1"
   },
   "devDependencies": {
