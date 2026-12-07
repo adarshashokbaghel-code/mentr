@@ -18,57 +18,57 @@ type Beat = {
 const BEATS: Beat[] = [
   {
     target: "preview-demo",
-    title: "Preview demo",
-    body: "This button builds two folders on your account. You can delete them later.",
+    title: "Folders demo",
+    body: "Adds sample greetings/ and maths/ folders to your workspace. Delete anytime.",
     greetings: false,
     maths: false,
     press: true,
-    ms: 1600,
+    ms: 1500,
   },
   {
     target: "greetings",
-    title: "greetings and maths",
-    body: "Both folders appear in the sidebar, with the same icons as your own files.",
+    title: "Sidebar",
+    body: "Folders use the same explorer as your own files.",
     greetings: false,
     maths: false,
     press: true,
-    ms: 1600,
+    ms: 1400,
   },
   {
     target: "hello",
-    title: "greetings/hello.py",
-    body: "hello.py defines hello(name). The cursor opens that file.",
+    title: "hello.py",
+    body: "Each folder can hold modules you import from main.py.",
     greetings: true,
     maths: false,
     press: true,
-    ms: 1700,
+    ms: 1500,
   },
   {
     target: "score",
-    title: "maths/score.py",
-    body: "score.py defines average(marks) in the second folder.",
+    title: "score.py",
+    body: "Second package defines average(marks).",
     greetings: true,
     maths: true,
     press: true,
-    ms: 1700,
+    ms: 1500,
   },
   {
     target: "editor",
-    title: "main.py imports both",
-    body: "main.py uses the two folders. Run still uses the file you have open.",
+    title: "main.py",
+    body: "Run uses the file you have open. Imports pull from both folders.",
     greetings: true,
     maths: true,
     press: false,
-    ms: 2200,
+    ms: 2000,
   },
   {
     target: "run",
-    title: "The program prints",
-    body: "Hello, Aarav, then the average of the marks. Preview adds these folders to your account.",
+    title: "Run output",
+    body: "Ctrl/⌘ + Enter runs code. input() types in the Output panel.",
     greetings: true,
     maths: true,
     press: true,
-    ms: 2600,
+    ms: 2200,
   },
 ];
 
@@ -101,14 +101,14 @@ function TourFile({
     <div
       data-tour={tour}
       className={cn(
-        "flex items-center gap-1.5 py-1 pr-1",
-        selected && (light ? "bg-white/80 shadow-[inset_0_0_0_1px_rgba(61,132,198,0.35)]" : "bg-white/10 shadow-[inset_0_0_0_1px_rgba(126,182,234,0.45)]"),
+        "flex items-center gap-1.5 py-0.5 pr-1",
+        selected && (light ? "bg-[#3d84c6]/10 shadow-[inset_2px_0_0_0_#3d84c6]" : "bg-white/10 shadow-[inset_2px_0_0_0_#7eb6ea]"),
       )}
-      style={{ paddingLeft: 8 + depth * 12 }}
+      style={{ paddingLeft: 6 + depth * 10 }}
     >
-      <span className="w-4" />
-      <FileCode className="h-3.5 w-3.5 shrink-0 text-[#3d84c6]" />
-      <span className={cn("truncate font-mono text-[12px]", light ? "text-ink" : "text-white")}>{name}</span>
+      <span className="w-3" />
+      <FileCode className="h-3 w-3 shrink-0 text-[#3d84c6]" />
+      <span className={cn("truncate font-mono text-[11px]", light ? "text-ink" : "text-white/90")}>{name}</span>
     </div>
   );
 }
@@ -129,12 +129,12 @@ function TourFolder({
   return (
     <div
       data-tour={tour}
-      className="flex items-center gap-1 py-1 pr-1"
-      style={{ paddingLeft: 8 + depth * 12 }}
+      className="flex items-center gap-1 py-0.5 pr-1"
+      style={{ paddingLeft: 6 + depth * 10 }}
     >
-      <ChevronRight className={cn("h-3 w-3 transition", open && "rotate-90", light ? "text-[#6b7c90]" : "text-white/45")} />
-      {open ? <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#c2410c]" /> : <Folder className="h-3.5 w-3.5 shrink-0 text-[#c2410c]" />}
-      <span className={cn("truncate font-mono text-[12px]", light ? "text-ink" : "text-white")}>{name}</span>
+      <ChevronRight className={cn("h-2.5 w-2.5 transition", open && "rotate-90", light ? "text-[#6b7c90]" : "text-white/45")} />
+      {open ? <FolderOpen className="h-3 w-3 shrink-0 text-[#c2410c]" /> : <Folder className="h-3 w-3 shrink-0 text-[#c2410c]" />}
+      <span className={cn("truncate font-mono text-[11px]", light ? "text-ink" : "text-white/90")}>{name}</span>
     </div>
   );
 }
@@ -166,17 +166,17 @@ export function CompilerTour({ light, onClose, onPreview }: { light: boolean; on
     const el = stage?.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
     if (!frame || !stage || !el) return;
     const box = boxIn(stage, el);
-    const scale = 1.38;
+    const scale = 1.32;
     const cx = box.x + box.w / 2;
     const cy = box.y + box.h / 2;
     const minX = frame.clientWidth - stage.offsetWidth * scale;
     const minY = frame.clientHeight - stage.offsetHeight * scale;
     setCam({
-      x: Math.max(minX, Math.min(8, frame.clientWidth / 2 - cx * scale)),
-      y: Math.max(minY, Math.min(8, frame.clientHeight / 2 - cy * scale)),
+      x: Math.max(minX, Math.min(4, frame.clientWidth / 2 - cx * scale)),
+      y: Math.max(minY, Math.min(4, frame.clientHeight / 2 - cy * scale)),
     });
     setCursor({ x: box.x + Math.min(box.w * 0.72, box.w - 6), y: box.y + box.h * 0.55 });
-    setSpot({ x: box.x - 4, y: box.y - 4, w: box.w + 8, h: box.h + 8 });
+    setSpot({ x: box.x - 3, y: box.y - 3, w: box.w + 6, h: box.h + 6 });
   }, [beat, step.target, showTree, step.greetings, step.maths, showOutput]);
 
   useEffect(() => {
@@ -184,16 +184,20 @@ export function CompilerTour({ light, onClose, onPreview }: { light: boolean; on
     const timers: number[] = [];
     setPressing(false);
     const later = (ms: number, fn: () => void) => {
-      timers.push(window.setTimeout(() => {
-        if (!cancelled) fn();
-      }, ms));
+      timers.push(
+        window.setTimeout(() => {
+          if (!cancelled) fn();
+        }, ms),
+      );
     };
-    if (step.press) later(680, () => {
-      setPressing(true);
-      later(160, () => setPressing(false));
-    });
+    if (step.press) {
+      later(600, () => {
+        setPressing(true);
+        later(140, () => setPressing(false));
+      });
+    }
     if (beat < BEATS.length - 1) {
-      later(step.ms + (step.press ? 700 : 240), () => setBeat((n) => Math.min(BEATS.length - 1, n + 1)));
+      later(step.ms + (step.press ? 600 : 200), () => setBeat((n) => Math.min(BEATS.length - 1, n + 1)));
     }
     return () => {
       cancelled = true;
@@ -201,59 +205,113 @@ export function CompilerTour({ light, onClose, onPreview }: { light: boolean; on
     };
   }, [beat, step]);
 
-  const motion = "motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.22,.8,.24,1)]";
-  const editor = activeFile === "greetings/hello.py"
-    ? "def hello(name):\n    return f\"Hello, {name}\""
-    : activeFile === "maths/score.py"
-      ? "def average(marks):\n    return sum(marks) / len(marks)"
-      : DEMO_MAIN.trimEnd();
+  const motion = "motion-safe:duration-[550ms] motion-safe:ease-[cubic-bezier(.22,.8,.24,1)]";
+  const editor =
+    activeFile === "greetings/hello.py"
+      ? "def hello(name):\n    return f\"Hello, {name}\""
+      : activeFile === "maths/score.py"
+        ? "def average(marks):\n    return sum(marks) / len(marks)"
+        : DEMO_MAIN.trimEnd();
+
+  const panel = cn(
+    "flex w-full max-w-[min(100vw,420px)] flex-col overflow-hidden border shadow-[0_16px_48px_rgba(0,0,0,0.22)]",
+    light ? "border-[#c5d4e4] bg-white" : "border-white/12 bg-[#121a24]",
+  );
 
   return (
-    <div className={cn("fixed inset-0 z-[280] flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-4", light ? "bg-[#101820]/45" : "bg-black/60")} role="dialog" aria-modal="true" aria-labelledby="py-tour-title">
-      <div className={cn(
-        "flex max-h-[min(94dvh,820px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:rounded-3xl",
-        light ? "border-white/70 bg-white/80" : "border-white/10 bg-[#15202c]/88",
-      )}>
-        <div className={cn("flex shrink-0 items-center gap-2 border-b px-3 py-2.5 sm:px-4", light ? "border-white/50" : "border-white/10")}>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] sm:h-3 sm:w-3" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] sm:h-3 sm:w-3" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] sm:h-3 sm:w-3" />
-          <p className={cn("ml-1 min-w-0 flex-1 truncate text-[12px] font-semibold sm:ml-2", light ? "text-[#3a4553]" : "text-white/80")}>Screen recording · Python compiler</p>
-          <button type="button" onClick={onClose} aria-label="Close tour" className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", light ? "text-[#6b7c90] hover:bg-white/70 hover:text-ink" : "text-white/50 hover:bg-white/10 hover:text-white")}>
-            <X className="h-4 w-4" />
+    <div
+      className={cn(
+        "fixed inset-0 z-[280] flex items-end justify-center p-0 sm:items-center sm:p-4",
+        light ? "bg-[#0c1218]/40" : "bg-black/55",
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="py-tour-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={cn(panel, "max-h-[min(92dvh,640px)] sm:rounded-sm")}>
+        <div
+          className={cn(
+            "flex shrink-0 items-start justify-between gap-3 border-b px-3 py-2.5 sm:px-4",
+            light ? "border-[#e2eaf2]" : "border-white/10",
+          )}
+        >
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#3d84c6]">
+              Quick tour · {beat + 1}/{BEATS.length}
+            </p>
+            <h2 id="py-tour-title" className={cn("mt-0.5 text-[15px] font-bold leading-snug", light ? "text-ink" : "text-white")}>
+              {step.title}
+            </h2>
+            <p className={cn("mt-1 text-[12.5px] leading-snug", light ? "text-[#5d6b7c]" : "text-white/55")}>{step.body}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close tour"
+            className={cn(
+              "flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border transition",
+              light
+                ? "border-[#d7e4f0] text-[#6b7c90] hover:bg-[#f4f8fc] hover:text-ink"
+                : "border-white/12 text-white/50 hover:bg-white/8 hover:text-white",
+            )}
+          >
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="shrink-0 px-3 pb-1 pt-3 sm:px-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7eb6ea]">{beat + 1} of {BEATS.length}</p>
-          <h2 id="py-tour-title" className={cn("text-[17px] font-extrabold leading-tight sm:text-[18px]", light ? "text-ink" : "text-white")}>{step.title}</h2>
-          <p className={cn("mt-1 max-w-full text-[13px] leading-relaxed break-words", light ? "text-[#5d6b7c]" : "text-white/60")}>{step.body}</p>
-        </div>
-        <div ref={frameRef} className={cn("relative mx-3 mb-3 mt-2 h-[min(42dvh,220px)] min-h-[180px] overflow-hidden rounded-2xl border shadow-inner sm:mx-4 sm:h-[340px]", light ? "border-white/70 bg-[#e7eef6]/80" : "border-white/10 bg-[#101820]")}>
+
+        <div
+          ref={frameRef}
+          className={cn(
+            "relative mx-3 my-2.5 h-[min(34dvh,200px)] min-h-[168px] overflow-hidden border sm:mx-4 sm:h-[240px]",
+            light ? "border-[#d7e4f0] bg-[#eef3f9]" : "border-white/10 bg-[#0c1218]",
+          )}
+        >
           <div
             ref={stageRef}
-            className={cn("absolute left-0 top-0 h-[520px] w-[820px] motion-safe:transition-transform", motion)}
-            style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(1.38)`, transformOrigin: "0 0" }}
+            className={cn("absolute left-0 top-0 h-[480px] w-[760px] motion-safe:transition-transform", motion)}
+            style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(1.32)`, transformOrigin: "0 0" }}
           >
-            <div className={cn("flex h-12 items-center gap-2 border-b px-3 backdrop-blur-xl", light ? "border-white/60 bg-white/55" : "border-white/10 bg-white/5")}>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3d84c6] text-[11px] font-bold text-white">Py</span>
-              <span className={cn("text-[13px] font-extrabold", light ? "text-ink" : "text-white")}>Python compiler</span>
-              <button type="button" className={cn("ml-2 inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-[12px] font-bold shadow-sm", light ? "border-white/80 bg-white/70 text-ink" : "border-white/15 bg-white/10 text-white")}>
-                Create folder
-              </button>
-              <button type="button" data-tour="preview-demo" className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#3d84c6]/30 bg-[#3d84c6]/90 px-2.5 text-[12px] font-bold text-white shadow-sm">
+            <div
+              className={cn(
+                "flex h-10 items-center gap-2 border-b px-2.5",
+                light ? "border-[#d7e4f0] bg-white" : "border-white/10 bg-[#15202c]",
+              )}
+            >
+              <span className="flex h-6 w-6 items-center justify-center bg-[#3d84c6] text-[9px] font-bold text-white">Py</span>
+              <span className={cn("text-[12px] font-bold", light ? "text-ink" : "text-white")}>Compiler</span>
+              <button
+                type="button"
+                data-tour="preview-demo"
+                className="ml-1 inline-flex h-7 items-center border border-[#3d84c6]/40 bg-[#3d84c6] px-2 text-[11px] font-semibold text-white"
+              >
                 Preview demo
               </button>
-              <button type="button" data-tour="run" className="ml-auto inline-flex h-8 items-center rounded-xl bg-[#163e66] px-3 text-[12px] font-bold text-white">
+              <button
+                type="button"
+                data-tour="run"
+                className="ml-auto inline-flex h-7 items-center bg-[#163e66] px-2.5 text-[11px] font-semibold text-white"
+              >
                 Run
               </button>
             </div>
-            <div className="flex h-[468px]">
-              <aside className={cn("w-56 shrink-0 border-r backdrop-blur-xl transition-opacity", showTree ? "opacity-100" : "opacity-40", light ? "border-white/50 bg-white/45" : "border-white/10 bg-white/[0.04]")}>
-                <div className={cn("flex h-8 items-center border-b px-2", light ? "border-white/50" : "border-white/10")}>
-                  <span className={cn("font-mono text-[10px] uppercase tracking-[0.14em]", light ? "text-[#6b7c90]" : "text-white/45")}>Explorer</span>
+            <div className="flex h-[440px]">
+              <aside
+                className={cn(
+                  "w-48 shrink-0 border-r transition-opacity",
+                  showTree ? "opacity-100" : "opacity-35",
+                  light ? "border-[#d7e4f0] bg-[#f7fafc]" : "border-white/10 bg-[#101820]",
+                )}
+              >
+                <div className={cn("flex h-7 items-center border-b px-2", light ? "border-[#d7e4f0]" : "border-white/10")}>
+                  <span className={cn("font-mono text-[9px] uppercase tracking-wider", light ? "text-[#6b7c90]" : "text-white/45")}>
+                    Explorer
+                  </span>
                 </div>
                 {showTree ? (
-                  <div className="py-1">
+                  <div className="py-0.5">
                     <TourFolder name="greetings" open={step.greetings} tour="greetings" light={light} />
                     {step.greetings && (
                       <>
@@ -271,49 +329,88 @@ export function CompilerTour({ light, onClose, onPreview }: { light: boolean; on
                     <TourFile name="main.py" depth={0} tour="main" light={light} selected={activeFile === "main.py"} />
                   </div>
                 ) : (
-                  <p className={cn("px-3 py-2 text-[12px]", light ? "text-[#6b7c90]" : "text-white/45")}>No files yet.</p>
+                  <p className={cn("px-2 py-1.5 text-[11px]", light ? "text-[#6b7c90]" : "text-white/45")}>main.py</p>
                 )}
               </aside>
-              <div className={cn("flex min-w-0 flex-1 flex-col", light ? "bg-white/70" : "bg-[#1c2836]")}>
+              <div className={cn("flex min-w-0 flex-1 flex-col", light ? "bg-white" : "bg-[#1c2836]")}>
                 <div data-tour="editor" className="min-h-0 flex-1">
-                  <div className={cn("flex h-8 items-center border-b px-3 font-mono text-[10px] uppercase tracking-[0.14em]", light ? "border-white/60 bg-white/50 text-[#6b7c90]" : "border-white/10 bg-white/5 text-white/45")}>
+                  <div
+                    className={cn(
+                      "flex h-7 items-center border-b px-2 font-mono text-[9px] uppercase tracking-wider",
+                      light ? "border-[#d7e4f0] bg-[#f4f8fc] text-[#6b7c90]" : "border-white/10 bg-white/5 text-white/45",
+                    )}
+                  >
                     {activeFile}
                   </div>
-                  <pre className={cn("px-4 py-3 font-mono text-[13px] leading-7", light ? "text-ink" : "text-white")}>{editor}</pre>
+                  <pre className={cn("px-3 py-2 font-mono text-[12px] leading-6", light ? "text-ink" : "text-white/90")}>{editor}</pre>
                 </div>
-                <div className={cn("border-t px-4 py-3 font-mono text-[13px] transition-opacity", showOutput ? "opacity-100" : "opacity-0", light ? "border-white/60 bg-[#f7fbff]/80 text-ink" : "border-white/10 bg-black/20 text-white")}>
+                <div
+                  className={cn(
+                    "border-t px-3 py-2 font-mono text-[12px] transition-opacity",
+                    showOutput ? "opacity-100" : "opacity-0",
+                    light ? "border-[#d7e4f0] bg-[#f0f6fc] text-ink" : "border-white/10 bg-black/25 text-white/90",
+                  )}
+                >
                   <p>Hello, Aarav</p>
                   <p>Average 18.0</p>
                 </div>
               </div>
             </div>
             <div
-              className="pointer-events-none absolute rounded-xl ring-2 ring-[#3d84c6]/80 motion-safe:transition-all"
+              className="pointer-events-none absolute rounded-sm ring-2 ring-[#3d84c6] motion-safe:transition-all"
               style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }}
             />
             <div
               className={cn("pointer-events-none absolute z-10 motion-safe:transition-all", motion, pressing && "scale-90")}
               style={{ left: cursor.x, top: cursor.y }}
             >
-              <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden>
-                <path d="M5.2 2.4 L5.2 18.2 L9.1 14.6 L12.2 21.2 L14.6 20.2 L11.4 13.6 L17.6 13.2 Z" fill="#fff" stroke="#172033" strokeWidth="1.4" strokeLinejoin="round" />
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+                <path
+                  d="M5.2 2.4 L5.2 18.2 L9.1 14.6 L12.2 21.2 L14.6 20.2 L11.4 13.6 L17.6 13.2 Z"
+                  fill="#fff"
+                  stroke="#172033"
+                  strokeWidth="1.2"
+                  strokeLinejoin="miter"
+                />
               </svg>
-              {pressing && <span className="absolute left-0 top-0 h-4 w-4 animate-ping rounded-full bg-[#3d84c6]/50" />}
             </div>
           </div>
         </div>
-        <div className={cn("flex shrink-0 flex-col gap-3 border-t px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-4", light ? "border-white/50" : "border-white/10")}>
-          <div className="flex gap-1" aria-hidden>
+
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-between gap-3 border-t px-3 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] sm:px-4",
+            light ? "border-[#e2eaf2]" : "border-white/10",
+          )}
+        >
+          <div className="flex gap-0.5" aria-hidden>
             {BEATS.map((item, i) => (
-              <span key={item.target + i} className={cn("h-1.5 rounded-full", i === beat ? "w-6 bg-[#3d84c6]" : i < beat ? "w-2 bg-[#3d84c6]/70" : light ? "w-2 bg-[#d7e4f0]" : "w-2 bg-white/20")} />
+              <span
+                key={item.target + i}
+                className={cn(
+                  "h-1 transition-all",
+                  i === beat ? "w-5 bg-[#3d84c6]" : i < beat ? "w-2 bg-[#3d84c6]/60" : light ? "w-2 bg-[#d7e4f0]" : "w-2 bg-white/15",
+                )}
+              />
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <button type="button" onClick={onClose} className={cn("rounded-xl px-3 py-2 text-[13px] font-semibold", light ? "text-[#6b7c90] hover:bg-white/70" : "text-white/70 hover:bg-white/10")}>
-              Cancel
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className={cn(
+                "h-8 rounded-sm px-3 text-[12px] font-semibold transition",
+                light ? "text-[#6b7c90] hover:bg-[#f4f8fc]" : "text-white/65 hover:bg-white/8",
+              )}
+            >
+              Close
             </button>
             {beat < BEATS.length - 1 ? (
-              <button type="button" onClick={() => setBeat((n) => Math.min(BEATS.length - 1, n + 1))} className="rounded-xl bg-[#3d84c6] px-3 py-2 text-[13px] font-bold text-white">
+              <button
+                type="button"
+                onClick={() => setBeat((n) => Math.min(BEATS.length - 1, n + 1))}
+                className="h-8 rounded-sm bg-[#3d84c6] px-3 text-[12px] font-semibold text-white hover:bg-[#2f6fad]"
+              >
                 Next
               </button>
             ) : (
@@ -323,9 +420,9 @@ export function CompilerTour({ light, onClose, onPreview }: { light: boolean; on
                   onPreview();
                   onClose();
                 }}
-                className="rounded-xl bg-[#3d84c6] px-3 py-2 text-[13px] font-bold text-white"
+                className="h-8 rounded-sm bg-[#3d84c6] px-3 text-[12px] font-semibold text-white hover:bg-[#2f6fad]"
               >
-                Preview
+                Add demo folders
               </button>
             )}
           </div>

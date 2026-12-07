@@ -7,7 +7,6 @@ import { ExecutionView } from "@/components/learn-python/compiler/execution-view
 import { CompilerTour } from "@/components/learn-python/compiler/compiler-tour";
 import { CompilerAuthDialog, PythonExplorer } from "@/components/learn-python/compiler/file-explorer";
 import { MonacoPyEditor } from "@/components/learn-python/compiler/monaco-py-editor";
-import type { CompilerTemplate } from "@/components/learn-python/compiler/templates";
 import { usePythonFiles, type PythonFileEntry } from "@/components/learn-python/compiler/use-python-files";
 import {
   copyText,
@@ -250,25 +249,6 @@ export function PyCompiler({
     load(active, initialShare.stdin || "");
     setTab("code");
   }, [initialShare, files.ready, files.replaceWorkspace, load]);
-
-  async function onExample(template: CompilerTemplate) {
-    if (locked) return;
-    if (template.seedDemo) {
-      onPreviewDemo();
-      load(template.code, template.stdin || "");
-      flash("Loaded folders + imports example");
-      return;
-    }
-    const path = files.activePath || "main.py";
-    if (files.entries.length === 0) {
-      files.ensureFile(path, template.code);
-    } else {
-      files.ensureFile(path, template.code);
-    }
-    load(template.code, template.stdin || "");
-    setInputOpen(Boolean(template.stdin));
-    flash(`Loaded “${template.label}”`);
-  }
 
   async function onOpenFile() {
     if (locked) return;
@@ -592,7 +572,6 @@ export function PyCompiler({
         <div className="flex flex-wrap items-center gap-1.5">
           <CompilerIdeMenu
             light={light}
-            onExample={(template) => void onExample(template)}
             onOpenFile={() => void onOpenFile()}
             onDownloadFile={onDownloadFile}
             onDownloadZip={() => void onDownloadZip()}
@@ -608,7 +587,7 @@ export function PyCompiler({
             onClick={onCreateFolder}
             disabled={locked}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition disabled:opacity-50",
+              "inline-flex h-8 items-center gap-1.5 rounded-sm px-3 text-[12.5px] font-medium transition disabled:opacity-50",
               light
                 ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]"
                 : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
@@ -624,10 +603,10 @@ export function PyCompiler({
             aria-label="How it works"
             title="How it works"
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold transition",
+              "flex h-8 w-8 items-center justify-center rounded-sm border text-[12px] font-semibold transition",
               light
-                ? "bg-black/[0.04] text-[#6b7c90] hover:bg-black/[0.07] hover:text-ink"
-                : "bg-white/[0.06] text-white/55 hover:bg-white/10 hover:text-white",
+                ? "border-black/[0.1] bg-white/40 text-[#4a5a6a] hover:bg-white/70 hover:text-ink"
+                : "border-white/12 bg-white/[0.04] text-white/60 hover:bg-white/10 hover:text-white",
             )}
           >
             ?

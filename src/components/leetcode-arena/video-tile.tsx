@@ -24,6 +24,25 @@ export function VideoTile({
     const el = ref.current;
     if (!el) return;
     el.srcObject = stream;
+    if (!stream) return;
+
+    const tryPlay = () => {
+      void el.play().catch(() => undefined);
+    };
+    tryPlay();
+
+    const onUnmute = () => tryPlay();
+    for (const track of stream.getTracks()) {
+      track.addEventListener("unmute", onUnmute);
+    }
+    el.addEventListener("loadedmetadata", tryPlay);
+
+    return () => {
+      el.removeEventListener("loadedmetadata", tryPlay);
+      for (const track of stream.getTracks()) {
+        track.removeEventListener("unmute", onUnmute);
+      }
+    };
   }, [stream]);
 
   return (
@@ -39,7 +58,7 @@ export function VideoTile({
           ref={ref}
           autoPlay
           playsInline
-          muted={muted}
+          muted={muted ?? true}
           style={
             fit === "contain"
               ? {
@@ -55,8 +74,8 @@ export function VideoTile({
           className={cn(mirror && "scale-x-[-1]")}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-sm text-white/40">
-          No video
+        <div className="flex h-full w-full items-center justify-center font-mono text-[11px] uppercase tracking-wider text-white/35">
+          Waiting for camera…
         </div>
       )}
       {label ? (

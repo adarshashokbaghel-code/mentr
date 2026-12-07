@@ -522,7 +522,7 @@ export const ONBOARDING_OCT2026: Record<string, ArticleContent> = {
           },
           {
             type: "paragraph",
-            text: "For children in Class 3–5, Mentr Learn adds free short coding, AI and maths lessons that need no typing. It's a useful extra between tutoring sessions, wherever you live.",
+            text: "When children can read English instructions and type, free Learn Python is a useful extra between tutoring sessions, wherever you live.",
           },
         ],
       },
@@ -688,18 +688,18 @@ export const ONBOARDING_OCT2026: Record<string, ArticleContent> = {
         ],
       },
       {
-        heading: "A free extra for Class 3–5",
+        heading: "A free coding path when they’re ready",
         blocks: [
           {
             type: "paragraph",
-            text: "Not every gap needs paid tuition. For Class 3–5, Mentr Learn offers free, short lessons in coding, AI and maths, with narrated videos and block coding that needs no typing. It's a good way to build logical thinking alongside school, and it costs nothing.",
+            text: "Not every gap needs paid tuition. When your child can read English instructions and type, Learn Python offers free beginner lessons with a browser compiler — useful practice alongside school, at ₹0.",
           },
           {
             type: "cta",
-            title: "Try Mentr Learn for Class 3–5",
-            text: "Free coding, AI and maths for primary-school children. Parent email only, no card.",
-            label: "Start Mentr Learn",
-            href: "/learn",
+            title: "Try Learn Python free",
+            text: "Beginner and intermediate lessons with practice and certificates. No card.",
+            label: "Start Learn Python",
+            href: "/learnpython",
           },
         ],
       },
@@ -736,7 +736,7 @@ export const ONBOARDING_OCT2026: Record<string, ArticleContent> = {
       { label: "Signs your child needs a tutor", href: "/blog/signs-child-needs-tutor" },
       { label: "Home tutor vs online tutor", href: "/blog/home-tutor-vs-online-tutor" },
       { label: "How much does a private tutor cost?", href: "/blog/how-much-does-a-private-tutor-cost" },
-      { label: "Mentr Learn for Class 3–5", href: "/learn" },
+      { label: "Learn Python free", href: "/learnpython" },
     ],
   },
 };

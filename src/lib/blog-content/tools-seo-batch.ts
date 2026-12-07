@@ -54,7 +54,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Tools stay free forever. When you need human help, find a verified tutor on Mentr search, or enroll Class 3–5 kids in free Mentr Learn (CS, AI & Math).",
+            text: "Tools stay free forever. When you need human help, find a verified tutor on Mentr search, or start free Learn Python at /learnpython.",
           },
           {
             type: "list",
@@ -169,7 +169,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       { label: "Compress PDF tool", href: "/tools/pdf-compress" },
       { label: "Images to PDF", href: "/tools/images-to-pdf" },
       { label: "Split PDF", href: "/tools/pdf-split" },
-      { label: "Free Learn for Class 3–5", href: "/learn" },
+      { label: "Learn Python free", href: "/learnpython" },
     ],
   },
 
@@ -225,7 +225,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Printables help practice; progress still needs feedback. Parents who want a verified home or online tutor can search free on Mentr. Class 3–5 families can also enroll in free Mentr Learn for CS and math-for-coding.",
+            text: "Printables help practice; progress still needs feedback. Parents who want a verified home or online tutor can search free on Mentr. Students ready to type can also start free Learn Python.",
           },
         ],
       },
@@ -302,7 +302,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "If a subject stays stuck for two weeks, bring in a tutor. Search verified mentors on Mentr for free. Younger kids (Class 3–5) can combine a simple timetable with free Mentr Learn modules.",
+            text: "If a subject stays stuck for two weeks, bring in a tutor. Search verified mentors on Mentr for free. Students ready for typed code can combine a simple timetable with free Learn Python.",
           },
         ],
       },
@@ -446,7 +446,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "File tools solve logistics. Learning still needs a person. When doubts pile up, search verified tutors on Mentr or enroll Class 3–5 kids in free Mentr Learn — soft CTAs, never a gate on the splitter.",
+            text: "File tools solve logistics. Learning still needs a person. When doubts pile up, search verified tutors on Mentr or start free Learn Python — soft CTAs, never a gate on the splitter.",
           },
         ],
       },
@@ -570,7 +570,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "Next step on Mentr",
-            text: "Need someone to explain the chapter you just extracted? Search verified tutors free — or start Mentr Learn for Class 3–5.",
+            text: "Need someone to explain the chapter you just extracted? Search verified tutors free — or start free Learn Python.",
           },
         ],
       },

@@ -58,9 +58,9 @@ function buildCtas(audiences: ToolAudience[]): CtaDef[] {
     },
     {
       id: "learn",
-      href: "/learn/start",
-      label: "Free Learn for Class 3–5",
-      detail: "Coding, AI & math — enroll free if your child is Class 3–5.",
+      href: "/learnpython",
+      label: "Learn Python free",
+      detail: "Beginner and intermediate lessons with a browser compiler.",
       icon: BookOpen,
     },
   ];

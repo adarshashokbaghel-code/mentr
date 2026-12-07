@@ -6,16 +6,14 @@ import { absoluteUrl, SITE_BRAND } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mentr FAQ — Fees, Learn, and How Demo Bookings Work",
+  title: "Mentr FAQ — Fees, Learn Python, and How Demo Bookings Work",
   description:
-    "FAQ for Mentr: tutor verification, WhatsApp connect, zero fees, and Mentr Learn (mentr.in/learn) — free Class 3–5 coding for kids.",
+    "FAQ for Mentr: tutor verification, WhatsApp connect, zero fees, and free Learn Python at mentr.in/learnpython.",
   keywords: [
     "Mentr FAQ",
     "Mentr app",
-    "What is Mentr Learn",
-    "Learn by Mentr",
-    "mentr.in/learn",
-    "is Mentr Learn free",
+    "Learn Python free",
+    "mentr.in/learnpython",
     "is Mentr free",
     "is Mentr open source",
     "contribute to Mentr",
@@ -27,9 +25,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/faq" },
   openGraph: {
-    title: "Mentr FAQ — free tutors and Mentr Learn",
+    title: "Mentr FAQ — free tutors and Learn Python",
     description:
-      "How Mentr stays free for parents and faculty — plus what Mentr Learn is at mentr.in/learn (Class 3–5 coding, ₹0).",
+      "How Mentr stays free for parents and faculty — plus free Learn Python at mentr.in/learnpython.",
     url: absoluteUrl("/faq"),
     type: "website",
   },

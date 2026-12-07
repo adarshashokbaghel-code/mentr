@@ -51,7 +51,8 @@ const LINK_PATH_OPTIONS = [
   { value: "/search", label: "Search tutors" },
   { value: "/parent/signup", label: "Parent signup" },
   { value: "/faculty/signup", label: "Tutor signup" },
-  { value: "/learn", label: "Mentr Learn" },
+  { value: "/learnpython", label: "Learn Python" },
+  { value: "/openpythoncompiler", label: "Python compiler" },
 ] as const;
 
 function emptyRow(

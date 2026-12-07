@@ -235,7 +235,7 @@ export const LEARN_PYTHON_SEO_OCT2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "It fits a Class 6, 7 or 8 student whose school has just put Python on the computer timetable, and a Class 11 or 12 student who needs the basics before the textbook jumps to files and libraries. It also fits a younger student who can read English instructions and type on a phone or a laptop. It is not the Class 3–5 block-coding course. That one lives at mentr.in/learn and does not ask children to type Python.",
+            text: "It fits a Class 6, 7 or 8 student whose school has just put Python on the computer timetable, and a Class 11 or 12 student who needs the basics before the textbook jumps to files and libraries. It also fits a younger student who can read English instructions and type on a phone or a laptop, with a parent nearby.",
           },
           {
             type: "list",
@@ -299,7 +299,7 @@ export const LEARN_PYTHON_SEO_OCT2026: Record<string, ArticleContent> = {
       {
         question: "Is this the same as the Class 3–5 coding course?",
         answer:
-          "No. Class 3–5 uses Mentr Learn at mentr.in/learn, with short lessons and no typed Python. This course is typed Python for older students.",
+          "This course is typed Python. Younger learners who cannot type yet should wait until they can read English instructions and type with a parent nearby.",
       },
       {
         question: "Will it cover the Class 11 Python chapters?",

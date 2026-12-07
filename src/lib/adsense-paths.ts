@@ -1,9 +1,7 @@
 /**
  * Where third-party ads / AdSense script may load.
  *
- * AdSense program policies: do not place AdSense on content primarily
- * directed at children under 13. Mentr Learn (/learn) is Class 3–5 /
- * ages ~8–11 — ads and AdsBot must stay off those routes.
+ * Keep ads and analytics off auth/dashboard surfaces.
  */
 
 const NO_ADS_PREFIXES = [
@@ -17,11 +15,9 @@ const NO_ADS_PREFIXES = [
   "/admintestingistrueonlyman134hsydsudy4",
   "/tmp-wa-preview",
   "/api/",
-  "/learn",
 ] as const;
 
 const NO_ANALYTICS_PREFIXES = [
-  "/learn",
   "/admin",
   "/admintestingistrueonlyman134hsydsudy4",
   "/tmp-wa-preview",
@@ -30,7 +26,7 @@ const NO_ANALYTICS_PREFIXES = [
 
 /**
  * GA4 runs on account + checkout pages too (signup → payment funnel),
- * but never on child-directed /learn or admin surfaces.
+ * but never on admin surfaces.
  */
 export function isAnalyticsBlockedPath(
   pathname: string | null | undefined,

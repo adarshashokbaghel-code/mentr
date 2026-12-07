@@ -10,10 +10,10 @@ export const STATS_PRODUCTS = [
       "Find verified home and online tutors by subject, class, board and area. Book a free demo and chat on WhatsApp after the tutor accepts. Tutors keep 100% of fees.",
   },
   {
-    name: "Mentr Learn",
-    path: "/learn",
+    name: "Learn Python",
+    path: "/learnpython",
     description:
-      "Free coding for Class 3–5 kids — computer science, AI literacy and math-for-coding across 60 modules with narrated video lessons, Build Arena, practice and Problem of the Day.",
+      "Free beginner and intermediate Python lessons with practice questions, certificates, and a browser compiler — ₹0, no card required.",
   },
   {
     name: "Snap & Grade",
@@ -46,9 +46,9 @@ export const STATS_FAQS = [
       "No. Tutors list free and keep 100% of their tuition fees. There are no coins or lead fees. An optional Premium plan ($5/month, ₹449 in India) adds unlimited pitches, 5 parent contact unlocks a day, instant new-parent alerts and featured placement. Those 5 unlocks are one shared daily limit for the parent directory and Reveal parent on the requirements board.",
   },
   {
-    question: "What is Mentr Learn?",
+    question: "What is Learn Python on Mentr?",
     answer:
-      "Mentr Learn is a free, self-paced coding programme for Class 3–5 children covering computer science, AI literacy and math-for-coding across 60 modules, with 5+ hours of narrated video lessons, practice and a daily Problem of the Day.",
+      "Learn Python is a free beginner and intermediate course with interactive lessons, practice, certificates, and a browser compiler at mentr.in/learnpython.",
   },
   {
     question: "What is Snap & Grade?",

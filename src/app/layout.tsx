@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/auth/app-providers";
-import { LearnDinoGuide } from "@/components/landing/lp/learn-dino-guide";
 import { AdSenseLoader } from "@/components/seo/adsense-loader";
 import { CookieConsent } from "@/components/seo/cookie-consent";
 import { GoogleAnalytics } from "@/components/seo/google-analytics";
 import { SkipLink } from "@/components/ui/skip-link";
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 import {
   GOOGLE_SITE_VERIFICATION,
   GoogleVerificationTags,
@@ -101,7 +99,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} scroll-smooth`}>
+    <html lang="en" className={`${plusJakarta.variable} scroll-smooth`} suppressHydrationWarning>
       <head>
         <GoogleVerificationTags />
         <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
@@ -116,7 +114,6 @@ export default function RootLayout({
         {/* Third-party scripts off by default — see .env.example */}
         <AdSenseLoader />
         <GoogleAnalytics />
-        {LEARN_PUBLIC ? <LearnDinoGuide /> : null}
         <CookieConsent />
         <Analytics />
       </body>

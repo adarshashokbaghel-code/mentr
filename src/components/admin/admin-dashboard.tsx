@@ -9,8 +9,8 @@ import {
 import { AdminCoupons } from "@/components/admin/admin-coupons";
 import { AdminEngagementTables } from "@/components/admin/admin-engagement-tables";
 import { AdminInteractions } from "@/components/admin/admin-interactions";
-import { AdminLearnTrack } from "@/components/admin/admin-learn";
 import { AdminLearnPython } from "@/components/admin/admin-learn-python";
+import { AdminLoop } from "@/components/admin/admin-loop";
 import { AdminPythonCompiler } from "@/components/admin/admin-python-compiler";
 import { AdminMarketing } from "@/components/admin/admin-marketing";
 import { AdminMessenger } from "@/components/admin/admin-messenger";
@@ -36,7 +36,6 @@ import {
   GraduationCap,
   Heart,
   LayoutDashboard,
-  Lock,
   Mail,
   Megaphone,
   RefreshCw,
@@ -66,32 +65,11 @@ const NAV = [
   { id: "supply", label: "Supply", icon: BarChart3 },
 ] as const;
 
-const LEARN_TRACKS = [
-  {
-    id: "learn-class-3-5" as const,
-    track: "class-3-5" as const,
-    label: "Class 3–5 track",
-    unlocked: true,
-  },
-  {
-    id: "learn-class-6-8" as const,
-    track: "class-6-8" as const,
-    label: "Class 6–8 track",
-    unlocked: false,
-  },
-  {
-    id: "learn-class-9-12" as const,
-    track: "class-9-12" as const,
-    label: "Class 9–12 track",
-    unlocked: false,
-  },
-] as const;
-
 type SectionId =
   | (typeof NAV)[number]["id"]
-  | (typeof LEARN_TRACKS)[number]["id"]
   | "learn-python"
-  | "python-compiler";
+  | "python-compiler"
+  | "loop";
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
@@ -110,6 +88,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(true);
   const [compilerOpen, setCompilerOpen] = useState(true);
+  const [loopOpen, setLoopOpen] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -134,17 +113,16 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
     setSidebarOpen(false);
   };
 
-  const learnActive =
-    section === "learn-python" || LEARN_TRACKS.some((t) => t.id === section);
+  const learnActive = section === "learn-python";
   const compilerActive = section === "python-compiler";
-  const activeLearnTrack = LEARN_TRACKS.find((t) => t.id === section);
+  const loopActive = section === "loop";
   const headerLabel =
     section === "learn-python"
       ? "Learn Python"
       : section === "python-compiler"
         ? "Python compiler"
-        : learnActive
-          ? (activeLearnTrack?.label ?? "Learn")
+        : section === "loop"
+          ? "Loop"
           : section;
 
   return (
@@ -202,24 +180,6 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
             </button>
             {learnOpen ? (
               <div className="ml-4 mt-0.5 space-y-0.5 border-l border-white/10 pl-2">
-                {LEARN_TRACKS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => pick(t.id)}
-                    className={cn(
-                      "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
-                      section === t.id
-                        ? "bg-white/10 text-butter"
-                        : "text-white/60 hover:bg-white/5 hover:text-white",
-                    )}
-                  >
-                    <span className="flex-1 truncate">{t.label}</span>
-                    {!t.unlocked ? (
-                      <Lock className="h-3 w-3 shrink-0 opacity-50" />
-                    ) : null}
-                  </button>
-                ))}
                 <button
                   type="button"
                   onClick={() => pick("learn-python")}
@@ -231,6 +191,44 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   )}
                 >
                   <span className="flex-1 truncate">Learn Python</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => setLoopOpen((o) => !o)}
+              className={cn(
+                "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium touch-manipulation transition",
+                loopActive
+                  ? "bg-white/10 text-butter"
+                  : "text-white/70 hover:bg-white/5 hover:text-white",
+              )}
+            >
+              <GraduationCap className="h-4 w-4 shrink-0" />
+              <span className="flex-1">Loop</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 shrink-0 opacity-70 transition",
+                  loopOpen && "rotate-180",
+                )}
+              />
+            </button>
+            {loopOpen ? (
+              <div className="ml-4 mt-0.5 space-y-0.5 border-l border-white/10 pl-2">
+                <button
+                  type="button"
+                  onClick={() => pick("loop")}
+                  className={cn(
+                    "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
+                    section === "loop"
+                      ? "bg-white/10 text-butter"
+                      : "text-white/60 hover:bg-white/5 hover:text-white",
+                  )}
+                >
+                  <span className="flex-1 truncate">Users & activity</span>
                 </button>
               </div>
             ) : null}
@@ -604,15 +602,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
             </AdminSection>
           )}
 
-          {activeLearnTrack ? (
-            <AdminLearnTrack
-              adminKey={adminKey}
-              track={activeLearnTrack.track}
-              title={activeLearnTrack.label}
-            />
-          ) : null}
-
           {section === "learn-python" ? <AdminLearnPython adminKey={adminKey} /> : null}
+          {section === "loop" ? <AdminLoop adminKey={adminKey} /> : null}
           {section === "python-compiler" ? <AdminPythonCompiler adminKey={adminKey} /> : null}
         </main>
       </div>

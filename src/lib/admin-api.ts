@@ -808,6 +808,106 @@ export function fetchAdminLearnPython(key: string) {
   return adminFetch<AdminLearnPythonResponse>(key, "/api/admin/learnpython");
 }
 
+/* ── Loop (Developer Pro) ─────────────────────────────────────── */
+
+export type AdminLoopRow = {
+  userId: string;
+  email: string;
+  role: "parent" | "faculty";
+  name: string;
+  phone: string;
+  city: string;
+  country: string;
+  joinedFromLoop: boolean;
+  acquisitionSlug: string | null;
+  firstVisitAt: string | null;
+  lastVisitAt: string | null;
+  lastLoginAt: string | null;
+  daysActive: number;
+  dsaSolved: number;
+  aptitudeSolved: number;
+  dsaAttempts: number;
+  aptitudeAttempts: number;
+  visits: number;
+  recentAttempts: {
+    kind: string;
+    slug: string;
+    title: string;
+    solved: boolean;
+    lang: string | null;
+    at: string | null;
+  }[];
+};
+
+export type AdminLoopResponse = {
+  totals: {
+    users: number;
+    joinedFromLoop: number;
+    activeLast7Days: number;
+    newLast7Days: number;
+    dsaSolves: number;
+    aptitudeSolves: number;
+    totalAttempts: number;
+  };
+  trends: {
+    joins: { date: string; count: number }[];
+    activity: { date: string; count: number }[];
+    solves: { date: string; count: number }[];
+  };
+  topProblems: { id: string; title: string; kind: string; solves: number; attempts: number }[];
+  rows: AdminLoopRow[];
+};
+
+export type AdminLoopDetail = {
+  userId: string;
+  email: string;
+  role: "parent" | "faculty";
+  name: string;
+  phone: string;
+  city: string;
+  country: string;
+  joinedFromLoop: boolean;
+  acquisitionSlug: string | null;
+  registrationSource: string | null;
+  lastLoginAt: string | null;
+  firstVisitAt: string | null;
+  lastVisitAt: string | null;
+  days: string[];
+  counts: {
+    visits: number;
+    dsaAttempts: number;
+    dsaSolved: number;
+    aptitudeAttempts: number;
+    aptitudeSolved: number;
+  };
+  dsaSolved: string[];
+  aptitudeSolved: string[];
+  attempts: {
+    kind: string;
+    slug: string;
+    title: string;
+    solved: boolean;
+    lang: string | null;
+    passed: number | null;
+    total: number | null;
+    selectedIndex: number | null;
+    categoryId: string | null;
+    difficulty: string | null;
+    at: string | null;
+  }[];
+};
+
+export function fetchAdminLoop(key: string) {
+  return adminFetch<AdminLoopResponse>(key, "/api/admin/loop");
+}
+
+export function fetchAdminLoopDetail(key: string, userId: string) {
+  return adminFetch<AdminLoopDetail>(
+    key,
+    `/api/admin/loop/user/${encodeURIComponent(userId)}`,
+  );
+}
+
 export type AdminPythonCompilerResponse = {
   trackingSince: string | null;
   note: string;

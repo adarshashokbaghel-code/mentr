@@ -1,6 +1,5 @@
 "use client";
 
-import { COMPILER_TEMPLATES, type CompilerTemplate } from "@/components/learn-python/compiler/templates";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -53,7 +52,7 @@ function Menu({
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-medium transition",
+          "inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-[12.5px] font-medium transition",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
           open && (light ? "bg-black/[0.08]" : "bg-white/12 text-white"),
         )}
@@ -65,7 +64,7 @@ function Menu({
       {open ? (
         <div
           className={cn(
-            "absolute top-[calc(100%+6px)] z-[120] min-w-[220px] overflow-hidden rounded-xl border py-1 shadow-xl",
+            "absolute top-[calc(100%+4px)] z-[120] min-w-[200px] overflow-hidden rounded-sm border py-0.5 shadow-lg",
             align === "right" ? "right-0" : "left-0",
             light ? "border-hairline bg-white text-ink" : "border-white/10 bg-[#15202c] text-white",
           )}
@@ -109,7 +108,6 @@ function Item({
 
 export function CompilerIdeMenu({
   light,
-  onExample,
   onOpenFile,
   onDownloadFile,
   onDownloadZip,
@@ -121,7 +119,6 @@ export function CompilerIdeMenu({
   sharedUrl,
 }: {
   light: boolean;
-  onExample: (template: CompilerTemplate) => void;
   onOpenFile: () => void;
   onDownloadFile: () => void;
   onDownloadZip: () => void;
@@ -134,13 +131,6 @@ export function CompilerIdeMenu({
 }) {
   return (
     <div className="flex items-center gap-1">
-      <Menu light={light} label="Examples" align="left">
-        {COMPILER_TEMPLATES.map((template) => (
-          <Item key={template.id} light={light} onClick={() => onExample(template)}>
-            {template.label}
-          </Item>
-        ))}
-      </Menu>
       <Menu
         light={light}
         label="File"
@@ -172,7 +162,7 @@ export function CompilerIdeMenu({
         disabled={sharing}
         title={sharedUrl || "Share link"}
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium transition disabled:opacity-60",
+          "inline-flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[12.5px] font-medium transition disabled:opacity-60",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
         )}
       >

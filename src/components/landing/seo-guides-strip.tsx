@@ -63,14 +63,14 @@ const GUIDES = [
     desc: "List free, keep 100% of your fees",
   },
   {
-    label: "What is Mentr Learn?",
-    href: "/blog/what-is-mentr-learn",
-    desc: "Learn by Mentr on mentr.in/learn explained",
+    label: "Learn Python free",
+    href: "/learnpython",
+    desc: "Beginner + Intermediate, browser compiler",
   },
   {
-    label: "Mentr Learn (Class 3–5)",
-    href: "/learn",
-    desc: "Free CS, AI & Math foundation",
+    label: "Free Python compiler",
+    href: "/openpythoncompiler",
+    desc: "Run Python in your browser, no install",
   },
 ];
 

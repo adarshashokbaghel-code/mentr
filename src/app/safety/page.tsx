@@ -7,7 +7,6 @@ import {
   PUBLISHER_SUPPORT_EMAIL,
   SITE_BRAND,
 } from "@/lib/seo";
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, ShieldCheck, UserCheck } from "lucide-react";
@@ -15,7 +14,7 @@ import { Mail, ShieldCheck, UserCheck } from "lucide-react";
 export const metadata: Metadata = {
   title: "Safety & trust — verification, reporting, child safety",
   description:
-    "How Mentr verifies tutors, keeps contacts private until both sides accept, and handles safety reports. Child learning products are parent-enrolled with no ads on Learn.",
+    "How Mentr verifies tutors, keeps contacts private until both sides accept, and handles safety reports. Accounts are for adults; under-13 use is parent-supervised.",
   alternates: { canonical: "/safety" },
 };
 
@@ -109,16 +108,11 @@ export default function SafetyPage() {
               Children &amp; learning products
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Accounts on Mentr are for adults. If you enroll a child in{" "}
-              {LEARN_PUBLIC ? (
-                <Link href="/learn" className="font-semibold text-coral hover:underline">
-                  Mentr Learn
-                </Link>
-              ) : (
-                "Mentr Learn"
-              )}
-              , you use a parent email and supervise their use. We do not show
-              Google AdSense or other third-party display ads on Learn pages.
+              Accounts on Mentr are for adults. If a child uses{" "}
+              <Link href="/learnpython" className="font-semibold text-coral hover:underline">
+                Learn Python
+              </Link>{" "}
+              or other learning tools, a parent or guardian should supervise.
               See our{" "}
               <Link href="/privacy" className="font-semibold text-coral hover:underline">
                 Privacy policy
