@@ -116,7 +116,7 @@ const jsonLd = [
       "Search verified tutors by subject and city",
       "Free parent account and demo booking",
       "Tutor listings with no commission",
-      "Mentr Learn for Class 3–5",
+      "Learn Python free",
       "Snap & Grade for CBSE answer photos",
     ],
     publisher: {
@@ -140,8 +140,8 @@ const jsonLd = [
       {
         "@type": "SiteNavigationElement",
         position: 2,
-        name: "Mentr Learn",
-        url: absoluteUrl("/learn"),
+        name: "Learn Python",
+        url: absoluteUrl("/learnpython"),
       },
       {
         "@type": "SiteNavigationElement",

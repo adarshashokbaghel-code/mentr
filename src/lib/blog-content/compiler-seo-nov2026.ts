@@ -17,6 +17,174 @@ const AUTHOR = "Mentr Engineering";
 const PUBLISHED = "2026-11-25";
 
 export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
+  "free-python-compiler": {
+    slug: "free-python-compiler",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTimeMinutes: 12,
+    author: AUTHOR,
+    intro:
+      "If you google “free python compiler” you get a mix of server playgrounds, tutorial sites, and full browser IDEs. Most pages rank because the URL says online-compiler/python and the title repeats free ten times — not because the tool is better. This guide is written for students and parents in India who just want to run real homework without installing Python: what to check, what to avoid, and why Mentr built a browser-based compiler instead of another server sandbox.",
+    sections: [
+      {
+        heading: "What people mean by “free Python compiler”",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Strictly speaking CPython compiles your .py file to bytecode, then interprets it. Nobody searches for bytecode — they search for a place to paste three lines and press Run. A free Python compiler, in practice, is any web page that lets you execute Python without paying and without installing Anaconda on a school laptop.",
+          },
+          {
+            type: "paragraph",
+            text: "The confusing part is architecture. Some sites run your code on their servers (you upload, they execute, you read stdout). Others download Python into your tab once and run locally with WebAssembly. Both show up for the same keyword. The UX feels similar for print(\"hello\"), but diverges fast when you use input(), multiple files, or numpy.",
+          },
+          {
+            type: "image",
+            src: "/blog/blog-online-python-ide.jpg",
+            alt: "Free Python compiler with editor, folders, and Run output in the browser",
+            caption: "A serious free Python compiler looks like an IDE — not only a single textarea and a Run button.",
+          },
+        ],
+      },
+      {
+        heading: "Server compiler vs browser compiler",
+        blocks: [
+          {
+            type: "table",
+            caption: "Two common designs for a free online Python compiler",
+            headers: ["Question", "Server playground", "Browser compiler (Mentr)"],
+            rows: [
+              ["Where does code run?", "Their VM", "Your phone / laptop tab"],
+              ["Privacy", "Code leaves your device", "Stays local unless you Share"],
+              ["input()", "Often broken or fake", "Pauses like a terminal"],
+              ["Multi-file imports", "Sometimes", "Folders + from pkg.mod import …"],
+              ["Cold start", "Queue / API latency", "One ~6 MB download, then fast"],
+              ["Works offline after load", "No", "Often yes (cached runtime)"],
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "Tutorial platforms with URLs like /online-compiler/python-programming usually wrap a server runner so lessons can grade answers centrally. That is a good fit for their course funnel. It is a weaker fit if you are practising CBSE-style programs with input() or building a tiny package for a holiday project.",
+          },
+          {
+            type: "callout",
+            title: "Honest trade-off",
+            text: "Server compilers can offer pip and long runtimes because they control the machine. Browser compilers trade that for privacy and instant reruns after the first load. Pick based on what you are doing today, not brand loyalty.",
+          },
+        ],
+      },
+      {
+        heading: "A checklist before you trust a free compiler",
+        blocks: [
+          {
+            type: "list",
+            ordered: true,
+            items: [
+              "Run a three-line program with input() — does it wait for your answer in the output?",
+              "Trigger a SyntaxError on purpose — does the message name the line number you actually edited?",
+              "Open the page on your phone — can you reach Run without zooming?",
+              "Import numpy or another package you need for school — does it load or fail silently?",
+              "Read the privacy line — does it say code is executed on a server? If yes, treat it like uploading homework.",
+              "Check whether sign-up is required before the second Run — many “free” tools are freemium.",
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "If a site passes only the first bullet with a fake input box that pre-collects answers, it is still a playground, not an exam-style environment.",
+          },
+        ],
+      },
+      {
+        heading: "What Mentr’s free Python compiler is optimized for",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "We built mentr.in/openpythoncompiler for daily practice: Monaco editor, folders, share links, zip import/export, Visualize for debugging loops, and real CPython 3.14 via Pyodide. Packages such as numpy load when you import them. Each run is capped at 15 seconds so an infinite loop cannot freeze the tab — waiting on input() does not eat that budget.",
+          },
+          {
+            type: "code",
+            code: "name = input(\"Your name? \")\nprint(f\"Hello, {name}!\")",
+          },
+          {
+            type: "paragraph",
+            text: "Friendly URLs redirect to the same IDE: /free-python-compiler, /python-compiler, /online-python-compiler, and /online-compiler/python-programming. We added them so search snippets and classroom slides can use plain English paths without splitting SEO equity.",
+          },
+          {
+            type: "cta",
+            title: "Run Python now — free, no account",
+            text: "Opens the browser IDE. First visit downloads Python once; later visits reuse cache.",
+            label: "Open the free Python compiler",
+            href: COMPILER,
+          },
+        ],
+      },
+      {
+        heading: "When you should install Python instead",
+        blocks: [
+          {
+            type: "list",
+            ordered: false,
+            items: [
+              "You need pip install for a package outside the Pyodide set.",
+              "Your assignment uses tkinter, turtle, or desktop-only libraries.",
+              "You are processing large CSV files or training models for hours.",
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "For Class 6–12 drills, coding club homework, and foundation-year labs, the browser compiler is usually enough. Graduate to a local install when the syllabus explicitly requires it.",
+          },
+          {
+            type: "cta",
+            title: "Want structure, not just a blank file?",
+            text: "Mentr Learn’s free Python path uses the same runtime under the lessons.",
+            label: "Start Learn Python",
+            href: COURSE,
+          },
+        ],
+      },
+      {
+        heading: "How to help this page rank (for teachers sharing links)",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Search engines reward clear intent match: use anchor text like “free Python compiler” instead of “click here”. Link to https://mentr.in/openpythoncompiler or the /free-python-compiler shortcut. If you maintain a school resource page, one paragraph on browser vs server compilers plus the checklist above is enough — copy-paste is fine with attribution.",
+          },
+          {
+            type: "paragraph",
+            text: "We keep the long-form guide here on the blog and the tool on /openpythoncompiler so Google sees both a product page and supporting articles — the pattern tutorial sites use, but with an IDE that actually runs on the student’s device.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Is there a completely free Python compiler with no sign-up?",
+        answer:
+          "Yes. Mentr’s Python compiler requires no account. Open the page, write code, press Run. Optional share links publish a snapshot you choose — they are not automatic.",
+      },
+      {
+        question: "What is the difference between a Python compiler and an online Python IDE?",
+        answer:
+          "People use both phrases for the same need. An IDE adds folders, editor features, and project export. Mentr’s page is both: compiler execution plus IDE layout.",
+      },
+      {
+        question: "Why do some Python compiler URLs say online-compiler/python-programming?",
+        answer:
+          "It is a common SEO slug on course platforms. Mentr redirects that path to the same browser IDE so bookmarks and old links still work.",
+      },
+      {
+        question: "Does the Mentr compiler work for CBSE Computer Science practice?",
+        answer:
+          "It runs standard CPython behaviour for console programs, input(), and many imports. Exam day may require the school’s offline setup — use this for practice and understanding errors.",
+      },
+    ],
+    relatedLinks: related([
+      { label: "Best free online Python compiler for beginners (checklist)", href: "/blog/best-free-online-python-compiler-for-beginners" },
+      { label: "Online Python compiler with input()", href: "/blog/online-python-compiler-with-input" },
+      { label: "How the browser Python IDE works", href: HOW },
+    ]),
+  },
+
   "online-python-ide": {
     slug: "online-python-ide",
     publishedAt: PUBLISHED,

@@ -1,27 +1,20 @@
-import { COMPILER_TEMPLATES } from "@/components/learn-python/compiler/templates";
 import { LEARN_PYTHON_PATH } from "@/lib/learn-python";
 import { COMPILER_PATHS, howItWorksPath } from "./paths";
 import type { CompilerDef } from "./types";
-
-const example = (id: string) => {
-  const t = COMPILER_TEMPLATES.find((x) => x.id === id);
-  if (!t) throw new Error(`Unknown compiler template: ${id}`);
-  return { title: t.label, code: t.code.trimEnd() };
-};
 
 export const PYTHON_COMPILER: CompilerDef = {
   id: "python",
   language: "Python",
   path: COMPILER_PATHS.python,
   howItWorksPath: howItWorksPath("python"),
-  name: "Online Python compiler",
+  name: "Free Python compiler",
   runtime: { version: "3.14.2", engine: "Pyodide 314.0.7 (CPython compiled to WebAssembly)", download: "≈ 6.3 MB" },
 
   seo: {
-    title: "Online Python Compiler — Free, Runs in Browser | Mentr",
+    title: "Free Python Compiler Online — Run Python 3.14 in Browser | Mentr",
     description:
-      "Free online Python compiler by Mentr. Write and run Python 3.14 in your browser with real input(), clear errors and numpy. No sign-up, works on mobile.",
-    primaryKeyword: "online python compiler",
+      "Free Python compiler online: write and run real Python 3.14 in your browser. input(), folders & imports, share links, numpy — no sign-up, no install, works on phone and laptop.",
+    primaryKeyword: "free python compiler",
     secondaryKeywords: [
       "python compiler",
       "python online compiler",
@@ -68,7 +61,7 @@ export const PYTHON_COMPILER: CompilerDef = {
   },
 
   landing: {
-    heading: "A free online Python compiler that runs on your own device",
+    heading: "Free Python compiler online — runs on your phone or laptop, not our servers",
     intro: [
       "Mentr's online Python compiler runs real Python 3.14 inside your browser. Your code never goes to a server: Python is downloaded once, then every program runs on your phone or laptop. That makes it fast, private, and free for everyone.",
       "It is built for students and beginners. input() works like a real terminal, errors point to the exact line in plain English, and the layout switches to tabs on a phone so you can practise anywhere.",
@@ -90,7 +83,7 @@ export const PYTHON_COMPILER: CompilerDef = {
       { title: "Safe by default", text: "A Stop button, a 15-second limit and an output cap mean an infinite loop can't freeze the page." },
     ],
     howTo: [
-      { name: "Open the IDE", text: "Go to the online Python compiler. Pick an Example, or start from main.py in the Monaco editor." },
+      { name: "Open the IDE", text: "Open the free Python compiler and start in main.py — or create a new file from the File menu." },
       { name: "Use folders when you need them", text: "Create folder → add files → import across packages. Try the Folders + imports example." },
       { name: "Press Run", text: "Click Run, or press Ctrl + Enter (⌘ + Enter on Mac). The first run downloads Python once; later runs start instantly." },
       { name: "Share or download", text: "Share a link for class, or Export zip / Download .py to keep a local copy." },
@@ -123,8 +116,22 @@ export const PYTHON_COMPILER: CompilerDef = {
           "Both, in a way. CPython first compiles your code into bytecode, then its interpreter runs that bytecode. \"Online Python compiler\" is simply the name most people search for. What runs here is the standard CPython 3.14 interpreter, compiled to WebAssembly so the browser can run it.",
         ],
       },
+      {
+        id: "vs-others",
+        kicker: "Pick the right tool",
+        heading: "Free Python compiler: browser IDE vs server playground",
+        paragraphs: [
+          "Most free Python compilers fall into two buckets. Server playgrounds send your code to a remote machine, run it, and paste the output back. That is fine for tiny snippets, but queues, limits, and privacy policies vary by site.",
+          "Mentr is a browser compiler: Python downloads once (~6 MB), then Run happens on your device. Your homework does not sit in a random server log unless you choose Share. You still get a real editor, folders, and input() that pauses like a terminal.",
+        ],
+        bullets: [
+          "Choose a server compiler when you need only three lines and do not care about input() or files.",
+          "Choose a browser IDE when you practise daily, use input(), or build small multi-file projects.",
+          "Choose desktop Python when you need pip, tkinter, or huge datasets.",
+        ],
+      },
     ],
-    examples: [example("input"), example("loop"), example("list")],
+    examples: [],
     limits: [
       "Windows and graphics libraries such as tkinter and turtle don't work in a browser.",
       "matplotlib imports, but plots are not displayed yet.",
@@ -141,6 +148,11 @@ export const PYTHON_COMPILER: CompilerDef = {
   },
 
   faqs: [
+    {
+      question: "Where can I find a free Python compiler online?",
+      answer:
+        "Mentr’s free Python compiler at mentr.in/openpythoncompiler runs real Python 3.14 in your browser with no sign-up. You can also use friendly URLs such as mentr.in/free-python-compiler or mentr.in/online-compiler/python-programming — they all open the same IDE.",
+    },
     {
       question: "Is this online Python compiler free?",
       answer: "Yes. It is completely free, with no sign-up and nothing to install. Because your code runs on your own device, there is no server cost per run.",
@@ -180,10 +192,15 @@ export const PYTHON_COMPILER: CompilerDef = {
   ],
 
   blogSlugs: [
+    "free-python-compiler",
     "how-to-run-python-code-online",
+    "best-free-online-python-compiler-for-beginners",
     "online-python-compiler-with-input",
     "python-compiler-for-mobile",
-    "best-free-online-python-compiler-for-beginners",
+    "online-python-compiler-for-students-india",
+    "online-python-ide",
+    "online-python-compiler-with-numpy",
+    "multi-file-python-online",
     "is-python-compiled-or-interpreted",
   ],
 };

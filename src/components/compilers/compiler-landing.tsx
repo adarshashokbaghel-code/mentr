@@ -1,6 +1,6 @@
 import { getBlogPost } from "@/lib/blog-posts";
 import type { CompilerDef } from "@/lib/compilers";
-import { ArrowRight, ArrowUp, Check, Cpu, FileCode2, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Check, Cpu, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -95,20 +95,6 @@ export function CompilerLanding({ def }: { def: CompilerDef }) {
               )}
             </Block>
           ))}
-
-          <Block id="examples" kicker="Examples" title={`${def.language} examples to run right now`}>
-            <p>Copy one into the compiler and press Run.</p>
-            <div className="grid gap-4">
-              {landing.examples.map((e) => (
-                <figure key={e.title} className="overflow-hidden border border-[#2a3848] bg-[#0f1411]">
-                  <figcaption className="flex items-center gap-2 border-b border-white/10 px-4 py-2 font-mono text-[11px] text-white/50">
-                    <FileCode2 className="h-3.5 w-3.5" /> {e.title}
-                  </figcaption>
-                  <pre className="overflow-x-auto px-4 py-3 font-mono text-[13px] leading-[1.7] text-[#e8ece9]">{e.code}</pre>
-                </figure>
-              ))}
-            </div>
-          </Block>
 
           <section className="border border-[#2a3848] bg-[#15202c] px-6 py-7 text-white sm:px-8">
             <p className="flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#7eb6ea]">

@@ -7,8 +7,6 @@ import { FOR_TUTORS_ARTICLES } from "./for-tutors";
 import { TRUST_SAFETY_ARTICLES } from "./trust-safety";
 import { CAREER_MENTORING_ARTICLES } from "./career-mentoring";
 import { LOCAL_GUIDES_ARTICLES } from "./local-guides";
-import { KIDS_LEARN_ARTICLES } from "./kids-learn";
-import { KIDS_LEARN_WAVE2_ARTICLES } from "./kids-learn-wave2";
 import { GUIDE_BATCH_SEP2026 } from "./guide-batch-sep2026";
 import { ADSENSE_QUALITY_BATCH } from "./adsense-quality-batch";
 import { SEO_GROWTH_SEP2026 } from "./seo-growth-sep2026";
@@ -16,7 +14,6 @@ import { TOOLS_SEO_BATCH } from "./tools-seo-batch";
 import { OPEN_SOURCE_SEO_ARTICLES } from "./open-source-seo";
 import { SNAP_GRADE_ARTICLES } from "./snap-grade";
 import { PARENT_KIDS_SEO_ARTICLES } from "./parent-kids-seo";
-import { LEARN_SEO_OCT2026 } from "./learn-seo-oct2026";
 import { DEMO_BOOKING_OCT2026 } from "./demo-booking-oct2026";
 import { COMPILER_SEO_OCT2026 } from "./compiler-seo-oct2026";
 import { COMPILER_SEO_NOV2026 } from "./compiler-seo-nov2026";
@@ -37,8 +34,6 @@ const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...TRUST_SAFETY_ARTICLES,
   ...CAREER_MENTORING_ARTICLES,
   ...LOCAL_GUIDES_ARTICLES,
-  ...KIDS_LEARN_ARTICLES,
-  ...KIDS_LEARN_WAVE2_ARTICLES,
   ...GUIDE_BATCH_SEP2026,
   // Last: replaces thin Jul-19 template posts for AdSense content quality
   ...ADSENSE_QUALITY_BATCH,
@@ -50,7 +45,6 @@ const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...AI_ANSWER_GUIDES,
   ...PARENT_ACQUISITION_SEP2026,
   ...COMPETITOR_ALTERNATIVES_SEP2026,
-  ...LEARN_SEO_OCT2026,
   ...DEMO_BOOKING_OCT2026,
   ...COMPILER_SEO_OCT2026,
   ...COMPILER_SEO_NOV2026,

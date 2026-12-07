@@ -48,7 +48,7 @@ import {
 
 /** Marketing headline figure for parents, per growth team. */
 const PARENTS_HEADLINE = SATISFIED_PARENTS;
-const LEARN_CONTENT_HOURS = 5;
+const LEARN_PYTHON_LESSONS = 22;
 
 /** 4,029 → 4,000 so a "+" suffix stays true as the bank grows. */
 const floorForDisplay = (n: number) =>
@@ -249,11 +249,11 @@ function StatsHero() {
       bar: "bg-coral",
     },
     {
-      to: LEARN_CONTENT_HOURS,
-      suffix: "hrs+",
-      label: "Mentr Learn content",
-      sub: "Self-paced video lessons",
-      icon: PlayCircle,
+      to: LEARN_PYTHON_LESSONS,
+      suffix: "+",
+      label: "Learn Python lessons",
+      sub: "Beginner + Intermediate",
+      icon: Code2,
       tint: "bg-sage-wash",
       bar: "bg-sage",
     },
@@ -759,26 +759,26 @@ function ProductShowcase() {
             Free learning for every student, <span className="text-coral">built in.</span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Mentr Learn for young coders, Snap &amp; Grade for board-exam
+            Learn Python for beginners, Snap &amp; Grade for board-exam
             practice, and free study tools — alongside verified tutors.
           </p>
         </Reveal>
 
         <ProductBlock
-          eyebrow="Mentr Learn · Class 3–5"
+          eyebrow="Learn Python · Free"
           eyebrowIcon={GraduationCap}
-          title="Free coding for kids."
-          accent="5hrs+ of lessons."
-          description="Computer science, AI literacy and math-for-coding across 60 modules — narrated video lessons kids can follow on their own. ₹0 forever, no credit card."
+          title="Learn Python by building."
+          accent="Beginner + Intermediate."
+          description="Write real Python from lesson one — practice questions, certificates, and a free browser compiler. ₹0 forever, no credit card."
           points={[
-            { icon: PlayCircle, text: "Narrated video lessons with quizzes" },
-            { icon: Code2, text: "Build Arena and hands-on practice" },
-            { icon: Star, text: "Problem of the Day to build a habit" },
+            { icon: Code2, text: "Typed Python from the first lesson" },
+            { icon: PlayCircle, text: "Run code in the browser as you learn" },
+            { icon: Star, text: "Certificates you can verify and share" },
           ]}
-          image="/learn/learn-offer-video.png"
-          imageAlt="Child watching a Mentr Learn coding video lesson on a laptop"
-          primary={{ label: "Start Mentr Learn free", href: "/learn/start" }}
-          secondary={[{ label: "See syllabus", href: "/learn/syllabus" }]}
+          image="/blog/blog-online-python-ide.jpg"
+          imageAlt="Student learning Python on Mentr with the browser compiler open"
+          primary={{ label: "Start Learn Python free", href: "/learnpython" }}
+          secondary={[{ label: "Open compiler", href: "/openpythoncompiler" }]}
           tint="bg-sage-wash"
         />
 

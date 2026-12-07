@@ -13,7 +13,6 @@ import marketingRoutes from "./routes/marketing";
 import feedbackRoutes from "./routes/feedback";
 import demoRequestRoutes from "./routes/demo-requests";
 import notificationRoutes from "./routes/notifications";
-import learnRoutes from "./routes/learn";
 import learnPythonRoutes from "./routes/learn-python";
 import pythonCompilerRoutes from "./routes/python-compiler";
 import { getPublicRequirementShare } from "./public-requirement-share";
@@ -193,8 +192,12 @@ app.use("/api/connections", connectionRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/requirements", requirementRoutes);
 app.use("/api/notifications", notificationRoutes);
-app.use("/api/learn", learnRoutes);
 app.use("/api/learnpython", learnPythonRoutes);
+app.use("/api/loop", (req, res, next) => {
+  void import("./routes/loop")
+    .then((mod) => mod.default(req, res, next))
+    .catch(next);
+});
 app.use("/api/python-compiler", pythonCompilerRoutes);
 // Lazy-load Snap & Grade (pulls sharp/tesseract) so other /api routes stay healthy on Vercel.
 app.use("/api/snap-grade", (req, res, next) => {

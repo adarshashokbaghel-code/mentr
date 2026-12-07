@@ -1,4 +1,3 @@
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 import { absoluteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
@@ -16,15 +15,8 @@ const PRIVATE_PATHS = [
   "/admin/",
   "/login",
   "/tmp-wa-preview",
-  "/learn/app",
   "/learnpython/lms",
 ];
-
-/**
- * Child-directed Learn product — AdsBot must not crawl for ad placement.
- * Organic Googlebot can still index Learn via the `*` rule (when public).
- */
-const ADS_BOT_DISALLOW = ["/learn"];
 
 /** Answer engines and AI crawlers may read public pages. Private app routes stay closed. */
 const ANSWER_ENGINE_BOTS = [
@@ -43,10 +35,6 @@ const ANSWER_ENGINE_BOTS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const privatePaths = LEARN_PUBLIC
-    ? PRIVATE_PATHS
-    : [...PRIVATE_PATHS, "/learn"];
-
   return {
     rules: [
       {
@@ -56,7 +44,7 @@ export default function robots(): MetadataRoute.Robots {
           "AdsBot-Google-Mobile",
         ],
         allow: "/",
-        disallow: ADS_BOT_DISALLOW,
+        disallow: PRIVATE_PATHS,
       },
       {
         // Search favicon crawl: Googlebot reads the homepage, Googlebot-Image fetches the file.
@@ -69,19 +57,12 @@ export default function robots(): MetadataRoute.Robots {
           "/logo.png",
           "/apple-icon.png",
         ],
-        disallow: privatePaths,
+        disallow: PRIVATE_PATHS,
       },
       {
         userAgent: ANSWER_ENGINE_BOTS,
-        allow: [
-          "/",
-          "/learn",
-          "/learn/llms.txt",
-          "/llms.txt",
-          "/blog",
-          "/ads.txt",
-        ],
-        disallow: privatePaths,
+        allow: ["/", "/llms.txt", "/blog", "/ads.txt", "/learnpython"],
+        disallow: PRIVATE_PATHS,
       },
       {
         userAgent: "*",
@@ -89,7 +70,6 @@ export default function robots(): MetadataRoute.Robots {
           "/",
           "/ads.txt",
           "/llms.txt",
-          "/learn/llms.txt",
           "/favicon.ico",
           "/logo.png",
           "/logo.jpg",
@@ -101,7 +81,7 @@ export default function robots(): MetadataRoute.Robots {
           "/apple-touch-icon.png",
           "/apple-icon.png",
         ],
-        disallow: privatePaths,
+        disallow: PRIVATE_PATHS,
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),

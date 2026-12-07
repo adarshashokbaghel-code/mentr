@@ -235,11 +235,11 @@ export function ToolsHubClient() {
                 Find a tutor
               </Link>
               <Link
-                href="/learn/start"
+                href="/learnpython"
                 className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/20 px-3 py-2 text-[12px] font-bold text-white/90 transition hover:bg-white/10"
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                Free Learn Class 3–5
+                Learn Python free
               </Link>
             </div>
           </div>
@@ -332,8 +332,8 @@ export function ToolsHubClient() {
                   find a verified tutor
                 </Link>{" "}
                 or{" "}
-                <Link href="/learn" className="font-bold text-coral hover:underline">
-                  explore Mentr Learn
+                <Link href="/learnpython" className="font-bold text-coral hover:underline">
+                  learn Python free
                 </Link>
                 .
               </p>

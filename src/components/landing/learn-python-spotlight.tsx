@@ -41,7 +41,7 @@ export function LearnPythonSpotlight() {
         <div className="mx-auto max-w-2xl text-center">
           <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
             <span className="h-px w-5 bg-muted/50" aria-hidden />
-            New on Mentr Learn
+            Free on Mentr
           </p>
           <h2
             id="learn-python-heading"
@@ -124,7 +124,7 @@ export function LearnPythonSpotlight() {
                   hardShadowSm,
                 )}
               >
-                Try the compiler
+                Free Python compiler
               </Link>
             </div>
           </div>

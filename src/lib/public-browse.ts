@@ -12,5 +12,6 @@ export function isPublicBrowsePath(href: string): boolean {
 export function skipsProfiling(href: string): boolean {
   const path = href.split("?")[0].split("#")[0];
   if (path === "/learnpython" || path.startsWith("/learnpython/")) return true;
+  if (path === "/loop" || path.startsWith("/loop/")) return true;
   return isPublicBrowsePath(href);
 }

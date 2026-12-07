@@ -1,0 +1,26 @@
+import Link from "next/link";
+import type { CompilerDef } from "@/lib/compilers";
+
+/** Visible crawlable intro above full-screen IDE — targets “free python compiler” intent without hiding the tool. */
+export function CompilerSeoBar({ def }: { def: CompilerDef }) {
+  return (
+    <nav
+      aria-label="Python compiler"
+      className="shrink-0 border-b border-hairline bg-[#0f1411] px-3 py-2 text-center text-[12.5px] leading-snug text-white/75 sm:px-4 sm:text-[13px]"
+    >
+      <span className="font-bold text-white">Free Python compiler</span>
+      <span className="text-white/50"> · </span>
+      Run {def.runtime.version} in your browser — no sign-up, no server run.
+      <span className="hidden sm:inline">
+        {" "}
+        <Link href="#about" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
+          Features & FAQ
+        </Link>
+        {" · "}
+        <Link href="/blog/free-python-compiler" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
+          Full guide
+        </Link>
+      </span>
+    </nav>
+  );
+}

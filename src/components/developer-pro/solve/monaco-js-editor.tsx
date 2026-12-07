@@ -1,0 +1,76 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import Editor, { type OnMount } from "@monaco-editor/react";
+import type { editor as MonacoEditor } from "monaco-editor";
+import { useEffect, useRef } from "react";
+
+type MonacoApi = Parameters<OnMount>[1];
+
+type Props = {
+  value: string;
+  onChange: (v: string) => void;
+  onRun?: () => void;
+  className?: string;
+};
+
+export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+  const runRef = useRef(onRun);
+  runRef.current = onRun;
+
+  const onMount: OnMount = (ed, monaco: MonacoApi) => {
+    editorRef.current = ed;
+    ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
+    ed.updateOptions({
+      fontSize: 13.5,
+      lineHeight: 22,
+      fontFamily:
+        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      automaticLayout: true,
+      tabSize: 2,
+      insertSpaces: true,
+      wordWrap: "on",
+      renderLineHighlight: "line",
+      padding: { top: 12, bottom: 12 },
+      ariaLabel: "JavaScript editor",
+      find: { addExtraSpaceOnTop: false },
+      scrollbar: {
+        verticalScrollbarSize: 0,
+        horizontalScrollbarSize: 0,
+        vertical: "hidden",
+        horizontal: "hidden",
+      },
+    });
+  };
+
+  useEffect(() => {
+    runRef.current = onRun;
+  }, [onRun]);
+
+  return (
+    <div className={cn("relative h-full min-h-[200px] w-full overflow-hidden bg-[#0f1115]", className)}>
+      <Editor
+        language="javascript"
+        theme="vs-dark"
+        value={value}
+        onChange={(next) => onChange(next ?? "")}
+        onMount={onMount}
+        loading={
+          <div className="flex h-full items-center justify-center font-loop text-[13px] text-white/45">
+            Loading editor…
+          </div>
+        }
+        options={{
+          fontSize: 13.5,
+          minimap: { enabled: false },
+          automaticLayout: true,
+          wordWrap: "on",
+          scrollBeyondLastLine: false,
+        }}
+      />
+    </div>
+  );
+}

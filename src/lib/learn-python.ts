@@ -715,7 +715,7 @@ export const LEARN_PYTHON_FAQS = [
   {
     question: "What age should a child start learning Python?",
     answer:
-      "Class 6 (around age 11) is a good time to start typed Python. For younger children in Class 3–5, Mentr Learn offers coding, AI and maths lessons that don’t need typing.",
+      "Class 6 (around age 11) is a good time to start typed Python. Younger learners who can read English instructions and type can still begin here with a parent nearby.",
   },
   {
     question: "How long does it take to learn Python basics?",
@@ -758,9 +758,9 @@ export const LEARN_PYTHON_FAQS = [
       "Pass the 12-question placement quiz (70%+) or finish Beginner through Functions (Lesson 9). Intermediate uses the same Study → Examples → Practice flow with harder, job-focused projects.",
   },
   {
-    question: "How is this different from Mentr Learn for Class 3–5?",
+    question: "Who is Learn Python for?",
     answer:
-      "Mentr Learn for Class 3–5 teaches computer science, AI and maths with narrated videos and block coding — no typing. Learn Python is real typed Python from the first lesson, for older students and beginners of any age.",
+      "Learn Python is real typed Python from the first lesson — for Class 6+ students, college beginners, and adults starting coding. A parent should supervise younger learners.",
   },
   {
     question: "Can I get a Python tutor too?",

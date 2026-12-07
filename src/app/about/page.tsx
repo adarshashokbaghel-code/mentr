@@ -9,7 +9,6 @@ import {
   Users,
 } from "lucide-react";
 import { SITE_NAME } from "@/lib/seo";
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -146,9 +145,9 @@ export default function AboutPage() {
               Core marketplace features — search, profiles, demo bookings, and
               the requirements flow — are free for parents and faculty. Public
               marketing and guide pages aimed at parents and tutors may show
-              Google AdSense ads; logged-in dashboards and Mentr Learn (/learn)
-              do not. Optional profile boosts may be offered later for
-              visibility, but contact itself stays free.
+              Google AdSense ads; logged-in dashboards do not. Optional profile
+              boosts may be offered later for visibility, but contact itself
+              stays free.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Beyond the marketplace, Mentr publishes free{" "}
@@ -159,17 +158,13 @@ export default function AboutPage() {
               <Link href="/blog" className="font-semibold text-coral hover:underline">
                 educational guides
               </Link>
-              {LEARN_PUBLIC ? (
-                <>
-                  , plus{" "}
-                  <Link href="/learn" className="font-semibold text-coral hover:underline">
-                    Mentr Learn
-                  </Link>{" "}
-                  for Class 3–5 coding and AI literacy
-                </>
-              ) : null}
-              . Those products exist to help families and teachers even if they
-              never hire through the directory.
+              , plus{" "}
+              <Link href="/learnpython" className="font-semibold text-coral hover:underline">
+                Learn Python
+              </Link>{" "}
+              for free beginner and intermediate lessons. Those products exist to
+              help families and teachers even if they never hire through the
+              directory.
             </p>
           </div>
         </section>

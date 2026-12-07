@@ -37,7 +37,6 @@ export default function LearnPythonPage() {
         data={[
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: "Mentr Learn", path: "/learn" },
             { name: "Learn Python", path: LEARN_PYTHON_PATH },
           ]),
           learnPythonCourseJsonLd(DESCRIPTION),

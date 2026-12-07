@@ -32,23 +32,16 @@ import {
 import { deleteAdminUser } from "../services/admin-delete-user";
 import { updateAdminUser } from "../services/admin-update-user";
 import {
-  getAdminLearnEnrollmentDetail,
-  getAdminLearnTrack,
-} from "../services/admin-learn";
-import {
   getAdminLearnPython,
   getAdminLearnPythonDetail,
 } from "../services/admin-learn-python";
+import { getAdminLoop, getAdminLoopDetail } from "../services/admin-loop";
 import { getPythonCompilerStats } from "../services/python-compiler-stats";
 import {
   getAdminFeaturedState,
   searchFacultyForFeatured,
   setFeaturedTeacherIds,
 } from "../services/featured-tutors";
-import {
-  LEARN_TRACKS,
-  type LearnTrackId,
-} from "../lib/learn-course";
 import type { MessengerTemplateId } from "../services/email-templates";
 
 const router = Router();
@@ -347,42 +340,6 @@ router.delete("/marketing/links/:id", requireAdminPass, async (req, res) => {
   }
 });
 
-router.get("/learn/:track", async (req, res) => {
-  try {
-    const track = String(req.params.track || "") as LearnTrackId;
-    if (!LEARN_TRACKS.includes(track)) {
-      res.status(400).json({
-        error: "Unknown track. Use class-3-5, class-6-8, or class-9-12.",
-      });
-      return;
-    }
-    const data = await getAdminLearnTrack(track);
-    res.json(data);
-  } catch (err) {
-    console.error("Admin learn track error:", err);
-    res.status(500).json({ error: "Failed to load Learn enrollments" });
-  }
-});
-
-router.get("/learn/:track/user/:userId", async (req, res) => {
-  try {
-    const track = String(req.params.track || "") as LearnTrackId;
-    const userId = String(req.params.userId || "");
-    if (!LEARN_TRACKS.includes(track) || !userId) {
-      res.status(400).json({ error: "Invalid track or user" });
-      return;
-    }
-    const data = await getAdminLearnEnrollmentDetail(track, userId);
-    res.json(data);
-  } catch (err) {
-    const status = (err as { status?: number }).status || 500;
-    console.error("Admin learn detail error:", err);
-    res.status(status).json({
-      error: err instanceof Error ? err.message : "Failed to load detail",
-    });
-  }
-});
-
 router.get("/learnpython", async (_req, res) => {
   try {
     res.json(await getAdminLearnPython());
@@ -403,6 +360,32 @@ router.get("/learnpython/user/:userId", async (req, res) => {
   } catch (err) {
     const status = (err as { status?: number }).status || 500;
     console.error("Admin Learn Python detail error:", err);
+    res.status(status).json({
+      error: err instanceof Error ? err.message : "Failed to load detail",
+    });
+  }
+});
+
+router.get("/loop", async (_req, res) => {
+  try {
+    res.json(await getAdminLoop());
+  } catch (err) {
+    console.error("Admin Loop error:", err);
+    res.status(500).json({ error: "Failed to load Loop users" });
+  }
+});
+
+router.get("/loop/user/:userId", async (req, res) => {
+  try {
+    const userId = String(req.params.userId || "");
+    if (!/^[a-f\d]{24}$/i.test(userId)) {
+      res.status(400).json({ error: "Invalid user" });
+      return;
+    }
+    res.json(await getAdminLoopDetail(userId));
+  } catch (err) {
+    const status = (err as { status?: number }).status || 500;
+    console.error("Admin Loop detail error:", err);
     res.status(status).json({
       error: err instanceof Error ? err.message : "Failed to load detail",
     });
