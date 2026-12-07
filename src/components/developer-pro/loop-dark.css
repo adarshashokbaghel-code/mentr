@@ -1,0 +1,458 @@
+/* Loop dark mode — only when html[data-loop-theme="dark"]. Light stays default. */
+
+/* Dark theme paints only tablet / desktop — phones stay light. */
+@media (min-width: 768px) {
+html[data-loop-theme="dark"] {
+  color-scheme: dark;
+
+  /* Rebind live knobs — Tailwind utilities resolve through var(--color-*) → var(--loop-*) */
+  --loop-field: #121110;
+  --loop-field-2: #1a1917;
+  --loop-rule: #3a3732;
+  --loop-quiet: #d4cec6;
+  --loop-faint: #b7afa5;
+  --loop-type: #f5f2ea;
+  --loop-card: #1e1d1b;
+  --loop-elevated: #262522;
+  --loop-cobalt-50: rgba(61, 142, 239, 0.18);
+  --loop-cobalt-100: rgba(61, 142, 239, 0.28);
+  --loop-ember-50: rgba(249, 115, 22, 0.18);
+
+  --loop-blossom: linear-gradient(100deg, #5aa3f5 0%, #8ec4fa 46%, #f5a86a 54%, #ff9a4a 100%);
+  --loop-blossom-deep: linear-gradient(100deg, #3d8eef 0%, #5aa3f5 40%, #ef8a34 66%, #e26512 100%);
+}
+
+html[data-loop-theme="dark"] .loop-ground {
+  background-color: #0c0b0a;
+  background-image:
+    radial-gradient(ellipse 46% 34% at 0% 0%, rgba(26, 98, 196, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 32% at 100% 12%, rgba(226, 101, 18, 0.12), transparent 72%),
+    radial-gradient(ellipse 55% 42% at 78% 100%, rgba(60, 40, 20, 0.32), transparent 70%),
+    linear-gradient(165deg, #10100e 0%, #141312 46%, #18140f 100%);
+  color: var(--loop-type);
+}
+
+/* Ink fills that also use text-white */
+html[data-loop-theme="dark"] .loop-ground :where(.bg-type) {
+  background-color: #efeae2 !important;
+  color: #121110 !important;
+}
+
+html[data-loop-theme="dark"] .loop-ground :where(.hover\:bg-type\/90:hover) {
+  background-color: #e4dfd6 !important;
+}
+
+/* Logos stay light-mode assets everywhere — no invert / no dark swap. */
+
+/* ═══════════ NAV ═══════════ */
+html[data-loop-theme="dark"] .loop-menu {
+  border-color: rgba(245, 242, 234, 0.12) !important;
+  background: rgba(30, 29, 27, 0.96) !important;
+  color: var(--color-type) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* ═══════════ FOOTER ═══════════ */
+html[data-loop-theme="dark"] #devpro-keep-going,
+html[data-loop-theme="dark"] #devpro-keep-going .bg-field {
+  color: var(--color-type);
+}
+
+html[data-loop-theme="dark"] .loop-footer-bloom {
+  opacity: 0.85;
+  filter: blur(28px) brightness(1.15);
+}
+
+html[data-loop-theme="dark"] .loop-footer-wordmark {
+  filter: drop-shadow(0 0 28px rgba(90, 163, 245, 0.35))
+    drop-shadow(0 0 48px rgba(239, 138, 52, 0.28));
+}
+
+/* ═══════════ HERO / SIDE CARDS ═══════════ */
+html[data-loop-theme="dark"] .hero-board .side-card,
+html[data-loop-theme="dark"] .side-motion.is-open .side-card,
+html[data-loop-theme="dark"] .side-motion .side-card {
+  background: var(--loop-card) !important;
+  border-color: var(--loop-rule) !important;
+  color: var(--loop-type);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+html[data-loop-theme="dark"] .hero-board .side-card:hover,
+html[data-loop-theme="dark"] .side-motion.is-open .side-card:hover {
+  border-color: #5a5348 !important;
+}
+
+html[data-loop-theme="dark"] .hero-sheet,
+html[data-loop-theme="dark"] .hero-clock,
+html[data-loop-theme="dark"] .hero-elbow-stem {
+  color: var(--loop-type);
+}
+
+html[data-loop-theme="dark"] .hero-sheet .text-faint,
+html[data-loop-theme="dark"] .hero-clock .text-faint,
+html[data-loop-theme="dark"] .hero-elbow-stem .text-faint {
+  color: var(--loop-faint) !important;
+}
+
+html[data-loop-theme="dark"] .hero-sheet .text-quiet,
+html[data-loop-theme="dark"] .hero-clock .text-quiet,
+html[data-loop-theme="dark"] .hero-elbow-stem .text-quiet {
+  color: var(--loop-quiet) !important;
+}
+
+html[data-loop-theme="dark"] .hero-sheet .text-type,
+html[data-loop-theme="dark"] .hero-clock .text-type,
+html[data-loop-theme="dark"] .hero-elbow-stem .text-type,
+html[data-loop-theme="dark"] .devpro-hero-copy .text-type,
+html[data-loop-theme="dark"] .devpro-hero-copy h1,
+html[data-loop-theme="dark"] .devpro-hero-copy p {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .devpro-hero-copy .text-quiet,
+html[data-loop-theme="dark"] .devpro-hero-copy .text-faint {
+  color: var(--loop-quiet) !important;
+}
+
+html[data-loop-theme="dark"] .hero-clock {
+  background: linear-gradient(165deg, #1e1d1b 0%, #1a1c22 55%, #241c16 100%) !important;
+}
+
+html[data-loop-theme="dark"] .hero-elbow-stem {
+  background: linear-gradient(180deg, #1e1d1b 0%, #191a1c 100%) !important;
+}
+
+html[data-loop-theme="dark"] .hero-sit-dot {
+  background: #1e1d1b;
+  border-color: rgba(245, 242, 234, 0.22);
+  box-shadow: 0 0 0 3px rgba(30, 29, 27, 0.9);
+}
+
+html[data-loop-theme="dark"] .hero-sit-step--hit .hero-sit-dot {
+  border-color: #e07a28;
+  background: #e07a28;
+}
+
+html[data-loop-theme="dark"] .hero-sit-footer {
+  border-top-color: rgba(245, 242, 234, 0.12);
+}
+
+html[data-loop-theme="dark"] .hero-board .side-wire rect {
+  stroke: rgba(245, 242, 234, 0.32);
+}
+
+html[data-loop-theme="dark"] .side-motion.is-open .hero-board .hero-sheet {
+  border-color: #4a453c;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ═══════════ APTITUDE MAC SYSTEM ═══════════ */
+html[data-loop-theme="dark"] .aptitude-sys {
+  --sys-ink: #f5f2ea;
+  --sys-quiet: #c4bdb3;
+  --sys-faint: #9a9288;
+  --sys-line: rgba(255, 255, 255, 0.12);
+  --sys-panel: rgba(30, 29, 27, 0.92);
+  --sys-sidebar: rgba(24, 23, 21, 0.96);
+  --sys-select: #3d8eef;
+  --sys-select-soft: rgba(61, 142, 239, 0.2);
+  --sys-chrome: linear-gradient(180deg, #2e2d2a 0%, #222120 48%, #1a1917 100%);
+  --sys-title: linear-gradient(180deg, #32312e 0%, #262522 45%, #1e1d1b 100%);
+  --sys-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  color: var(--sys-ink);
+}
+
+html[data-loop-theme="dark"] .aptitude-premium {
+  background-color: #0c0b0a !important;
+  --ap-line: #3a3732;
+}
+
+html[data-loop-theme="dark"] .aptitude-menubar {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(22, 21, 19, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--sys-ink, #f5f2ea);
+}
+
+html[data-loop-theme="dark"] .aptitude-menubar__spot {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sys-quiet, #c4bdb3);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-menubar {
+  background: var(--sys-chrome) !important;
+  border-color: var(--sys-line) !important;
+  color: var(--sys-ink);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-window,
+html[data-loop-theme="dark"] .aptitude-sys-window--preview,
+html[data-loop-theme="dark"] .aptitude-desk-window {
+  background: #1e1d1b !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: var(--sys-ink, #f5f2ea);
+  box-shadow: var(--sys-shadow);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-titlebar {
+  background: linear-gradient(180deg, #2a2926 0%, #222120 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-toolbar,
+html[data-loop-theme="dark"] .aptitude-finder-toolbar {
+  background: linear-gradient(180deg, rgba(40, 38, 36, 0.9), rgba(30, 29, 27, 0.7)) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--sys-ink, #f5f2ea);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-tool {
+  background: linear-gradient(180deg, #2e2d2a, #222120) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: var(--sys-ink, #f5f2ea) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-tool--active {
+  color: #fff !important;
+  background: linear-gradient(180deg, #5aa0ff, #0a64ff 55%, #0550d4) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-body {
+  background: #1a1917 !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-sidebar {
+  background: #161513 !important;
+  border-right-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-side-label,
+html[data-loop-theme="dark"] .aptitude-sys-list .text-quiet,
+html[data-loop-theme="dark"] .aptitude-finder-toolbar__meta {
+  color: var(--sys-quiet, #c4bdb3) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-folder,
+html[data-loop-theme="dark"] .aptitude-sys-row {
+  color: var(--sys-ink, #f5f2ea);
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-folder:hover,
+html[data-loop-theme="dark"] .aptitude-sys-row:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-folder--active,
+html[data-loop-theme="dark"] .aptitude-sys-row--active,
+html[data-loop-theme="dark"] .aptitude-sys-list [aria-selected="true"],
+html[data-loop-theme="dark"] .aptitude-sys-list .is-selected {
+  background: var(--sys-select-soft, rgba(61, 142, 239, 0.2)) !important;
+  color: var(--sys-ink, #f5f2ea) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-list,
+html[data-loop-theme="dark"] .aptitude-sys-list header,
+html[data-loop-theme="dark"] .aptitude-sys-list thead,
+html[data-loop-theme="dark"] .aptitude-premium-panel,
+html[data-loop-theme="dark"] .aptitude-premium-chip:not(.aptitude-premium-chip--active) {
+  background: #1e1d1b !important;
+  color: var(--sys-ink, #f5f2ea);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-loop-theme="dark"] .aptitude-premium-chip {
+  color: var(--sys-quiet, #c4bdb3) !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-premium-chip--active {
+  color: #fff !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-desk-icon__label,
+html[data-loop-theme="dark"] .aptitude-desk-icon {
+  color: #f5f2ea;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+html[data-loop-theme="dark"] .aptitude-spot,
+html[data-loop-theme="dark"] .aptitude-ctx {
+  background: rgba(30, 29, 27, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f5f2ea !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+html[data-loop-theme="dark"] .aptitude-spot__input,
+html[data-loop-theme="dark"] .aptitude-spot__bar {
+  background: #1a1917 !important;
+  color: #f5f2ea !important;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-loop-theme="dark"] .aptitude-spot__list li:hover,
+html[data-loop-theme="dark"] .aptitude-ctx button:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Catch remaining light panels inside aptitude */
+html[data-loop-theme="dark"] .aptitude-sys [style*="background: #fff"],
+html[data-loop-theme="dark"] .aptitude-sys [style*="background:#fff"],
+html[data-loop-theme="dark"] .aptitude-sys [style*="background: #f"] {
+  background: #1e1d1b !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys-list,
+html[data-loop-theme="dark"] .aptitude-preview,
+html[data-loop-theme="dark"] .aptitude-inspector,
+html[data-loop-theme="dark"] .aptitude-howto,
+html[data-loop-theme="dark"] .aptitude-wallpaper-panel {
+  background: #1a1917 !important;
+  color: #f5f2ea;
+}
+
+/* Hardcoded light fills in aptitude CSS classes */
+html[data-loop-theme="dark"] .aptitude-sys-body,
+html[data-loop-theme="dark"] .aptitude-sys-window,
+html[data-loop-theme="dark"] .aptitude-sys-window--preview {
+  background-color: #1e1d1b !important;
+}
+
+html[data-loop-theme="dark"] .aptitude-sys .aptitude-sys-side-label {
+  color: #9a9288 !important;
+}
+
+/* ═══════════ EDUTORIAL ═══════════ */
+html[data-loop-theme="dark"] .edutorial-page {
+  --edu-paper: #121110;
+  --edu-ink: #f5f2ea;
+  --edu-mute: #d4cec6;
+  --edu-line: rgba(245, 242, 234, 0.16);
+  --edu-line-strong: rgba(245, 242, 234, 0.28);
+  --edu-dark: #1e1d1b;
+  --edu-darker: #0c0b0a;
+  --edu-on-dark: rgba(245, 242, 234, 0.82);
+  color: var(--edu-ink);
+  background: var(--edu-paper);
+}
+
+html[data-loop-theme="dark"] main.edutorial-shell.loop-ground,
+html[data-loop-theme="dark"] .edutorial-shell {
+  background-color: var(--edu-paper, #121110) !important;
+  background-image: none !important;
+  color: var(--edu-ink, #f5f2ea);
+}
+
+html[data-loop-theme="dark"] .edutorial-prose {
+  color: color-mix(in srgb, var(--edu-ink) 82%, transparent) !important;
+}
+
+html[data-loop-theme="dark"] .edutorial-chrome,
+html[data-loop-theme="dark"] .edutorial-io,
+html[data-loop-theme="dark"] .edutorial-board-frame,
+html[data-loop-theme="dark"] .edutorial-approach {
+  background: var(--edu-paper) !important;
+  border-color: var(--edu-line-strong);
+  color: var(--edu-ink);
+}
+
+html[data-loop-theme="dark"] .edutorial-sample {
+  background: #1e1d1b !important;
+  color: var(--edu-on-dark);
+}
+
+/* Soften diagram paper washes in dark */
+html[data-loop-theme="dark"] .edutorial-board-frame svg rect[fill^="url"],
+html[data-loop-theme="dark"] .edutorial-board-frame svg {
+  filter: brightness(0.72) contrast(1.08) saturate(0.92);
+}
+
+/* ═══════════ SHEET ═══════════ */
+html[data-loop-theme="dark"] .pack-hero {
+  background: var(--color-field) !important;
+  color: var(--color-type);
+}
+
+html[data-loop-theme="dark"] [class*="bg-[#eef3f9]"],
+html[data-loop-theme="dark"] [class*="bg-[#f4f5f8]"],
+html[data-loop-theme="dark"] [class*="bg-[#f2f3f4]"],
+html[data-loop-theme="dark"] [class*="bg-[#fafbfc]"],
+html[data-loop-theme="dark"] [class*="bg-[#f4f6f8]"],
+html[data-loop-theme="dark"] [class*="bg-[#f7f8f9]"],
+html[data-loop-theme="dark"] [class*="bg-[#ebebec]"],
+html[data-loop-theme="dark"] [class*="bg-[#f0eeea]"],
+html[data-loop-theme="dark"] [class*="bg-[#fafaf8]"],
+html[data-loop-theme="dark"] [class*="bg-[#f3f2ef]"],
+html[data-loop-theme="dark"] [class*="bg-[#f6f5f2]"],
+html[data-loop-theme="dark"] [class*="hover:bg-[#f7f8f9]"]:hover,
+html[data-loop-theme="dark"] [class*="hover:bg-[#f3f2ef]"]:hover,
+html[data-loop-theme="dark"] [class*="hover:bg-[#f4f6f8]"]:hover,
+html[data-loop-theme="dark"] [class*="focus:bg-[#ebebec]"]:focus {
+  background-color: var(--color-loop-card) !important;
+  color: var(--color-type);
+}
+
+html[data-loop-theme="dark"] [class*="text-[#5a6b82]"],
+html[data-loop-theme="dark"] [class*="text-[#5c5c5c]"],
+html[data-loop-theme="dark"] [class*="text-[#8a8a8a]"],
+html[data-loop-theme="dark"] [class*="text-[#6e6e73]"],
+html[data-loop-theme="dark"] [class*="placeholder:text-[#8a8a8a]"]::placeholder {
+  color: var(--color-quiet) !important;
+}
+
+html[data-loop-theme="dark"] [class*="border-[#d5d8dc]"],
+html[data-loop-theme="dark"] [class*="border-[#e5e7eb]"],
+html[data-loop-theme="dark"] [class*="border-[#e2e8f0]"] {
+  border-color: var(--color-rule) !important;
+}
+
+/* ═══════════ SOLVE (light chrome panels) ═══════════ */
+html[data-loop-theme="dark"] [class*="bg-[#fafaf8]"],
+html[data-loop-theme="dark"] [class*="bg-[#f0eeea]"] {
+  background-color: var(--color-field) !important;
+  color: var(--color-type);
+}
+
+/* ═══════════ AUTH ═══════════ */
+html[data-loop-theme="dark"] [class*="hover:bg-[#f3f2ef]"]:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Preloader is always light — never follow data-loop-theme. */
+
+/* Company pack list */
+html[data-loop-theme="dark"] #company-band-title,
+html[data-loop-theme="dark"] [aria-labelledby="company-band-title"] .text-type {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] [aria-labelledby="company-band-title"] .text-quiet,
+html[data-loop-theme="dark"] [aria-labelledby="company-band-title"] .text-faint {
+  color: var(--loop-quiet) !important;
+}
+
+html[data-loop-theme="dark"] [aria-labelledby="company-band-title"] a:hover {
+  background-color: var(--loop-card) !important;
+}
+
+/* Generic readability for leftover hex utilities */
+html[data-loop-theme="dark"] .loop-ground .text-\[\#17161a\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#1d1d1f\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#0f172a\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#1e1b4b\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#334155\] {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .loop-ground .text-\[\#64748b\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#6f6a63\],
+html[data-loop-theme="dark"] .loop-ground .text-\[\#94a3b8\] {
+  color: var(--loop-quiet) !important;
+}
+
+}

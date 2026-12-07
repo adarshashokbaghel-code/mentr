@@ -4,7 +4,6 @@
  */
 
 import { COMPILER_LINKS } from "@/lib/compilers/paths";
-import { LEARN_PUBLIC } from "@/lib/learn-flags";
 
 export type PublicNavLink = {
   label: string;
@@ -22,41 +21,24 @@ export type PublicNavGroup = {
 };
 
 export function getPublicNavGroups(): PublicNavGroup[] {
-  const learn: PublicNavGroup | null = LEARN_PUBLIC
-    ? {
-        id: "learn",
-        label: "Learn",
-        href: "/learn",
-        links: [
-          {
-            label: "Mentr Learn",
-            href: "/learn",
-            description: "Parent-enrolled Class 3–5 coding path (no ads)",
-          },
-          {
-            label: "Full syllabus",
-            href: "/learn/syllabus",
-            description: "What students cover, module by module",
-          },
-          {
-            label: "Learn Python",
-            href: "/learnpython",
-            description: "Free Python course — Beginner is live",
-          },
-          ...COMPILER_LINKS,
-          {
-            label: "What is Mentr Learn?",
-            href: "/blog/what-is-mentr-learn",
-            description: "Learn by Mentr on mentr.in/learn explained",
-          },
-          {
-            label: "Kids Learn guides",
-            href: "/blog/category/kids-learn",
-            description: "Articles for parents and young learners",
-          },
-        ],
-      }
-    : null;
+  const learn: PublicNavGroup = {
+    id: "learn",
+    label: "Learn",
+    href: "/learnpython",
+    links: [
+      {
+        label: "Learn Python",
+        href: "/learnpython",
+        description: "Free Python course — Beginner is live",
+      },
+      ...COMPILER_LINKS,
+      {
+        label: "LeetCode Arena",
+        href: "/playleetcode",
+        description: "Live pair grind with video & screen share",
+      },
+    ],
+  };
 
   return [
     {
@@ -91,7 +73,7 @@ export function getPublicNavGroups(): PublicNavGroup[] {
         },
       ],
     },
-    ...(learn ? [learn] : []),
+    learn,
     {
       id: "tools",
       label: "Tools",
@@ -208,25 +190,11 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
       { label: "How it works", href: "/how-it-works" },
       { label: "Mentr vs other platforms", href: "/comparison" },
     ],
-    ...(LEARN_PUBLIC
-      ? {
-          Learn: [
-            { label: "Mentr Learn", href: "/learn" },
-            { label: "Enroll free", href: "/learn/start" },
-            { label: "Full syllabus", href: "/learn/syllabus" },
-            { label: "Learn Python", href: "/learnpython" },
-            ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
-            {
-              label: "What is Mentr Learn?",
-              href: "/blog/what-is-mentr-learn",
-            },
-            {
-              label: "Kids coding guides",
-              href: "/blog/category/kids-learn",
-            },
-          ],
-        }
-      : {}),
+    Learn: [
+      { label: "Learn Python", href: "/learnpython" },
+      ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
+      { label: "LeetCode Arena", href: "/playleetcode" },
+    ],
     Tools: [
       { label: "Snap & Grade", href: "/snapandgrade" },
       { label: "Class 10 Maths marking", href: "/snapandgrade/class-10-maths" },
