@@ -413,6 +413,7 @@ function TrackPathCards() {
             primary={{ label: "Start Beginner" }}
             footnote="Free forever · certificate when you finish all lessons and the Final Challenge."
           />
+          {/* test */}
           <TrackPathCard
             tier="intermediate"
             name={intermediate.name}
