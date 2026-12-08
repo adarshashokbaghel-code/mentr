@@ -31,6 +31,8 @@ const BRANDS: Record<string, CompanyBrand> = {
   linkedin: { c1: "#0A66C2", c2: "#378FE9", c3: "#70B5F9", c4: "#004182" },
   accenture: { c1: "#A100FF", c2: "#7500C0", c3: "#C47CFF", c4: "#4B0082" },
   greyorange: { c1: "#F27D21", c2: "#000000", c3: "#FF9A3D", c4: "#4A4A4A" },
+  towerresearch: { c1: "#0B1F3A", c2: "#1E4D8C", c3: "#5B8DEF", c4: "#94A3B8" },
+  razorpay: { c1: "#3395FF", c2: "#072654", c3: "#2B84EA", c4: "#8BC4FF" },
 };
 
 export function companyBrand(companyId: string): CompanyBrand {
