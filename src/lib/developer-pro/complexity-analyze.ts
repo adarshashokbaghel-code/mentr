@@ -212,9 +212,9 @@ function jsAmortizedPartition(code: string): boolean {
         const body = stmtsOf(node.body as N);
         if (outer && hasNestedLoop(body) && assignsJump(body, outer)) return true;
       }
-      for (const key of Object.keys(node) as (keyof N)[]) {
+      for (const key of Object.keys(node)) {
         if (key === "loc" || key === "start" || key === "end") continue;
-        const v = node[key];
+        const v = (node as Record<string, unknown>)[key];
         if (v && typeof v === "object" && walk(v as N | N[])) return true;
       }
       return false;
