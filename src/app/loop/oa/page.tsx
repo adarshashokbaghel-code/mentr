@@ -1,7 +1,6 @@
 import { DeveloperProShell } from "@/components/developer-pro/developer-pro-shell";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
 import {
-  DEVELOPER_PRO,
   DEVELOPER_PRO_OA_PATH,
   DEVELOPER_PRO_PATH,
   DEVELOPER_PRO_SHEET_PATH,
@@ -14,16 +13,16 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const TITLE = "Placement Lab — timed OA mocks in the browser | Mentr Developer Pro";
+const TITLE = "Placement Lab — timed company OA practice | Loop by Mentr";
 const DESCRIPTION =
-  "Company-style timed online assessments in Mentr’s browser Python IDE. Auto-check, submit packs, and campus-ready practice — shipping on Developer Pro.";
+  "Timed company-style online assessments in Loop’s browser Python IDE. Company packs, auto-check, and OA practice for campus or off-campus hiring.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: DEVELOPER_PRO_OA_PATH },
   openGraph: hubOpenGraph(TITLE, DESCRIPTION, DEVELOPER_PRO_OA_PATH),
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
 };
 
 const ROADMAP = [
@@ -38,7 +37,7 @@ export default function DeveloperProOaPage() {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: DEVELOPER_PRO.name, path: DEVELOPER_PRO_PATH },
+          { name: "Loop by Mentr", path: DEVELOPER_PRO_PATH },
           { name: "Placement Lab", path: DEVELOPER_PRO_OA_PATH },
         ])}
       />

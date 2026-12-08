@@ -61,7 +61,15 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: ANSWER_ENGINE_BOTS,
-        allow: ["/", "/llms.txt", "/blog", "/ads.txt", "/learnpython"],
+        allow: [
+          "/",
+          "/llms.txt",
+          "/blog",
+          "/ads.txt",
+          "/learnpython",
+          "/loop",
+          "/openpythoncompiler",
+        ],
         disallow: PRIVATE_PATHS,
       },
       {

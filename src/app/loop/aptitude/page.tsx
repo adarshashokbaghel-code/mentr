@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 
 const TITLE = "Aptitude Ground — math, logical & verbal practice | Loop by Mentr";
 const DESCRIPTION =
-  "Non-coding campus OA practice: mathematical ability, logical reasoning, and verbal aptitude. Listing ground now — MCQ solve and edutorial next.";
+  "Non-coding company OA practice: mathematical ability, logical reasoning, and verbal aptitude — campus or off-campus. Listing ground now — MCQ solve and edutorial next.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

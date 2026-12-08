@@ -1,7 +1,15 @@
 import { DeveloperProLanding } from "@/components/developer-pro/developer-pro-landing";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
-import { DEVELOPER_PRO, DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
-import { absoluteUrl, hubOpenGraph, SITE_BRAND } from "@/lib/seo";
+import {
+  DEVELOPER_PRO,
+  DEVELOPER_PRO_PATH,
+  LOOP_BRAND,
+  loopFaqJsonLd,
+  loopHubItemListJsonLd,
+  loopSoftwareJsonLd,
+  loopWebPageJsonLd,
+} from "@/lib/developer-pro";
+import { hubOpenGraph } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,7 +18,12 @@ export const metadata: Metadata = {
   keywords: [...DEVELOPER_PRO.keywords],
   alternates: { canonical: DEVELOPER_PRO_PATH },
   openGraph: hubOpenGraph(DEVELOPER_PRO.title, DEVELOPER_PRO.description, DEVELOPER_PRO_PATH),
-  robots: { index: true, follow: true },
+  twitter: {
+    card: "summary_large_image",
+    title: DEVELOPER_PRO.title,
+    description: DEVELOPER_PRO.description,
+  },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
 };
 
 export default function DeveloperProPage() {
@@ -20,16 +33,12 @@ export default function DeveloperProPage() {
         data={[
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: DEVELOPER_PRO.name, path: DEVELOPER_PRO_PATH },
+            { name: LOOP_BRAND, path: DEVELOPER_PRO_PATH },
           ]),
-          {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            name: DEVELOPER_PRO.name,
-            description: DEVELOPER_PRO.description,
-            url: absoluteUrl(DEVELOPER_PRO_PATH),
-            isPartOf: { "@type": "WebSite", name: SITE_BRAND, url: absoluteUrl("/") },
-          },
+          loopWebPageJsonLd(),
+          loopSoftwareJsonLd(),
+          loopFaqJsonLd(),
+          loopHubItemListJsonLd(),
         ]}
       />
       <main id="main-content">
