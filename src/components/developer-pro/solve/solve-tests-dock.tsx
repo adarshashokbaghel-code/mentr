@@ -81,9 +81,9 @@ export function SolveTestsDock({
         aria-orientation="horizontal"
         aria-label="Resize test panel"
         onPointerDown={onResizeStart}
-        className="group flex h-2.5 shrink-0 cursor-row-resize items-center justify-center hover:bg-white/5"
+        className="group flex h-3.5 shrink-0 cursor-row-resize touch-none select-none items-center justify-center hover:bg-white/5 active:bg-white/8"
       >
-        <GripHorizontal className="h-3 w-3 text-white/20 transition group-hover:text-white/45" />
+        <GripHorizontal className="h-3.5 w-3.5 text-white/25 transition group-hover:text-white/55" />
       </div>
 
       <div className="flex h-9 shrink-0 items-center gap-0.5 border-b border-white/10 px-2">

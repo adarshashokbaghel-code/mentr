@@ -1,5 +1,6 @@
 "use client";
 
+import { signalLoopSheetReady } from "@/components/developer-pro/loop-sheet-cinema";
 import { brandCssVars, companyBrand } from "@/components/developer-pro/sheet/company-brand";
 import "@/components/developer-pro/sheet/pack-hero.css";
 import {
@@ -44,7 +45,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 const PAGE_SIZE = 5;
@@ -66,6 +67,8 @@ export function SheetView({
   problems: SheetProblem[];
   companies?: SheetCompany[];
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const deepLinkApplied = useRef(false);
   const [filters, setFilters] = useState<SheetFilters>(DEFAULT_SHEET_FILTERS);
@@ -99,6 +102,12 @@ export function SheetView({
       return next;
     });
   }, [searchParams, problems]);
+
+  /* Tell the View-all cinema the pack UI is up so it can fade off. */
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => signalLoopSheetReady());
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const visible = useMemo(() => {
     const list = filterSheetProblems(problems, filters);
@@ -184,6 +193,18 @@ export function SheetView({
     setFilters((f) => ({ ...f, [key]: value }));
   };
 
+  /** Switch company pack — drop deep-link / leftover filters so the new pack isn't stuck on the old problem. */
+  const selectCompany = (companyId: string) => {
+    setFilters({
+      ...DEFAULT_SHEET_FILTERS,
+      companyId,
+    });
+    const next = new URLSearchParams();
+    next.set("company", companyId);
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
   const toggleTag = (tag: string) => {
     setFilter("tag", filters.tag === tag ? "all" : tag);
   };
@@ -223,7 +244,7 @@ export function SheetView({
             if (!next) setMobileNav(false);
           }}
           onSelect={(companyId) => {
-            setFilter("companyId", companyId);
+            selectCompany(companyId);
             if (!sidebarExpanded) setMobileNav(false);
           }}
         />

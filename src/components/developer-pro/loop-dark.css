@@ -42,7 +42,7 @@ html[data-loop-theme="dark"] .loop-ground :where(.hover\:bg-type\/90:hover) {
   background-color: #e4dfd6 !important;
 }
 
-/* Logos stay light-mode assets everywhere — no invert / no dark swap. */
+/* Logo swap: LoopLogo renders light + dark assets; CSS shows cream mark in dark. */
 
 /* ═══════════ NAV ═══════════ */
 html[data-loop-theme="dark"] .loop-menu {
@@ -142,9 +142,11 @@ html[data-loop-theme="dark"] .hero-board .side-wire rect {
   stroke: rgba(245, 242, 234, 0.32);
 }
 
-html[data-loop-theme="dark"] .side-motion.is-open .hero-board .hero-sheet {
-  border-color: #4a453c;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+/* Hero OA cinema shell stays transparent — panels own their chrome */
+html[data-loop-theme="dark"] .side-motion.is-open .hero-board .hero-oa.side-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* ═══════════ APTITUDE MAC SYSTEM ═══════════ */
@@ -470,12 +472,45 @@ html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground {
 
 html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground [data-slot="dialog-close"] {
   color: var(--loop-quiet) !important;
+  background: transparent !important;
   ring-offset-color: var(--loop-card);
 }
 
 html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground [data-slot="dialog-close"]:hover {
   background: var(--loop-field) !important;
   color: var(--loop-type) !important;
+}
+
+/* Submit result popup — readable tiles/close chrome in dark */
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-cobalt-50 {
+  background: rgba(61, 142, 239, 0.14) !important;
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .text-cobalt-600 {
+  color: #7eb6f5 !important;
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-field {
+  background: var(--loop-field) !important;
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-emerald-500\/12,
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-sky-500\/12,
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-emerald-500\/10,
+html[data-loop-theme="dark"] .loop-submit-dialog .bg-rose-500\/10 {
+  border-color: rgba(245, 242, 234, 0.14);
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .text-emerald-500 {
+  color: #34d399 !important;
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .text-rose-500 {
+  color: #fb7185 !important;
+}
+
+html[data-loop-theme="dark"] .loop-submit-dialog .text-sky-500 {
+  color: #38bdf8 !important;
 }
 
 html[data-loop-theme="dark"] .sheet-promo-skel {

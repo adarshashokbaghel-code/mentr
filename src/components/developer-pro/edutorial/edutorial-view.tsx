@@ -36,7 +36,7 @@ import {
   type EditorialProblem,
   solvePath,
 } from "@/lib/developer-pro/editorials";
-import { DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
+import { sheetProblemPath } from "@/lib/developer-pro";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -75,11 +75,14 @@ export function EdutorialView({ problem }: { problem: EditorialProblem }) {
         <div className={cn(loopFrame, "py-8 min-[1025px]:py-10")}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
-              href={DEVELOPER_PRO_PATH}
+              href={sheetProblemPath({
+                companyId: problem.companyId,
+                slug: problem.slug,
+              })}
               className="inline-flex items-center gap-2 font-loop text-[13px] text-[var(--edu-mute)] transition hover:text-[var(--edu-ink)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Loop home
+              Back to sheet
             </Link>
             <Link href={solvePath(problem.slug)} className="edutorial-btn">
               Solve in editor

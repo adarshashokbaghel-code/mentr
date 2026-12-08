@@ -5,6 +5,7 @@ import {
   editorialBySlug,
   editorialSlugs,
   edutorialPath,
+  sheetProblemPath,
   solvePath,
 } from "@/lib/developer-pro";
 import { hubOpenGraph } from "@/lib/seo";
@@ -48,7 +49,12 @@ export default async function SolvePage({ params }: Props) {
           { name: "Solve", path: solvePath(slug) },
         ])}
       />
-      <LoopSolveGate escapeTo="/loop">
+      <LoopSolveGate
+        escapeTo={sheetProblemPath({
+          companyId: problem.companyId,
+          slug: problem.slug,
+        })}
+      >
         <main id="main-content" className="loop-ground font-loop text-type antialiased">
           <SolveWorkspace problem={problem} />
         </main>

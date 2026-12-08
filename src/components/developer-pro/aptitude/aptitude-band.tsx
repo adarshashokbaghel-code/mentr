@@ -15,7 +15,10 @@ import {
 } from "react";
 
 /** Typed on the cinema bed before the MacBook display fills the frame. */
-const CINEMA_LINES = ["Campus OA practice.", "Built by Mentr."] as const;
+const CINEMA_LINES = [
+  "Interviews aren't only coding.",
+  "Aptitude, DSA, and every OA round.",
+] as const;
 const CINEMA_FULL = `${CINEMA_LINES[0]}\n${CINEMA_LINES[1]}`;
 
 /** Progress where dive ends — framed device size is FINAL from here through next section. */

@@ -30,7 +30,7 @@ import {
 } from "@/lib/developer-pro/js-runner";
 import { runPyCases } from "@/lib/developer-pro/py-runner";
 import { recordLoopAttempt } from "@/lib/developer-pro/loop-client";
-import { DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
+import { DEVELOPER_PRO_PATH, sheetProblemPath } from "@/lib/developer-pro";
 import { getPythonEngine } from "@/lib/python/engine";
 import { usePythonRuntime } from "@/lib/python/use-python-runtime";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,7 @@ import {
   ChevronDown,
   ChevronLeft,
   Circle,
+  GripVertical,
   Loader2,
   Play,
   RotateCcw,
@@ -243,61 +244,102 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
 
   const onLeftResize = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     const startX = e.clientX;
     const startW = leftWidth;
     const target = e.currentTarget;
-    target.setPointerCapture(e.pointerId);
+    const shellW = shellRef.current?.clientWidth ?? 1200;
+    const maxW = Math.min(640, Math.floor(shellW * 0.55));
+    const minW = 260;
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
     const onMove = (ev: PointerEvent) => {
-      const next = Math.min(560, Math.max(280, startW + (ev.clientX - startX)));
+      ev.preventDefault();
+      const next = Math.min(maxW, Math.max(minW, startW + (ev.clientX - startX)));
       setLeftWidth(next);
     };
     const onUp = () => {
-      target.releasePointerCapture(e.pointerId);
+      try {
+        target.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   const onDockResize = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     if (dockCollapsed) setDockCollapsed(false);
     const startY = e.clientY;
     const startH = dockHeight;
     const target = e.currentTarget;
-    target.setPointerCapture(e.pointerId);
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    document.body.style.cursor = "row-resize";
+    document.body.style.userSelect = "none";
     const onMove = (ev: PointerEvent) => {
+      ev.preventDefault();
       const shellH = shellRef.current?.clientHeight ?? 800;
-      const max = Math.min(480, Math.floor(shellH * 0.55));
-      const next = Math.min(max, Math.max(140, startH - (ev.clientY - startY)));
+      const max = Math.min(520, Math.floor(shellH * 0.58));
+      const next = Math.min(max, Math.max(120, startH - (ev.clientY - startY)));
       setDockHeight(next);
     };
     const onUp = () => {
-      target.releasePointerCapture(e.pointerId);
+      try {
+        target.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   const passed = results?.filter((r) => r.status === "pass").length ?? 0;
   const total = results?.length ?? 0;
   const pyLoading = lang === "python" && (pyRt.phase === "loading" || pyRt.phase === "idle");
+  const sheetHref = sheetProblemPath({
+    companyId: problem.companyId,
+    slug: problem.slug,
+  });
 
   return (
-    <div ref={shellRef} className="flex h-dvh flex-col bg-field text-type">
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-rule bg-loop-card px-3 sm:px-4">
+    <div ref={shellRef} className="flex h-dvh flex-col overflow-hidden bg-field text-type">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-loop-card px-3 sm:gap-3 sm:px-4">
         <Link
-          href={DEVELOPER_PRO_PATH}
-          className="inline-flex items-center gap-1.5 font-loop text-[12px] text-quiet transition hover:text-type"
+          href={sheetHref}
+          className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 font-loop text-[12px] text-quiet transition hover:bg-field-2 hover:text-type"
+          aria-label="Back to sheet"
         >
           <ChevronLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">Home</span>
+          <span className="sm:hidden">Sheet</span>
+          <span className="hidden sm:inline">Back to sheet</span>
         </Link>
         <div className="hidden h-4 w-px bg-rule sm:block" />
-        <Link href="/loop" className="hidden sm:inline-flex" aria-label="Loop">
+        <Link href={DEVELOPER_PRO_PATH} className="hidden sm:inline-flex" aria-label="Loop home">
           <LoopLogo plain className="loop-mark--lockup scale-90" />
         </Link>
         <div className="min-w-0 flex-1">
@@ -332,17 +374,17 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
         ))}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col min-[900px]:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-[900px]:flex-row">
         <aside
           className={cn(
-            "w-full shrink-0 flex-col border-b border-rule bg-loop-card min-[900px]:flex min-[900px]:max-h-none min-[900px]:w-[var(--left-w)] min-[900px]:border-b-0 min-[900px]:border-r",
-            mobilePane === "problem" ? "flex min-h-0 flex-1" : "hidden",
-            "min-[900px]:flex",
+            "min-h-0 w-full shrink-0 flex-col overflow-hidden border-b border-rule bg-loop-card min-[900px]:border-b-0 min-[900px]:border-r",
+            mobilePane === "problem" ? "flex flex-1" : "hidden",
+            "min-[900px]:flex min-[900px]:h-full min-[900px]:w-[var(--left-w)] min-[900px]:flex-none min-[900px]:basis-[var(--left-w)]",
           )}
           style={{ ["--left-w" as string]: `${leftWidth}px` }}
         >
-          <div className="flex h-full min-h-0 w-full flex-col">
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-rule px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
+            <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-rule px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(
                 [
                   { id: "problem", label: "Problem" },
@@ -368,7 +410,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
               ))}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4">
               {leftTab === "problem" && <ProblemBody problem={problem} />}
               {leftTab === "hints" && (
                 <div className="space-y-2">
@@ -405,6 +447,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                     if (nextLang === "javascript") setJsCode(nextCode);
                     else setPyCode(nextCode);
                     setResults(null);
+                    setMobilePane("code");
                   }}
                 />
               )}
@@ -438,13 +481,18 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
           role="separator"
           aria-orientation="vertical"
           aria-label="Resize problem panel"
+          aria-valuenow={leftWidth}
           onPointerDown={onLeftResize}
-          className="hidden w-1.5 shrink-0 cursor-col-resize bg-transparent hover:bg-[#1a62c4]/40 min-[900px]:block"
-        />
+          onDoubleClick={() => setLeftWidth(420)}
+          className="group relative hidden w-3 shrink-0 cursor-col-resize touch-none select-none items-center justify-center min-[900px]:flex"
+        >
+          <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-rule transition group-hover:bg-[#1a62c4]/70 group-active:bg-[#1a62c4]" />
+          <GripVertical className="relative z-[1] h-4 w-4 text-faint opacity-0 transition group-hover:opacity-100 group-active:text-[#1a62c4]" />
+        </div>
 
         <div
           className={cn(
-            "min-h-0 min-w-0 flex-1 flex-col bg-[#0f1115] text-[#e8e6e3]",
+            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0f1115] text-[#e8e6e3]",
             mobilePane === "code" ? "flex" : "hidden",
             "min-[900px]:flex",
           )}
@@ -655,8 +703,8 @@ function SolutionPanel({
                   Use in editor
                 </button>
               </div>
-              <pre className="overflow-x-auto bg-[#0f1115] p-3 font-loop-mono text-[11px] leading-5 text-[#e8e6e3]">
-                <code>{pack.code || "// No code for this variant yet."}</code>
+              <pre className="max-h-[min(52vh,420px)] overflow-auto bg-[#0f1115] p-3 font-loop-mono text-[11px] leading-5 text-[#e8e6e3]">
+                <code className="block whitespace-pre">{pack.code || "// No code for this variant yet."}</code>
               </pre>
             </div>
           </section>

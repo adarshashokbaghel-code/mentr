@@ -22,6 +22,7 @@ import {
   type AptitudeQuestion,
 } from "@/lib/developer-pro";
 import { useLoopTheme } from "@/lib/developer-pro/theme-store";
+import { runLoopThemeToggleFromEvent } from "@/lib/developer-pro/theme-transition";
 import { cn } from "@/lib/utils";
 import { BookOpen, Moon, RefreshCw, Search, Sun, Wallpaper } from "lucide-react";
 import Link from "next/link";
@@ -432,9 +433,9 @@ export function AptitudeDesktop({
             <span className="aptitude-wallpaper__orbit aptitude-wallpaper__orbit--b" />
             <span className="aptitude-wallpaper__orbit aptitude-wallpaper__orbit--c" />
             <span className="aptitude-wallpaper__veil" />
-            {/* eslint-disable-next-line @next/next/no-img-element — always light logo */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/loop-logo-ai.png"
+              src={isDark ? "/loop-logo-ai-dark.png" : "/loop-logo-ai.png"}
               alt=""
               className="aptitude-wallpaper__logo"
               draggable={false}
@@ -912,13 +913,13 @@ export function AptitudeDesktop({
 }
 
 function MenubarThemeToggle() {
-  const { isDark, toggleTheme, canUseDark } = useLoopTheme();
+  const { isDark, canUseDark } = useLoopTheme();
   if (!canUseDark) return null;
   return (
     <button
       type="button"
       className="aptitude-menubar__theme max-[767px]:hidden"
-      onClick={() => toggleTheme()}
+      onClick={(e) => runLoopThemeToggleFromEvent(e)}
       aria-pressed={isDark}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
@@ -1088,8 +1089,12 @@ function WallpaperBody({
                     <span className="aptitude-wallpaper aptitude-wallpaper--mini aptitude-wallpaper--sigil" aria-hidden>
                       <span className="aptitude-wallpaper__orbit aptitude-wallpaper__orbit--a" />
                       <span className="aptitude-wallpaper__orbit aptitude-wallpaper__orbit--b" />
-                      {/* eslint-disable-next-line @next/next/no-img-element — always light logo */}
-                      <img src="/loop-logo-ai.png" alt="" className="aptitude-wallpaper__logo" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={isDark ? "/loop-logo-ai-dark.png" : "/loop-logo-ai.png"}
+                        alt=""
+                        className="aptitude-wallpaper__logo"
+                      />
                     </span>
                   ) : previewSrc ? (
                     // eslint-disable-next-line @next/next/no-img-element
