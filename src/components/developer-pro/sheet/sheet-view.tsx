@@ -202,7 +202,8 @@ export function SheetView({
     const next = new URLSearchParams();
     next.set("company", companyId);
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const path = pathname ?? "/loop/sheet";
+    router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
   };
 
   const toggleTag = (tag: string) => {
