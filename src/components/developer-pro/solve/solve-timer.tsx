@@ -74,14 +74,14 @@ export function SolveTimer({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "inline-flex h-8 items-center gap-1 rounded-lg border border-[#e5e7eb] bg-[#f3f4f6] px-1.5 text-[#5a5a5a]",
+        "inline-flex h-8 items-center gap-1 rounded-lg border border-rule bg-field px-1.5 text-quiet",
         className,
       )}
       role="group"
       aria-label="Solve timer"
     >
-      <span className="inline-flex items-center gap-1.5 pl-1 pr-0.5 font-loop-mono text-[13px] tabular-nums tracking-tight text-[#373737]">
-        <Timer className="h-3.5 w-3.5 text-[#6b7280]" strokeWidth={1.75} aria-hidden />
+      <span className="inline-flex items-center gap-1.5 pl-1 pr-0.5 font-loop-mono text-[13px] tabular-nums tracking-tight text-type">
+        <Timer className="h-3.5 w-3.5 text-faint" strokeWidth={1.75} aria-hidden />
         <span aria-live="off">{formatElapsed(elapsed)}</span>
       </span>
 
@@ -89,7 +89,7 @@ export function SolveTimer({ className }: { className?: string }) {
         <button
           type="button"
           onClick={pause}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#6b7280] transition hover:bg-[#e5e7eb] hover:text-[#374151]"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-quiet transition hover:bg-rule hover:text-type"
           aria-label="Pause timer"
           title="Pause"
         >
@@ -99,7 +99,7 @@ export function SolveTimer({ className }: { className?: string }) {
         <button
           type="button"
           onClick={resume}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#6b7280] transition hover:bg-[#e5e7eb] hover:text-[#374151]"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-quiet transition hover:bg-rule hover:text-type"
           aria-label="Start timer"
           title="Start"
         >
@@ -110,7 +110,7 @@ export function SolveTimer({ className }: { className?: string }) {
       <button
         type="button"
         onClick={reset}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#6b7280] transition hover:bg-[#e5e7eb] hover:text-[#374151]"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-quiet transition hover:bg-rule hover:text-type"
         aria-label="Reset timer"
         title="Reset"
       >

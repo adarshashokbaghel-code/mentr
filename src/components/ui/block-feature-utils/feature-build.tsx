@@ -6,7 +6,7 @@ export default function FeatureBuild({ className }: { className?: string }) {
   return (
     <div className={cn("relative flex h-full min-h-[288px] flex-col", className)}>
       <Image
-        src="/developer-pro/aptitude/loop-track-math.jpg"
+        src="/loop/aptitude/loop-track-math.jpg"
         alt=""
         fill
         className="object-cover"

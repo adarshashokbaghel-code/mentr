@@ -9,8 +9,8 @@ html[data-loop-theme="dark"] {
   --loop-field: #121110;
   --loop-field-2: #1a1917;
   --loop-rule: #3a3732;
-  --loop-quiet: #d4cec6;
-  --loop-faint: #b7afa5;
+  --loop-quiet: #e4ddd3;
+  --loop-faint: #c9c0b4;
   --loop-type: #f5f2ea;
   --loop-card: #1e1d1b;
   --loop-elevated: #262522;
@@ -453,6 +453,39 @@ html[data-loop-theme="dark"] .loop-ground .text-\[\#64748b\],
 html[data-loop-theme="dark"] .loop-ground .text-\[\#6f6a63\],
 html[data-loop-theme="dark"] .loop-ground .text-\[\#94a3b8\] {
   color: var(--loop-quiet) !important;
+}
+
+/* Portaled dialogs (submit result, etc.) — escape .loop-ground ancestry */
+html[data-loop-theme="dark"] [data-slot="dialog-overlay"] {
+  background: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(6px);
+}
+
+html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground {
+  background: var(--loop-card) !important;
+  border-color: var(--loop-rule) !important;
+  color: var(--loop-type) !important;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground [data-slot="dialog-close"] {
+  color: var(--loop-quiet) !important;
+  ring-offset-color: var(--loop-card);
+}
+
+html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground [data-slot="dialog-close"]:hover {
+  background: var(--loop-field) !important;
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .sheet-promo-skel {
+  background: linear-gradient(
+    110deg,
+    rgba(245, 242, 234, 0.06) 0%,
+    rgba(245, 242, 234, 0.14) 40%,
+    rgba(245, 242, 234, 0.06) 80%
+  );
+  background-size: 200% 100%;
 }
 
 }

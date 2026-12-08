@@ -1,3 +1,4 @@
+import { SheetSkeleton } from "@/components/developer-pro/sheet/sheet-skeleton";
 import { SheetView } from "@/components/developer-pro/sheet/sheet-view";
 import { loopPage } from "@/components/developer-pro/loop-ui";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
@@ -35,7 +36,7 @@ export default function DeveloperProSheetPage() {
         ])}
       />
       <main id="main-content" className={loopPage}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<SheetSkeleton />}>
           <SheetView problems={SHEET_PROBLEMS} companies={SHEET_COMPANIES} />
         </Suspense>
       </main>

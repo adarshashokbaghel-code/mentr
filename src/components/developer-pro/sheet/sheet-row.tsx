@@ -88,7 +88,7 @@ export function SheetRow({ problem }: { problem: SheetProblem }) {
 }
 
 const readBtn =
-  "inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-type px-3 font-loop text-[13px] font-medium text-white transition hover:bg-type/90";
+  "inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-type px-3 font-loop text-[13px] font-medium text-field transition hover:bg-type/90";
 
 const solveBtn =
-  "inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#1a62c4] px-3 font-loop text-[13px] font-medium text-white transition hover:bg-[#1659b8]";
+  "inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-cobalt-600 px-3 font-loop text-[13px] font-medium text-white transition hover:bg-cobalt-600/90";
