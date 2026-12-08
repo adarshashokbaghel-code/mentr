@@ -173,7 +173,7 @@ export const SHEET_COMPANIES: SheetCompany[] = [
   {
     id: "greyorange",
     name: "GreyOrange",
-    logo: "/companies/greyorange.svg",
+    logo: "/companies/greyorange.png",
     focus: "Geometry, Binary Search, DP",
     secondary: "Strings, Greedy",
     difficultyBand: "Easy to Medium",

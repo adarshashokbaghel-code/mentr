@@ -30,7 +30,7 @@ const BRANDS: Record<string, CompanyBrand> = {
   atlassian: { c1: "#0052CC", c2: "#2684FF", c3: "#00B8D9", c4: "#6554C0" },
   linkedin: { c1: "#0A66C2", c2: "#378FE9", c3: "#70B5F9", c4: "#004182" },
   accenture: { c1: "#A100FF", c2: "#7500C0", c3: "#C47CFF", c4: "#4B0082" },
-  greyorange: { c1: "#F15A29", c2: "#1A1A1A", c3: "#FF8A5B", c4: "#4A4A4A" },
+  greyorange: { c1: "#F27D21", c2: "#000000", c3: "#FF9A3D", c4: "#4A4A4A" },
 };
 
 export function companyBrand(companyId: string): CompanyBrand {
