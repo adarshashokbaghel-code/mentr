@@ -5,6 +5,7 @@ import { IITBBS_2025_PROBLEMS } from "@/lib/developer-pro/editorials-iitbbs-2025
 import { IBM_2025_PROBLEMS } from "@/lib/developer-pro/editorials-ibm-2025";
 import { ADOBE_PROBLEMS } from "@/lib/developer-pro/editorials-adobe";
 import { MEESHO_IITKGP_PROBLEMS } from "@/lib/developer-pro/editorials-meesho-iitkgp";
+import { MEESHO_EXTRA_PROBLEMS } from "@/lib/developer-pro/editorials-meesho-extra";
 import { AMAZON_OA_PROBLEMS } from "@/lib/developer-pro/editorials-amazon";
 import { AMAZON_MEX_PROBLEMS } from "@/lib/developer-pro/editorials-amazon-mex";
 import { GOOGLE_INTERVIEW_PROBLEMS } from "@/lib/developer-pro/editorials-google-interview";
@@ -805,6 +806,7 @@ function maximumXorValue(arr, queries) {
   ...AMAZON_OA_PROBLEMS,
   ...AMAZON_MEX_PROBLEMS,
   ...MEESHO_IITKGP_PROBLEMS,
+  ...MEESHO_EXTRA_PROBLEMS,
   ...GOOGLE_INTERVIEW_PROBLEMS,
   ...MICROSOFT_IIITH_PROBLEMS,
   ...FLIPKART_PROBLEMS,
