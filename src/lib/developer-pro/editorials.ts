@@ -14,6 +14,7 @@ import { DESHAW_PROBLEMS } from "@/lib/developer-pro/editorials-deshaw";
 import { UBER_PROBLEMS } from "@/lib/developer-pro/editorials-uber";
 import { META_PROBLEMS } from "@/lib/developer-pro/editorials-meta";
 import { MEDIANET_PROBLEMS } from "@/lib/developer-pro/editorials-medianet";
+import { ACCENTURE_PROBLEMS } from "@/lib/developer-pro/editorials-accenture";
 
 export const DEVELOPER_PRO_EDUTORIAL_BASE = "/loop/edutorial";
 export const DEVELOPER_PRO_SOLVE_BASE = "/loop/solve";
@@ -810,6 +811,7 @@ function maximumXorValue(arr, queries) {
   ...UBER_PROBLEMS,
   ...META_PROBLEMS,
   ...MEDIANET_PROBLEMS,
+  ...ACCENTURE_PROBLEMS,
 ];
 
 export function editorialBySlug(slug: string): EditorialProblem | undefined {

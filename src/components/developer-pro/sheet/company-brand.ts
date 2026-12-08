@@ -29,6 +29,7 @@ const BRANDS: Record<string, CompanyBrand> = {
   infosys: { c1: "#007CC3", c2: "#00A0E3", c3: "#6EC6E6", c4: "#003366" },
   atlassian: { c1: "#0052CC", c2: "#2684FF", c3: "#00B8D9", c4: "#6554C0" },
   linkedin: { c1: "#0A66C2", c2: "#378FE9", c3: "#70B5F9", c4: "#004182" },
+  accenture: { c1: "#A100FF", c2: "#7500C0", c3: "#C47CFF", c4: "#4B0082" },
 };
 
 export function companyBrand(companyId: string): CompanyBrand {
