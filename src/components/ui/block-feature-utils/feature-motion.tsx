@@ -6,7 +6,7 @@ export default function FeatureMotion({ className }: { className?: string }) {
   return (
     <div className={cn("relative flex h-full min-h-[264px] flex-col", className)}>
       <Image
-        src="/developer-pro/aptitude/loop-track-company.jpg"
+        src="/loop/aptitude/loop-track-company.jpg"
         alt=""
         fill
         className="object-cover"

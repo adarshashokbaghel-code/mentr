@@ -4,7 +4,7 @@ import type { SheetCompany, SheetProblem } from "@/lib/developer-pro/sheet";
 import { DEVELOPER_PRO_OA_PATH } from "@/lib/developer-pro";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 /**
  * Six distinct LeetCode-style promo tiles.
@@ -35,7 +35,7 @@ export function SheetStudyCards({
       >
         <PromoCard
           href={DEVELOPER_PRO_OA_PATH}
-          art="/developer-pro/sheet-cards/01-cream.jpg"
+          art="/loop/sheet-cards/01-cream.jpg"
           theme="cream"
           kicker="Placement Lab"
           title="Timed OA drive"
@@ -45,7 +45,7 @@ export function SheetStudyCards({
         <PromoCard
           as="button"
           onClick={onShowHot}
-          art="/developer-pro/sheet-cards/05-ember.jpg"
+          art="/loop/sheet-cards/05-ember.jpg"
           theme="ember"
           kicker={`${hotCount} trending`}
           title={`Hot in ${company.name}`}
@@ -54,7 +54,7 @@ export function SheetStudyCards({
 
         <PromoCard
           href={editorialHref ?? "#main-content"}
-          art="/developer-pro/sheet-cards/03-forest.jpg"
+          art="/loop/sheet-cards/03-forest.jpg"
           theme="forest"
           kicker="Interview crash course"
           title={featured?.title ?? "Editorial walkthrough"}
@@ -63,7 +63,7 @@ export function SheetStudyCards({
 
         <PromoCard
           href="#main-content"
-          art="/developer-pro/sheet-cards/04-indigo.jpg"
+          art="/loop/sheet-cards/04-indigo.jpg"
           theme="indigo"
           kicker="Loop crash course"
           title="Data structures & algorithms"
@@ -72,7 +72,7 @@ export function SheetStudyCards({
 
         <PromoCard
           href={solveHref ?? "#main-content"}
-          art="/developer-pro/sheet-cards/02-navy.jpg"
+          art="/loop/sheet-cards/02-navy.jpg"
           theme="navy"
           kicker="Practice anywhere"
           title="Loop at your fingertips"
@@ -81,7 +81,7 @@ export function SheetStudyCards({
 
         <PromoCard
           href="#main-content"
-          art="/developer-pro/sheet-cards/06-cobalt.jpg"
+          art="/loop/sheet-cards/06-cobalt.jpg"
           theme="cobalt"
           kicker="This pack"
           title={company.name}
@@ -113,9 +113,26 @@ function PromoCard({
   as?: "button";
   onClick?: () => void;
 }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
   const body: ReactNode = (
     <>
-      <img src={art} alt="" className="sheet-promo-art" draggable={false} />
+      {!loaded && !failed ? <span className="sheet-promo-skel" aria-hidden /> : null}
+      {!failed ? (
+        <img
+          src={art}
+          alt=""
+          className={cn("sheet-promo-art", loaded && "is-loaded")}
+          draggable={false}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            setFailed(true);
+            setLoaded(true);
+          }}
+        />
+      ) : null}
       <div className={cn("sheet-promo-shade", `sheet-promo-shade--${theme}`)} />
       <div className={cn("sheet-promo-copy font-loop", `sheet-promo-copy--${theme}`)}>
         <p className="sheet-promo-kicker">{kicker}</p>

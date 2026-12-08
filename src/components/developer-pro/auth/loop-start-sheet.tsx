@@ -144,7 +144,7 @@ export function LoopStartSheet({
         className="absolute inset-0 bg-[#17161a]/40 backdrop-blur-[4px]"
       />
 
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-[400px] flex-col overflow-hidden rounded-t-2xl border border-rule bg-field shadow-[0_24px_80px_rgba(23,22,26,0.22)] sm:rounded-2xl">
+      <div className="loop-ground relative z-10 flex max-h-[94dvh] w-full max-w-[400px] flex-col overflow-hidden rounded-t-2xl border border-rule bg-loop-card text-type shadow-[0_24px_80px_rgba(23,22,26,0.22)] sm:rounded-2xl">
         {/* Light header — ink Loop mark stays readable */}
         <div className="relative shrink-0 border-b border-rule bg-loop-card px-5 pb-5 pt-4 sm:px-6 sm:pt-5">
           <span className="mx-auto mb-3 block h-1 w-9 rounded-full bg-type/15 sm:hidden" aria-hidden />

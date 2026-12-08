@@ -2,10 +2,10 @@
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { LoopStartSheet } from "@/components/developer-pro/auth/loop-start-sheet";
+import { SolveWorkspaceSkeleton } from "@/components/developer-pro/solve/solve-workspace-skeleton";
 import { recordLoopVisit } from "@/lib/developer-pro/loop-client";
 import { DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
 import { markLoopJoined } from "@/lib/marketing-client";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, type ReactNode } from "react";
 
@@ -36,12 +36,7 @@ export function LoopSolveGate({
   }, [signedIn]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 loop-ground">
-        <Loader2 className="h-7 w-7 animate-spin text-cobalt-600" />
-        <p className="font-loop-mono text-[12px] uppercase tracking-[0.14em] text-quiet">Opening Loop…</p>
-      </div>
-    );
+    return <SolveWorkspaceSkeleton />;
   }
 
   if (!signedIn) {

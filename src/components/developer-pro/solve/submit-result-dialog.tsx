@@ -75,21 +75,21 @@ export function SubmitResultDialog({
       <DialogContent
         showCloseButton
         className={cn(
-          "gap-0 overflow-hidden border-[#e5e7eb] p-0 sm:max-w-[560px]",
-          "bg-loop-card shadow-[0_28px_90px_rgba(15,23,42,0.22)]",
+          "loop-ground gap-0 overflow-hidden border-rule p-0 text-type sm:max-w-[560px]",
+          "bg-loop-card shadow-[0_28px_90px_rgba(15,23,42,0.35)]",
         )}
       >
         <DialogHeader
           className={cn(
-            "space-y-0 px-6 pb-4 pt-6 text-left",
-            allPassed ? "bg-gradient-to-b from-[#ecfdf5] to-white" : "bg-gradient-to-b from-[#fff1f2] to-white",
+            "space-y-0 border-b border-rule px-6 pb-4 pt-6 text-left",
+            allPassed ? "bg-emerald-500/10" : "bg-rose-500/10",
           )}
         >
           <div className="flex items-start gap-3">
             <span
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
-                allPassed ? "bg-[#10b981]/15 text-[#059669]" : "bg-[#f43f5e]/12 text-[#e11d48]",
+                allPassed ? "bg-emerald-500/20 text-emerald-500" : "bg-rose-500/20 text-rose-500",
               )}
             >
               {allPassed ? (
@@ -102,12 +102,12 @@ export function SubmitResultDialog({
               <DialogTitle
                 className={cn(
                   "font-loop text-[24px] font-semibold tracking-[-0.03em]",
-                  allPassed ? "text-[#047857]" : "text-[#be123c]",
+                  allPassed ? "text-emerald-500" : "text-rose-500",
                 )}
               >
                 {banner}
               </DialogTitle>
-              <DialogDescription className="mt-1 font-loop text-[13px] text-[#64748b]">
+              <DialogDescription className="mt-1 font-loop text-[13px] text-quiet">
                 {passed}/{total} testcases passed
                 {accurate ? " · median of timed repeats" : ""}
               </DialogDescription>
@@ -116,15 +116,15 @@ export function SubmitResultDialog({
         </DialogHeader>
 
         {/* Your code Big-O primary; editorial optimal as reference */}
-        <div className="mx-6 mt-5 rounded-xl border-2 border-[#818cf8] bg-[#eef2ff] px-4 py-4">
+        <div className="mx-6 mt-5 rounded-xl border border-rule bg-cobalt-50 px-4 py-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#4f46e5]" />
-              <p className="font-loop text-[12px] font-semibold uppercase tracking-[0.12em] text-[#3730a3]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-cobalt-600" />
+              <p className="font-loop text-[12px] font-semibold uppercase tracking-[0.12em] text-type">
                 Your code complexity
               </p>
             </div>
-            <p className="font-loop text-[10px] text-[#6366f1]">
+            <p className="font-loop text-[10px] text-quiet">
               {engineLabel}
               {complexity?.confidence != null
                 ? ` · ${Math.round(complexity.confidence * 100)}%`
@@ -133,39 +133,39 @@ export function SubmitResultDialog({
           </div>
 
           {complexityLoading ? (
-            <div className="flex items-center gap-2 py-6 font-loop text-[13px] text-[#64748b]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#4f46e5]" />
+            <div className="flex items-center gap-2 py-6 font-loop text-[13px] text-quiet">
+              <Loader2 className="h-4 w-4 animate-spin text-cobalt-600" />
               Loading complexity…
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="rounded-lg border border-[#a5b4fc] bg-loop-card px-3.5 py-3">
-                <p className="font-loop text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6366f1]">
+              <div className="rounded-lg border border-rule bg-loop-card px-3.5 py-3">
+                <p className="font-loop text-[11px] font-semibold uppercase tracking-[0.14em] text-quiet">
                   Time complexity
                 </p>
-                <p className="mt-2 font-loop-mono text-[17px] font-bold leading-snug tracking-normal text-[#1e1b4b] break-words">
+                <p className="mt-2 break-words font-loop-mono text-[17px] font-bold leading-snug tracking-normal text-type">
                   {timeLabel}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#a5b4fc] bg-loop-card px-3.5 py-3">
-                <p className="font-loop text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6366f1]">
+              <div className="rounded-lg border border-rule bg-loop-card px-3.5 py-3">
+                <p className="font-loop text-[11px] font-semibold uppercase tracking-[0.14em] text-quiet">
                   Space complexity
                 </p>
-                <p className="mt-2 font-loop-mono text-[17px] font-bold leading-snug tracking-normal text-[#1e1b4b] break-words">
+                <p className="mt-2 break-words font-loop-mono text-[17px] font-bold leading-snug tracking-normal text-type">
                   {spaceLabel}
                 </p>
               </div>
 
               {(complexity?.editorialTime && complexity.editorialTime !== "—") ||
               (complexity?.editorialSpace && complexity.editorialSpace !== "—") ? (
-                <p className="font-loop text-[11px] leading-4 text-[#64748b]">
+                <p className="font-loop text-[11px] leading-4 text-quiet">
                   Optimal (editorial): time{" "}
-                  <span className="font-loop-mono font-semibold text-[#334155]">
+                  <span className="font-loop-mono font-semibold text-type">
                     {complexity?.editorialTime ?? "—"}
                   </span>
                   {" · "}
                   space{" "}
-                  <span className="font-loop-mono font-semibold text-[#334155]">
+                  <span className="font-loop-mono font-semibold text-type">
                     {complexity?.editorialSpace ?? "—"}
                   </span>
                 </p>
@@ -195,10 +195,10 @@ export function SubmitResultDialog({
         </div>
 
         {bins.length > 0 && (
-          <div className="mx-6 mb-5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3">
+          <div className="mx-6 mb-5 rounded-xl border border-rule bg-field px-4 py-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="font-loop text-[12px] font-medium text-[#334155]">Runtime distribution</p>
-              <p className="font-loop-mono text-[10px] uppercase tracking-[0.12em] text-[#94a3b8]">
+              <p className="font-loop text-[12px] font-medium text-type">Runtime distribution</p>
+              <p className="font-loop-mono text-[10px] uppercase tracking-[0.12em] text-faint">
                 measured cases
               </p>
             </div>
@@ -210,12 +210,12 @@ export function SubmitResultDialog({
                       title={`${b.count} case(s) ≈ ${b.label}`}
                       className={cn(
                         "w-full max-w-[28px] rounded-t-md",
-                        allPassed ? "bg-[#34d399]" : "bg-[#fb7185]",
+                        allPassed ? "bg-emerald-400" : "bg-rose-400",
                       )}
                       style={{ height: `${Math.max(8, (b.count / maxBin) * 100)}%` }}
                     />
                   </div>
-                  <span className="max-w-full truncate font-loop-mono text-[9px] text-[#94a3b8]">
+                  <span className="max-w-full truncate font-loop-mono text-[9px] text-faint">
                     {b.label.replace(" ms", "")}
                   </span>
                 </div>
@@ -224,11 +224,11 @@ export function SubmitResultDialog({
           </div>
         )}
 
-        <div className="flex justify-end border-t border-[#e2e8f0] bg-[#f8fafc] px-6 py-3">
+        <div className="flex justify-end border-t border-rule bg-field px-6 py-3">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="inline-flex h-9 items-center rounded-lg bg-[#0f172a] px-4 font-loop text-[13px] font-medium text-white hover:bg-black"
+            className="inline-flex h-9 items-center rounded-lg bg-type px-4 font-loop text-[13px] font-medium text-field hover:opacity-90"
           >
             Close
           </button>
@@ -253,22 +253,22 @@ function MetricTile({
 }) {
   const tone =
     accent === "emerald"
-      ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]"
+      ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-500"
       : accent === "sky"
-        ? "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]"
-        : "border-[#e2e8f0] bg-[#f8fafc] text-[#334155]";
+        ? "border-sky-500/35 bg-sky-500/12 text-sky-500"
+        : "border-rule bg-field text-quiet";
 
   return (
     <div className={cn("rounded-xl border px-3.5 py-3", tone)}>
-      <div className="flex items-center gap-1.5 opacity-80">
+      <div className="flex items-center gap-1.5 opacity-90">
         {icon}
         <p className="font-loop text-[11px] font-medium uppercase tracking-[0.08em]">{label}</p>
       </div>
-      <p className="mt-1.5 font-loop text-[22px] font-semibold tracking-[-0.03em] text-[#0f172a]">
+      <p className="mt-1.5 font-loop text-[22px] font-semibold tracking-[-0.03em] text-type">
         {value}
       </p>
       {rows.map((row) => (
-        <p key={row} className="mt-0.5 font-loop text-[11px] leading-4 text-[#64748b]">
+        <p key={row} className="mt-0.5 font-loop text-[11px] leading-4 text-quiet">
           {row}
         </p>
       ))}

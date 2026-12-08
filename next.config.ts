@@ -296,14 +296,61 @@ const nextConfig: NextConfig = {
         destination: "/loop",
         permanent: true,
       },
+      // Legacy /developer-pro app routes only — do NOT catch static files under
+      // public/developer-pro/ (sheet-cards, aptitude art, asymptote.py, heroes).
       {
         source: "/developer-pro",
         destination: "/loop",
         permanent: true,
       },
       {
-        source: "/developer-pro/:path*",
-        destination: "/loop/:path*",
+        source: "/developer-pro/sheet",
+        destination: "/loop/sheet",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/oa",
+        destination: "/loop/oa",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/oa/:path*",
+        destination: "/loop/oa/:path*",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/blog",
+        destination: "/loop/blog",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/blog/:path*",
+        destination: "/loop/blog/:path*",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/solve/:path*",
+        destination: "/loop/solve/:path*",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/edutorial/:path*",
+        destination: "/loop/edutorial/:path*",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/aptitude",
+        destination: "/loop/aptitude",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/aptitude/solve/:path*",
+        destination: "/loop/aptitude/solve/:path*",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/aptitude/edutorial/:path*",
+        destination: "/loop/aptitude/edutorial/:path*",
         permanent: true,
       },
       {

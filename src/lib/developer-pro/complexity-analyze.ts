@@ -273,7 +273,7 @@ let asymptoteSourceCache: string | null = null;
 
 async function loadAsymptoteSource(): Promise<string> {
   if (asymptoteSourceCache) return asymptoteSourceCache;
-  const res = await fetch(`/developer-pro/asymptote.py?v=amortized-1`);
+  const res = await fetch(`/loop/asymptote.py?v=amortized-1`);
   if (!res.ok) throw new Error(`Failed to load asymptote.py (${res.status})`);
   // Pyodide exec uses __name__ == "__main__", which would hit asymptote's CLI
   // and SystemExit before our analyze_source call — strip that entrypoint.

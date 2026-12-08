@@ -94,7 +94,7 @@ function PuzzleOrbit() {
     <div className="relative flex-1">
       <div className="absolute inset-0">
         <Image
-          src="/developer-pro/aptitude/loop-track-logic.jpg"
+          src="/loop/aptitude/loop-track-logic.jpg"
           alt=""
           fill
           className="object-cover opacity-90"
