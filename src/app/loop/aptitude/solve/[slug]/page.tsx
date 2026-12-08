@@ -50,7 +50,7 @@ export default async function AptitudeSolvePage({ params }: Props) {
           { name: "Solve", path: aptitudeSolvePath(slug) },
         ])}
       />
-      <LoopSolveGate escapeTo="/loop">
+      <LoopSolveGate escapeTo={DEVELOPER_PRO_APTITUDE_PATH}>
         <main id="main-content" className="loop-ground font-loop text-type antialiased">
           <AptitudeSolveWorkspace question={question} />
         </main>

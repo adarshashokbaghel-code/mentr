@@ -3,6 +3,8 @@
 import { DevProNav } from "@/components/developer-pro/devpro-nav";
 import { DevProPreloader } from "@/components/developer-pro/devpro-preloader";
 import { DevProSmoothScroll } from "@/components/developer-pro/devpro-smooth-scroll";
+import { LoopSheetCinema } from "@/components/developer-pro/loop-sheet-cinema";
+import { LoopThemeFab } from "@/components/developer-pro/loop-theme-fab";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
@@ -35,6 +37,8 @@ export function DeveloperProLayoutClient({ children }: { children: ReactNode }) 
       {showLoader && <DevProPreloader />}
       {!hideChrome && <DevProNav />}
       {children}
+      <LoopSheetCinema />
+      <LoopThemeFab />
     </DevProSmoothScroll>
   );
 }

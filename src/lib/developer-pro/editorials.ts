@@ -5,6 +5,7 @@ import { IITBBS_2025_PROBLEMS } from "@/lib/developer-pro/editorials-iitbbs-2025
 import { IBM_2025_PROBLEMS } from "@/lib/developer-pro/editorials-ibm-2025";
 import { ADOBE_PROBLEMS } from "@/lib/developer-pro/editorials-adobe";
 import { MEESHO_IITKGP_PROBLEMS } from "@/lib/developer-pro/editorials-meesho-iitkgp";
+import { MEESHO_EXTRA_PROBLEMS } from "@/lib/developer-pro/editorials-meesho-extra";
 import { AMAZON_OA_PROBLEMS } from "@/lib/developer-pro/editorials-amazon";
 import { AMAZON_MEX_PROBLEMS } from "@/lib/developer-pro/editorials-amazon-mex";
 import { GOOGLE_INTERVIEW_PROBLEMS } from "@/lib/developer-pro/editorials-google-interview";
@@ -14,6 +15,10 @@ import { DESHAW_PROBLEMS } from "@/lib/developer-pro/editorials-deshaw";
 import { UBER_PROBLEMS } from "@/lib/developer-pro/editorials-uber";
 import { META_PROBLEMS } from "@/lib/developer-pro/editorials-meta";
 import { MEDIANET_PROBLEMS } from "@/lib/developer-pro/editorials-medianet";
+import { ACCENTURE_PROBLEMS } from "@/lib/developer-pro/editorials-accenture";
+import { GREYORANGE_PROBLEMS } from "@/lib/developer-pro/editorials-greyorange";
+import { TOWERRESEARCH_PROBLEMS } from "@/lib/developer-pro/editorials-towerresearch";
+import { RAZORPAY_PROBLEMS } from "@/lib/developer-pro/editorials-razorpay";
 
 export const DEVELOPER_PRO_EDUTORIAL_BASE = "/loop/edutorial";
 export const DEVELOPER_PRO_SOLVE_BASE = "/loop/solve";
@@ -803,6 +808,7 @@ function maximumXorValue(arr, queries) {
   ...AMAZON_OA_PROBLEMS,
   ...AMAZON_MEX_PROBLEMS,
   ...MEESHO_IITKGP_PROBLEMS,
+  ...MEESHO_EXTRA_PROBLEMS,
   ...GOOGLE_INTERVIEW_PROBLEMS,
   ...MICROSOFT_IIITH_PROBLEMS,
   ...FLIPKART_PROBLEMS,
@@ -810,6 +816,10 @@ function maximumXorValue(arr, queries) {
   ...UBER_PROBLEMS,
   ...META_PROBLEMS,
   ...MEDIANET_PROBLEMS,
+  ...ACCENTURE_PROBLEMS,
+  ...GREYORANGE_PROBLEMS,
+  ...TOWERRESEARCH_PROBLEMS,
+  ...RAZORPAY_PROBLEMS,
 ];
 
 export function editorialBySlug(slug: string): EditorialProblem | undefined {

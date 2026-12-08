@@ -6,23 +6,41 @@ import { LoopLogo } from "@/components/developer-pro/devpro-mark";
 import { loopFrame } from "@/components/developer-pro/loop-ui";
 import { homeFor } from "@/lib/auth-routes";
 import { useLoopTheme } from "@/lib/developer-pro/theme-store";
+import { runLoopThemeToggleFromEvent } from "@/lib/developer-pro/theme-transition";
 import { cn } from "@/lib/utils";
-import { DEVELOPER_PRO_PATH, EDITORIAL_PROBLEMS, edutorialPath } from "@/lib/developer-pro";
-import { Moon, Sun } from "lucide-react";
+import {
+  DEVELOPER_PRO_APTITUDE_PATH,
+  DEVELOPER_PRO_BLOG_PATH,
+  DEVELOPER_PRO_OA_PATH,
+  DEVELOPER_PRO_PATH,
+  DEVELOPER_PRO_SHEET_PATH,
+  EDITORIAL_PROBLEMS,
+  edutorialPath,
+} from "@/lib/developer-pro";
+import { Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const FEATURED_EDUTORIAL = edutorialPath(EDITORIAL_PROBLEMS[0]?.slug ?? "existence-of-a-path");
 
-/** Transparent chrome — logo left, one action right. Hides on scroll down. */
+const LINKS = [
+  { label: "Lab home", href: DEVELOPER_PRO_PATH },
+  { label: "DSA sheet", href: DEVELOPER_PRO_SHEET_PATH },
+  { label: "Placement Lab", href: DEVELOPER_PRO_OA_PATH },
+  { label: "Aptitude", href: DEVELOPER_PRO_APTITUDE_PATH },
+  { label: "Guides", href: DEVELOPER_PRO_BLOG_PATH },
+  { label: "Compiler", href: "/openpythoncompiler" },
+  { label: "Arena", href: "/playleetcode" },
+] as const;
+
+/** Fixed chrome — logo + center links + blossom strip (dismissible for this load only). */
 export function DevProNav() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
+  const [strip, setStrip] = useState(true);
   const signedIn = Boolean(user);
 
   useEffect(() => {
@@ -34,63 +52,48 @@ export function DevProNav() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  useEffect(() => {
-    lastY.current = typeof window !== "undefined" ? window.scrollY : 0;
-    const onScroll = () => {
-      if (open || authOpen) {
-        setHidden(false);
-        lastY.current = window.scrollY;
-        return;
-      }
-      const y = window.scrollY;
-      const delta = y - lastY.current;
-      if (y < 24) {
-        setHidden(false);
-      } else if (delta > 6) {
-        setHidden(true);
-      } else if (delta < -6) {
-        setHidden(false);
-      }
-      lastY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [open, authOpen]);
-
   return (
     <>
-      <header
-        data-devpro-nav
-        className={cn(
-          "fixed inset-x-0 top-0 z-[90] font-loop transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
-          hidden && !open ? "-translate-y-full" : "translate-y-0",
-        )}
-      >
-        <div className={cn(loopFrame, "relative flex h-14 items-center overflow-visible")}>
-          <Link
-            href={DEVELOPER_PRO_PATH}
-            aria-label="Loop"
-            className="relative z-[1] -ml-1 inline-flex h-14 shrink-0 items-center overflow-visible"
-          >
-            {/* Same glass mark as the loading splash — no wash / no pill behind it */}
-            <LoopLogo priority className="loop-mark--nav" />
-          </Link>
+      <header data-devpro-nav className="fixed inset-x-0 top-0 z-[90] font-loop">
+        <div className="overflow-visible border-b border-rule bg-loop-card/70 backdrop-blur-[20px]">
+          <div className={cn(loopFrame, "relative flex h-[58px] items-center overflow-visible")}>
+            <Link
+              href={DEVELOPER_PRO_PATH}
+              aria-label="Loop"
+              className="relative z-[1] -ml-1 inline-flex h-[58px] shrink-0 items-center overflow-visible"
+            >
+              <LoopLogo priority className="loop-mark--nav" />
+            </Link>
 
-          <div className="ml-auto flex items-center">
-            {!loading && !signedIn ? (
+            <nav
+              aria-label="Loop"
+              className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex"
+            >
+              {LINKS.slice(1).map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="font-loop text-[14px] font-medium leading-5 text-type transition hover:text-quiet"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="ml-auto flex items-center gap-3">
+              {!loading && !signedIn ? (
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="inline-flex h-[34px] items-center justify-center rounded-md bg-[#1a62c4] px-5 font-loop text-[14px] font-medium leading-5 text-white transition hover:bg-[#1659b8]"
+                >
+                  Solve now
+                </button>
+              ) : null}
+
               <button
                 type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex h-8 items-center justify-center rounded-[5px] bg-type px-4 font-loop text-[13px] font-medium tracking-[-0.01em] text-white shadow-[0_1px_0_rgba(255,255,255,0.12)_inset] transition hover:bg-type/90"
-              >
-                Solve now
-              </button>
-            ) : null}
-
-            {!loading && signedIn ? (
-              <button
-                type="button"
-                className="relative z-[2] flex h-8 w-8 items-center justify-center text-type transition hover:opacity-70"
+                className="relative z-[2] flex h-9 w-9 items-center justify-center rounded-full bg-type text-white transition hover:opacity-90"
                 aria-label={open ? "Close menu" : "Menu"}
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
@@ -116,19 +119,44 @@ export function DevProNav() {
                   />
                 </span>
               </button>
-            ) : null}
+            </div>
           </div>
         </div>
-        {signedIn ? <DevProMenu open={open} onClose={() => setOpen(false)} /> : null}
+
+        {strip ? (
+          <div className="loop-blossom-bg relative flex h-11 items-center justify-center px-10 text-white sm:px-12">
+            <p className="text-center font-loop text-[14px] font-normal leading-5 tracking-[0.1px]">
+              <Link
+                href={DEVELOPER_PRO_OA_PATH}
+                className="font-medium underline decoration-white/40 underline-offset-4"
+              >
+                Start a drive
+              </Link>
+              <span className="text-white/80"> for a timed company OA, in the browser.</span>
+            </p>
+            <button
+              type="button"
+              className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/80 transition hover:text-white min-[1025px]:right-6"
+              aria-label="Dismiss"
+              onClick={() => setStrip(false)}
+            >
+              <X className="h-4 w-4" strokeWidth={2} />
+            </button>
+          </div>
+        ) : null}
+
+        <DevProMenu open={open} onClose={() => setOpen(false)} />
       </header>
-      {open && signedIn && (
+
+      {open ? (
         <button
           type="button"
           className="fixed inset-0 z-[80] cursor-default"
           aria-label="Close menu"
           onClick={() => setOpen(false)}
         />
-      )}
+      ) : null}
+
       <LoopStartSheet
         open={authOpen}
         onClose={() => setAuthOpen(false)}
@@ -143,44 +171,53 @@ export function DevProNav() {
 
 function DevProMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, logout } = useAuth();
-  const { isDark, toggleTheme, canUseDark } = useLoopTheme();
-  if (!open || !user) return null;
+  const { isDark, canUseDark } = useLoopTheme();
+  if (!open) return null;
 
   const dash =
-    user.role === "parent"
+    user &&
+    (user.role === "parent"
       ? user.profileCompleted
         ? "/parent/dashboard"
         : homeFor(user)
       : user.profileCompleted
         ? "/dashboard"
-        : homeFor(user);
+        : homeFor(user));
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Account menu"
-      className="loop-menu absolute top-[56px] right-4 z-[97] flex w-[240px] max-w-[calc(100vw-2rem)] origin-top-right flex-col gap-5 rounded-xl border border-rule bg-loop-card/95 p-5 text-type shadow-[0_20px_50px_rgba(20,19,17,0.12)] backdrop-blur-xl min-[1025px]:right-20 min-[1512px]:right-[max(5rem,calc((100vw-1512px)/2+5rem))]"
+      aria-label="Site navigation"
+      className="loop-menu absolute top-[66px] right-4 z-[97] flex w-[264px] max-w-[calc(100vw-2rem)] origin-top-right flex-col gap-6 rounded-2xl border border-rule bg-loop-card p-6 text-type shadow-[0_20px_50px_rgba(20,19,17,0.12)] min-[1025px]:right-20 min-[1512px]:right-[max(5rem,calc((100vw-1512px)/2+5rem))]"
     >
-      <nav aria-label="Loop" className="flex flex-col gap-2">
-        <Link
-          href={DEVELOPER_PRO_PATH}
-          className="relative w-fit font-loop text-[20px] font-medium leading-tight tracking-[-0.02em] text-type transition-colors duration-150 hover:text-cobalt-500"
-          onClick={onClose}
-        >
-          Home
-        </Link>
+      <nav aria-label="Loop" className="flex flex-col gap-2.5">
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="relative w-fit font-loop text-[22px] font-light leading-[1.35] text-type transition-colors duration-150 hover:text-cobalt-500"
+            onClick={onClose}
+          >
+            {l.label}
+          </Link>
+        ))}
       </nav>
-      <div className="flex flex-col gap-1.5 border-t border-rule pt-3">
+
+      <div className="flex flex-col gap-1.5 border-t border-rule pt-4">
         {canUseDark ? (
           <button
             type="button"
             className="flex w-full items-center justify-between gap-3 rounded-md px-1 py-1.5 font-loop text-[14px] font-normal leading-5 text-type transition-colors duration-150 hover:text-cobalt-500 max-[767px]:hidden"
-            onClick={() => toggleTheme()}
+            onClick={(e) => runLoopThemeToggleFromEvent(e)}
             aria-pressed={isDark}
           >
             <span className="inline-flex items-center gap-2">
-              {isDark ? <Sun className="h-3.5 w-3.5" strokeWidth={1.75} /> : <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+              ) : (
+                <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
               {isDark ? "Light mode" : "Dark mode"}
             </span>
             <span
@@ -199,31 +236,45 @@ function DevProMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             </span>
           </button>
         ) : null}
-        <Link
-          href={dash}
-          className="w-fit rounded-md px-1 py-1.5 font-loop text-[14px] leading-5 text-type transition-colors duration-150 hover:text-cobalt-500"
-          onClick={onClose}
-        >
-          Dashboard
-        </Link>
-        <Link
-          href="/"
-          className="w-fit rounded-md px-1 py-1.5 font-loop text-[14px] leading-5 text-quiet transition-colors duration-150 hover:text-type"
-          onClick={onClose}
-        >
-          Back to Mentr
-        </Link>
-        <button
-          type="button"
-          className="w-fit rounded-md px-1 py-1.5 text-left font-loop text-[14px] leading-5 text-ember-600 transition-colors duration-150 hover:text-ember-600/80"
-          onClick={() => {
-            onClose();
-            void logout();
-          }}
-        >
-          Log out
-        </button>
+
+        {user && dash ? (
+          <>
+            <Link
+              href={dash}
+              className="w-fit rounded-md px-1 py-1.5 font-loop text-[14px] leading-5 text-type transition-colors duration-150 hover:text-cobalt-500"
+              onClick={onClose}
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/"
+              className="w-fit rounded-md px-1 py-1.5 font-loop text-[14px] leading-5 text-quiet transition-colors duration-150 hover:text-type"
+              onClick={onClose}
+            >
+              Back to Mentr
+            </Link>
+            <button
+              type="button"
+              className="w-fit rounded-md px-1 py-1.5 text-left font-loop text-[14px] leading-5 text-ember-600 transition-colors duration-150 hover:text-ember-600/80"
+              onClick={() => {
+                onClose();
+                void logout();
+              }}
+            >
+              Log out
+            </button>
+          </>
+        ) : (
+          <Link
+            href="/"
+            className="w-fit rounded-md px-1 py-1.5 font-loop text-[14px] leading-5 text-quiet transition-colors duration-150 hover:text-type"
+            onClick={onClose}
+          >
+            Back to Mentr
+          </Link>
+        )}
       </div>
+
       <style>{`@keyframes loop-menu-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}.loop-menu{animation:loop-menu-in .22s cubic-bezier(.2,.7,.2,1) both}`}</style>
     </div>
   );

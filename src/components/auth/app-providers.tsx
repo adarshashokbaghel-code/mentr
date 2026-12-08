@@ -6,18 +6,21 @@ import { ParentProfileNudge } from "@/components/auth/parent-profile-nudge";
 import { RoleChooserModal } from "@/components/auth/role-chooser-modal";
 import { AttributionCapture } from "@/components/marketing/page-marketing";
 import { PostRequirementHost } from "@/components/requirements/post-requirement-host";
+import { SmoothScrollProvider } from "@/components/smooth-scroll";
 import { ToastProvider } from "@/components/ui/toast";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
       <AuthProvider>
-        <AttributionCapture />
-        <ParentProfileNudge />
-        <PostRequirementHost />
-        {children}
-        <FacultyLoginModal />
-        <RoleChooserModal />
+        <SmoothScrollProvider>
+          <AttributionCapture />
+          <ParentProfileNudge />
+          <PostRequirementHost />
+          {children}
+          <FacultyLoginModal />
+          <RoleChooserModal />
+        </SmoothScrollProvider>
       </AuthProvider>
     </ToastProvider>
   );

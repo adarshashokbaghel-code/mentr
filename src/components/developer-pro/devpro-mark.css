@@ -1,5 +1,89 @@
-/* Glass Loop mark. Height sets the size; width follows the file. */
+/* Glass Loop mark. Height on the swap slot; imgs fill it. */
 
+.loop-mark-swap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 72px;
+  width: auto;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.loop-mark-swap > .loop-mark {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Default: light ink mark. Dark cream mark only on desktop dark theme. */
+.loop-mark-swap > .loop-mark--nite {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  html[data-loop-theme="dark"] .loop-mark-swap > .loop-mark--lite {
+    display: none;
+  }
+
+  html[data-loop-theme="dark"] .loop-mark-swap > .loop-mark--nite {
+    display: block;
+  }
+}
+
+/* Nav — full glass AI mark (same asset as splash), sized for the bar */
+.loop-mark-swap.loop-mark--nav {
+  height: 52px;
+}
+
+/* The file includes the bloom, so the box is taller than the 58px bar.
+   The letters land inside the bar; the wash stays soft at the edges. */
+.loop-mark-swap.loop-mark--bar {
+  height: 76px;
+  width: auto;
+}
+
+.loop-mark-swap.loop-mark--mini {
+  height: 28px;
+}
+
+.loop-mark-swap.loop-mark--rail {
+  height: 36px;
+}
+
+/* Nav lockup — compact for the 48px bar; parent uses overflow-visible */
+.loop-mark-swap.loop-mark--lockup {
+  height: 36px;
+}
+
+/* Full mark includes the bloom, so the box is taller than the letters. */
+.loop-mark-swap.loop-mark--splash,
+.loop-mark.loop-mark--splash {
+  height: 92px;
+}
+
+@media (max-width: 767px) {
+  .loop-mark-swap.loop-mark--splash,
+  .loop-mark.loop-mark--splash {
+    height: 76px;
+  }
+}
+
+.loop-mark-swap.loop-mark--intro {
+  height: 200px;
+}
+
+@media (min-width: 640px) {
+  .loop-mark-swap.loop-mark--intro {
+    height: 236px;
+  }
+}
+
+/* Back-compat if a bare .loop-mark size class is still applied somewhere */
 .loop-mark {
   display: block;
   height: 72px;
@@ -10,13 +94,10 @@
   pointer-events: none;
 }
 
-/* Nav — full glass AI mark (same asset as splash), sized for the bar */
 .loop-mark--nav {
   height: 52px;
 }
 
-/* The file includes the bloom, so the box is taller than the 58px bar.
-   The letters land inside the bar; the wash stays soft at the edges. */
 .loop-mark--bar {
   height: 76px;
   width: auto;
@@ -30,12 +111,10 @@
   height: 36px;
 }
 
-/* Nav lockup — compact for the 48px bar; parent uses overflow-visible */
 .loop-mark--lockup {
   height: 36px;
 }
 
-/* Full mark includes the bloom, so the box is taller than the letters. */
 .loop-mark--splash {
   height: 92px;
 }

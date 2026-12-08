@@ -386,7 +386,7 @@ a.side-card {
   }
 }
 
-/* Right hero: OA paper + right rail, gaps between every card. */
+/* Right hero: one joined OA cinema window. */
 .hero-board {
   position: absolute;
   inset: 40px;
@@ -396,6 +396,19 @@ a.side-card {
   grid-template-rows: minmax(0, 1fr);
   column-gap: 16px;
   align-content: stretch;
+}
+
+.hero-board--cinema {
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+}
+
+.hero-board--cinema .hero-oa {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 0;
+  width: 100%;
 }
 
 .hero-sheet {
@@ -604,11 +617,15 @@ a.side-card {
 
 @media (max-width: 1024px) {
   .hero-board {
-    inset: 10px;
+    inset: 8px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     overflow: auto;
+  }
+
+  .hero-board--cinema {
+    overflow: hidden;
   }
 
   .hero-side {
@@ -635,6 +652,13 @@ a.side-card {
     min-height: min(52dvh, 420px);
   }
 
+  .hero-board--cinema .hero-oa,
+  .hero-board--cinema .hero-sheet {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+  }
+
   .hero-elbow-stem {
     flex: none;
     min-height: auto;
@@ -649,6 +673,10 @@ a.side-card {
 
   .hero-sheet {
     min-height: min(48dvh, 360px);
+  }
+
+  .hero-board--cinema .hero-sheet {
+    min-height: 0;
   }
 
   .hero-sheet .hero-drift {

@@ -1,6 +1,7 @@
 import { DeveloperProLayoutClient } from "@/components/developer-pro/developer-pro-layout-client";
 import { LoopThemeProvider } from "@/components/developer-pro/loop-theme-provider";
 import "@/components/developer-pro/loop-dark.css";
+import "@/components/developer-pro/loop-theme-transition.css";
 import { LOOP_THEME_BOOT_SCRIPT } from "@/lib/developer-pro/theme-boot";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";

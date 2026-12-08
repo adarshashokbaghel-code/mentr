@@ -1,0 +1,27 @@
+/* Circular theme reveal — View Transitions API (21st.dev / Magic UI style). */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Hold new theme clipped until the WAAPI circle expand starts (avoids a flash). */
+html[data-loop-theme-vt="active"]::view-transition-new(root) {
+  clip-path: var(--loop-theme-vt-clip-from, circle(0% at 50% 50%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
