@@ -48,6 +48,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const compiler = compilerForHref(post.ctaHref);
   const keywords = compiler
     ? [post.keyword, ...compilerKeywords(compiler).slice(0, 8)]
+    : post.ctaHref.startsWith("/loop") || post.slug.includes("loop") || post.slug.includes("company-oa")
+      ? [
+          post.keyword,
+          "Loop by Mentr",
+          "Loop Mentr",
+          "free company OA practice",
+          "company OA practice",
+          "DSA OA practice",
+          "campus placement OA",
+        ]
     : post.ctaHref.startsWith("/snapandgrade") ||
           post.slug.includes("snap-and-grade")
         ? [

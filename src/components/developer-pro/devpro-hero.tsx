@@ -29,7 +29,7 @@ export function DevProHero() {
           <div className="@container flex w-full min-w-0 flex-col items-center gap-2.5 sm:gap-3 min-[1025px]:items-start">
             <p className="flex items-center gap-2 font-loop text-[12px] font-medium leading-5 tracking-[0.2px] text-type sm:text-[14px]">
               <EyebrowMark />
-              <span className="text-balance">Timed Python practice for campus drives</span>
+              <span className="text-balance">Timed Python practice for company OAs</span>
             </p>
             <h1 className="max-w-[18ch] font-loop text-[clamp(24px,6.4vw,46px)] font-medium leading-[1.12] tracking-[-0.03em] text-type sm:max-w-none">
               <span className="devpro-line block text-balance sm:whitespace-nowrap">
@@ -38,7 +38,7 @@ export function DevProHero() {
               <span className="devpro-line block">DSA/OA Questions</span>
             </h1>
             <p className="max-w-[34rem] font-loop text-[13px] leading-[20px] tracking-[-0.02em] text-quiet sm:text-[15px] sm:leading-[22px]">
-              Loop is company OA practice for campus drives — timed Python rounds in the
+              Loop is company OA practice — campus or off-campus. Timed Python rounds in the
               browser, with walkthroughs when you need a second look.
             </p>
           </div>

@@ -2,7 +2,6 @@ import { DeveloperProShell } from "@/components/developer-pro/developer-pro-shel
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
 import { getBlogPost } from "@/lib/blog-posts";
 import {
-  DEVELOPER_PRO,
   DEVELOPER_PRO_BLOG_PATH,
   DEVELOPER_PRO_PATH,
   DEVPRO_BLOG_SLUGS,
@@ -11,16 +10,16 @@ import { hubOpenGraph } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const TITLE = "Developer Pro guides — compiler, OAs & placement | Mentr";
+const TITLE = "Loop guides — company OA practice, DSA & Python | Loop by Mentr";
 const DESCRIPTION =
-  "Curated guides for students and developers: free Python compiler, sharing code, campus prep, and running Python in the browser.";
+  "Guides for Loop by Mentr: what Loop is, free company OA practice, DSA packs, edutorials, and the free Python compiler.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: DEVELOPER_PRO_BLOG_PATH },
   openGraph: hubOpenGraph(TITLE, DESCRIPTION, DEVELOPER_PRO_BLOG_PATH),
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
 };
 
 export default function DeveloperProBlogPage() {
@@ -31,15 +30,15 @@ export default function DeveloperProBlogPage() {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: DEVELOPER_PRO.name, path: DEVELOPER_PRO_PATH },
+          { name: "Loop by Mentr", path: DEVELOPER_PRO_PATH },
           { name: "Guides", path: DEVELOPER_PRO_BLOG_PATH },
         ])}
       />
       <main id="main-content">
         <DeveloperProShell
           kicker="Documentation"
-          title="Guides for placement season"
-          intro="Long-form articles maintained by Mentr — linked from the free compiler and the upcoming Placement Lab."
+          title="Guides for company OA season"
+          intro="What Loop is, how free company OA practice works, and the Python compiler guides that sit next to it."
         >
           <ul className="divide-y divide-rule overflow-hidden rounded-xl border border-rule bg-loop-card">
             {posts.map((post) => (

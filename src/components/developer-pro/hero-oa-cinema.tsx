@@ -217,7 +217,7 @@ export function HeroOaCinema() {
           </div>
           <div className="hero-oa__title-block">
             <p className="hero-oa__eyebrow">
-              {hard ? "Google · SWE Intern OA" : "Amazon · campus OA"}
+              {hard ? "Google · SWE Intern OA" : "Amazon · company OA"}
             </p>
             <h2 className="hero-oa__title">
               {hard ? "Existence of a Path" : "Two Sum"}

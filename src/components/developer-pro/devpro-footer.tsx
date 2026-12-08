@@ -62,7 +62,7 @@ export function DevProFooter({ className }: { className?: string }) {
                 Loop
               </p>
               <p className="mt-4 max-w-[34ch] font-loop text-[15px] leading-6 text-quiet">
-                Campus OA practice from Mentr — walkthrough first, then the editor.
+                Company OA practice from Mentr — walkthrough first, then the editor.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <p className="inline-flex items-center gap-2 font-loop text-[13px] text-quiet">
@@ -70,7 +70,7 @@ export function DevProFooter({ className }: { className?: string }) {
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
                     aria-hidden
                   />
-                  Open for campus practice
+                  Open for company OA practice
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Link
@@ -116,7 +116,7 @@ export function DevProFooter({ className }: { className?: string }) {
 
           <div className="mt-12 flex flex-col gap-2 border-t border-rule py-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-loop text-[12px] text-faint">© {year} Loop by Mentr</p>
-            <p className="font-loop text-[12px] text-faint">Edutorial · Solve · Campus OA</p>
+            <p className="font-loop text-[12px] text-faint">Edutorial · Solve · Company OA</p>
           </div>
 
           {/* Glowing giant LOOP — open bottom bleed */}

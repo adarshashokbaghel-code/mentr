@@ -481,7 +481,7 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/companies/amazon.svg" alt="" className="devpro-tile-oa-mark" />
               <span className="devpro-tile-oa-copy">
-                <span className="devpro-tile-tag">Amazon · campus OA</span>
+                <span className="devpro-tile-tag">Amazon · company OA</span>
                 <span className="devpro-tile-oa-title">Two Sum</span>
               </span>
               <span className="devpro-tile-oa-meta">

@@ -66,27 +66,46 @@ export type {
   AptitudeQuestion,
 } from "@/lib/developer-pro/aptitude";
 
+import {
+  LOOP_BRAND,
+  LOOP_DESCRIPTION,
+  LOOP_KEYWORDS,
+  LOOP_NAME,
+  LOOP_TAGLINE,
+  LOOP_TITLE,
+} from "@/lib/developer-pro/loop-seo";
+
+export {
+  LOOP_BRAND,
+  LOOP_DESCRIPTION,
+  LOOP_FAQS,
+  LOOP_KEYWORDS,
+  LOOP_NAME,
+  LOOP_ONE_LINER,
+  LOOP_TAGLINE,
+  LOOP_TITLE,
+  loopFaqJsonLd,
+  loopHubItemListJsonLd,
+  loopSheetCollectionJsonLd,
+  loopSoftwareJsonLd,
+  loopWebPageJsonLd,
+} from "@/lib/developer-pro/loop-seo";
+
+/** Loop product hub — legacy export name kept for existing call sites. */
 export const DEVELOPER_PRO = {
   path: DEVELOPER_PRO_PATH,
-  name: "Mentr Developer Pro",
-  tagline: "Browser-native placement infrastructure",
-  title: "Mentr Developer Pro — OA practice, Python compiler & live mocks",
-  description:
-    "End-to-end placement prep in the browser: timed OA-style practice, free Python 3.14 compiler, live LeetCode mocks, and guides for campus hiring in India and abroad.",
-  keywords: [
-    "online assessment practice",
-    "OA preparation",
-    "placement preparation",
-    "python OA practice",
-    "campus placement",
-    "mock coding interview",
-    "Mentr Developer Pro",
-    "free python compiler",
-  ],
+  name: LOOP_NAME,
+  brand: LOOP_BRAND,
+  tagline: LOOP_TAGLINE,
+  title: LOOP_TITLE,
+  description: LOOP_DESCRIPTION,
+  keywords: LOOP_KEYWORDS,
 } as const;
 
-/** Blog slugs surfaced in Developer Pro (compiler + placement cluster). */
+/** Blog slugs surfaced from Loop (placement + OA cluster). Compiler posts stay linked. */
 export const DEVPRO_BLOG_SLUGS = [
+  "what-is-loop-by-mentr",
+  "free-company-oa-practice",
   "free-python-compiler",
   "how-to-run-python-code-online",
   "best-free-online-python-compiler-for-beginners",

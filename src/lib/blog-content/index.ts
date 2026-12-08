@@ -24,6 +24,7 @@ import { COMPETITOR_ALTERNATIVES_SEP2026 } from "./competitor-alternatives-sep20
 import { ONBOARDING_OCT2026 } from "./onboarding-oct2026";
 import { PARENT_REGISTRATION_OCT2026 } from "./parent-registration-oct2026";
 import { GEO_KEYWORD_NOV2026 } from "./geo-keyword-nov2026";
+import { LOOP_SEO_ARTICLES } from "./loop-seo";
 
 const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...FOR_PARENTS_ARTICLES,
@@ -52,6 +53,7 @@ const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...ONBOARDING_OCT2026,
   ...PARENT_REGISTRATION_OCT2026,
   ...GEO_KEYWORD_NOV2026,
+  ...LOOP_SEO_ARTICLES,
 };
 
 export function getArticleContent(slug: string): ArticleContent {

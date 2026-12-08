@@ -105,6 +105,32 @@ export const BLOG_PILLARS: BlogPillar[] = [
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "what-is-loop-by-mentr",
+    title: "What Is Loop by Mentr? Free Company OA Practice Explained",
+    keyword: "what is Loop by Mentr",
+    intent: "informational",
+    funnel: "top",
+    pillar: "for-students",
+    description:
+      "Loop by Mentr is free company OA / DSA practice: timed Python in the browser, company packs, edutorials, and aptitude — campus or off-campus.",
+    featured: true,
+    cta: "Open Loop",
+    ctaHref: "/loop",
+  },
+  {
+    slug: "free-company-oa-practice",
+    title: "Free Company OA Practice: DSA Packs, Timed Python, Edutorials",
+    keyword: "free company OA practice",
+    intent: "commercial",
+    funnel: "mid",
+    pillar: "for-students",
+    description:
+      "How to practise company-specific OAs free on Loop — pick a pack, read the edutorial, sit a timed Python round, then run it again.",
+    featured: true,
+    cta: "Open company DSA sheet",
+    ctaHref: "/loop/sheet",
+  },
+  {
     slug: "half-yearly-exam-low-marks-what-parents-should-do",
     title: "Low Marks in Half-Yearly Exams? What Parents Should Do Next (2026)",
     keyword: "half yearly exam low marks what to do",
