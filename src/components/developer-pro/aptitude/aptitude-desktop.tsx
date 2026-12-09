@@ -13,19 +13,19 @@ import {
   IconWallpaperPref,
 } from "@/components/developer-pro/aptitude/aptitude-os-icons";
 import {
-  APTITUDE_CATEGORIES,
+  APTITUDE_COMPANY_PACKS,
   APTITUDE_QUESTIONS,
-  DEVELOPER_PRO_APTITUDE_PATH,
   aptitudeCategoryById,
-  aptitudeSolvePath,
+  aptitudeCompanyPackById,
+  aptitudeStem,
+  questionsForCompany,
   type AptitudeDifficulty,
   type AptitudeQuestion,
 } from "@/lib/developer-pro";
 import { useLoopTheme } from "@/lib/developer-pro/theme-store";
 import { runLoopThemeToggleFromEvent } from "@/lib/developer-pro/theme-transition";
 import { cn } from "@/lib/utils";
-import { BookOpen, Moon, RefreshCw, Search, Sun, Wallpaper } from "lucide-react";
-import Link from "next/link";
+import { Check, Moon, RefreshCw, Search, Sun, Wallpaper, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -38,8 +38,10 @@ import {
 } from "react";
 
 const MCQ_KEYS = ["A", "B", "C", "D"] as const;
-const STORAGE_WALL = "loop-aptitude-wallpaper-v2";
-const STORAGE_ICONS = "loop-aptitude-icon-pos-v6";
+const STORAGE_WALL = "loop-aptitude-wallpaper-v4";
+const STORAGE_ICONS = "loop-aptitude-icon-pos-v9";
+/** Fresh asset path — old /loop/aptitude/* 308s were cached to /loop/sheet. */
+const WALL_BASE = "/media/loop-aptitude/wallpapers";
 
 const DIFF: Record<AptitudeDifficulty, string> = {
   Easy: "text-emerald-600",
@@ -48,6 +50,13 @@ const DIFF: Record<AptitudeDifficulty, string> = {
 };
 
 export const APTITUDE_WALLPAPERS = [
+  {
+    id: "dawn",
+    name: "Dawn petals",
+    blurb: "Morning light · cobalt & peach",
+    src: `${WALL_BASE}/dawn.jpg`,
+    srcDark: `${WALL_BASE}/dawn-dark.jpg`,
+  },
   {
     id: "live",
     name: "Live blossom drift",
@@ -63,39 +72,32 @@ export const APTITUDE_WALLPAPERS = [
     srcDark: null as string | null,
   },
   {
-    id: "dawn",
-    name: "Dawn petals",
-    blurb: "Morning light · cobalt & peach",
-    src: "/loop/aptitude/wallpapers/dawn.jpg",
-    srcDark: "/loop/aptitude/wallpapers/dawn-dark.jpg",
-  },
-  {
     id: "zen",
     name: "Zen drift",
     blurb: "Stillness over powder sky",
-    src: "/loop/aptitude/wallpapers/zen.jpg",
-    srcDark: "/loop/aptitude/wallpapers/zen-dark.jpg",
+    src: `${WALL_BASE}/zen.jpg`,
+    srcDark: `${WALL_BASE}/zen-dark.jpg`,
   },
   {
     id: "ink",
     name: "Ink blossom",
     blurb: "Watercolor peony dissolve",
-    src: "/loop/aptitude/wallpapers/ink.jpg",
-    srcDark: "/loop/aptitude/wallpapers/ink-dark.jpg",
+    src: `${WALL_BASE}/ink.jpg`,
+    srcDark: `${WALL_BASE}/ink-dark.jpg`,
   },
   {
     id: "field",
     name: "Infinite field",
     blurb: "High-key ivory bloom",
-    src: "/loop/aptitude/wallpapers/field.jpg",
-    srcDark: "/loop/aptitude/wallpapers/field-dark.jpg",
+    src: `${WALL_BASE}/field.jpg`,
+    srcDark: `${WALL_BASE}/field-dark.jpg`,
   },
   {
     id: "dew",
     name: "Dew philosophy",
     blurb: "Magnolia · cobalt dew",
-    src: "/loop/aptitude/wallpapers/dew.jpg",
-    srcDark: "/loop/aptitude/wallpapers/dew-dark.jpg",
+    src: `${WALL_BASE}/dew.jpg`,
+    srcDark: `${WALL_BASE}/dew-dark.jpg`,
   },
 ] as const;
 
@@ -110,7 +112,7 @@ function wallpaperSrc(
 type WallpaperId = (typeof APTITUDE_WALLPAPERS)[number]["id"];
 
 type OpenWindow =
-  | { kind: "folder"; categoryId: string | "all" }
+  | { kind: "folder"; categoryId: string | "all"; companyId?: string }
   | { kind: "instructions" }
   | { kind: "try" }
   | { kind: "wallpaper" }
@@ -118,80 +120,88 @@ type OpenWindow =
   | { kind: "soon"; label?: string }
   | null;
 
-type IconId =
-  | "all"
-  | "math"
-  | "logical"
-  | "verbal"
-  | "company-apt"
-  | "howto"
-  | "try"
-  | "wallpaper";
+type IconId = string;
+
+type FolderDef = {
+  id: IconId;
+  label: string;
+  count?: number;
+  categoryId?: string | "all";
+  companyId?: string;
+};
 
 type IconPos = Record<string, { x: number; y: number }>;
 
-const FOLDER_META: { id: IconId; label: string; count?: number; categoryId?: string | "all" }[] = [
+const TOPIC_FOLDERS: FolderDef[] = [
   { id: "all", label: "All questions", count: APTITUDE_QUESTIONS.length, categoryId: "all" },
   {
     id: "math",
     label: "Mathematical",
-    count: APTITUDE_CATEGORIES.find((c) => c.id === "math")?.questionCount,
+    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "math").length,
     categoryId: "math",
   },
   {
     id: "logical",
     label: "Logical",
-    count: APTITUDE_CATEGORIES.find((c) => c.id === "logical")?.questionCount,
+    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "logical").length,
     categoryId: "logical",
   },
   {
     id: "verbal",
     label: "Verbal",
-    count: APTITUDE_CATEGORIES.find((c) => c.id === "verbal")?.questionCount,
+    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "verbal").length,
     categoryId: "verbal",
-  },
-  {
-    id: "company-apt",
-    label: "Company",
-    count: APTITUDE_CATEGORIES.find((c) => c.id === "company-apt")?.questionCount,
-    categoryId: "company-apt",
   },
 ];
 
-/** Desktop 4-col grid. */
+const COMPANY_FOLDERS: FolderDef[] = APTITUDE_COMPANY_PACKS.map((pack) => ({
+  id: `company-${pack.id}`,
+  label: pack.name,
+  count: questionsForCompany(pack.id).length,
+  categoryId: "company-apt",
+  companyId: pack.id,
+}));
+
+const FOLDER_META: FolderDef[] = [...TOPIC_FOLDERS, ...COMPANY_FOLDERS];
+
+
+/** Desktop 4-col grid — roomy so labels never collide. */
 const DESKTOP_ICON_POS: IconPos = {
-  all: { x: 20, y: 48 },
-  math: { x: 126, y: 48 },
-  logical: { x: 232, y: 48 },
-  verbal: { x: 338, y: 48 },
-  "company-apt": { x: 20, y: 158 },
-  howto: { x: 126, y: 158 },
-  try: { x: 232, y: 158 },
-  wallpaper: { x: 338, y: 158 },
+  all: { x: 24, y: 44 },
+  math: { x: 148, y: 44 },
+  logical: { x: 272, y: 44 },
+  verbal: { x: 396, y: 44 },
+  "company-deloitte": { x: 24, y: 168 },
+  "company-oracle": { x: 148, y: 168 },
+  howto: { x: 272, y: 168 },
+  try: { x: 396, y: 168 },
+  wallpaper: { x: 24, y: 292 },
 };
 
-/** Phone 3-col compact — stays above home indicator. */
+/** Phone 3-col compact — sized for 72px icons inside the bezel. */
 const PHONE_ICON_POS: IconPos = {
-  all: { x: 4, y: 32 },
-  math: { x: 92, y: 32 },
-  logical: { x: 180, y: 32 },
-  verbal: { x: 4, y: 118 },
-  "company-apt": { x: 92, y: 118 },
-  howto: { x: 180, y: 118 },
-  try: { x: 4, y: 204 },
-  wallpaper: { x: 92, y: 204 },
+  all: { x: 6, y: 88 },
+  math: { x: 78, y: 88 },
+  logical: { x: 150, y: 88 },
+  verbal: { x: 6, y: 184 },
+  "company-deloitte": { x: 78, y: 184 },
+  "company-oracle": { x: 150, y: 184 },
+  howto: { x: 6, y: 268 },
+  try: { x: 78, y: 268 },
+  wallpaper: { x: 150, y: 268 },
 };
 
 /** Tablet 3-col. */
 const TABLET_ICON_POS: IconPos = {
-  all: { x: 18, y: 48 },
-  math: { x: 124, y: 48 },
-  logical: { x: 230, y: 48 },
-  verbal: { x: 18, y: 158 },
-  "company-apt": { x: 124, y: 158 },
-  howto: { x: 230, y: 158 },
-  try: { x: 18, y: 268 },
-  wallpaper: { x: 124, y: 268 },
+  all: { x: 20, y: 48 },
+  math: { x: 140, y: 48 },
+  logical: { x: 260, y: 48 },
+  verbal: { x: 20, y: 168 },
+  "company-deloitte": { x: 140, y: 168 },
+  "company-oracle": { x: 260, y: 168 },
+  howto: { x: 20, y: 288 },
+  try: { x: 140, y: 288 },
+  wallpaper: { x: 260, y: 288 },
 };
 
 function defaultIconPos(width = typeof window !== "undefined" ? window.innerWidth : 1280): IconPos {
@@ -203,9 +213,9 @@ function defaultIconPos(width = typeof window !== "undefined" ? window.innerWidt
 const DEFAULT_ICON_POS = DESKTOP_ICON_POS;
 
 function loadWallpaper(): WallpaperId {
-  if (typeof window === "undefined") return "live";
+  if (typeof window === "undefined") return "dawn";
   const v = window.localStorage.getItem(STORAGE_WALL);
-  return APTITUDE_WALLPAPERS.some((w) => w.id === v) ? (v as WallpaperId) : "sigil";
+  return APTITUDE_WALLPAPERS.some((w) => w.id === v) ? (v as WallpaperId) : "dawn";
 }
 
 function loadIconPos(): IconPos {
@@ -214,7 +224,16 @@ function loadIconPos(): IconPos {
   try {
     const raw = window.localStorage.getItem(STORAGE_ICONS);
     if (!raw) return fallback;
-    return { ...fallback, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) as IconPos;
+    const w = window.innerWidth;
+    /* Never reuse desktop/tablet coords on phone — they land off-screen. */
+    if (w <= 639) return { ...PHONE_ICON_POS };
+    if (w <= 1024) {
+      const merged = { ...TABLET_ICON_POS, ...parsed };
+      const looksDesktop = Object.values(parsed).some((p) => p && (p.x > 320 || p.y > 360));
+      return looksDesktop ? { ...TABLET_ICON_POS } : merged;
+    }
+    return { ...fallback, ...parsed };
   } catch {
     return fallback;
   }
@@ -222,7 +241,7 @@ function loadIconPos(): IconPos {
 
 export function AptitudeDesktop({
   initialCategoryId,
-  linkOut = false,
+  linkOut: _linkOut = false,
   className,
 }: {
   initialCategoryId?: string;
@@ -231,22 +250,23 @@ export function AptitudeDesktop({
 }) {
   const { isDark } = useLoopTheme();
   const deskRef = useRef<HTMLDivElement>(null);
-  const [wallpaper, setWallpaper] = useState<WallpaperId>("sigil");
+  const [wallpaper, setWallpaper] = useState<WallpaperId>("dawn");
   const [iconPos, setIconPos] = useState<IconPos>(DEFAULT_ICON_POS);
-  const [open, setOpen] = useState<OpenWindow>(() =>
-    initialCategoryId &&
-    (initialCategoryId === "all" || aptitudeCategoryById(initialCategoryId))
-      ? {
-          kind: "soon",
-          label:
-            aptitudeCategoryById(initialCategoryId)?.name ??
-            (initialCategoryId === "all" ? "All questions" : "Aptitude"),
-        }
-      : null,
-  );
+  const [open, setOpen] = useState<OpenWindow>(() => {
+    if (!initialCategoryId) return null;
+    if (initialCategoryId === "all" || aptitudeCategoryById(initialCategoryId)) {
+      return { kind: "folder", categoryId: initialCategoryId };
+    }
+    const pack = aptitudeCompanyPackById(initialCategoryId);
+    if (pack) {
+      return { kind: "folder", categoryId: "company-apt", companyId: pack.id };
+    }
+    return null;
+  });
   /** Desktop icon selection (Mac: click selects, double-click opens). */
   const [deskSel, setDeskSel] = useState<IconId | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [listFilter, setListFilter] = useState("");
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
@@ -256,7 +276,14 @@ export function AptitudeDesktop({
 
   useEffect(() => {
     setWallpaper(loadWallpaper());
-    setIconPos(loadIconPos());
+    const next = loadIconPos();
+    setIconPos(next);
+    /* Rewrite storage so stale desktop coords don't stick on phone. */
+    try {
+      window.localStorage.setItem(STORAGE_ICONS, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   useEffect(() => {
@@ -319,11 +346,25 @@ export function AptitudeDesktop({
     setDeskSel(id);
     setWinOffset({ x: 0, y: 0 });
     setSelectedId(null);
-    const label =
-      FOLDER_META.find((f) => f.id === id)?.label ??
-      (id === "howto" ? "How to use" : id === "try" ? "Try one" : id === "wallpaper" ? "Wallpapers" : "Aptitude");
-    /* Folders open a blurred next screen — content ships later */
-    setOpen({ kind: "soon", label });
+    setListFilter("");
+    if (id === "howto") {
+      setOpen({ kind: "instructions" });
+      return;
+    }
+    if (id === "try") {
+      setOpen({ kind: "try" });
+      return;
+    }
+    if (id === "wallpaper") {
+      setOpen({ kind: "wallpaper" });
+      return;
+    }
+    const meta = FOLDER_META.find((f) => f.id === id);
+    setOpen({
+      kind: "folder",
+      categoryId: meta?.categoryId ?? "all",
+      companyId: meta?.companyId,
+    });
   }, []);
 
   useEffect(() => {
@@ -346,7 +387,9 @@ export function AptitudeDesktop({
   }, [deskSel, openIcon]);
 
   const folderId = open?.kind === "folder" ? open.categoryId : "all";
+  const companyId = open?.kind === "folder" ? open.companyId : undefined;
   const activeCat = folderId === "all" ? null : aptitudeCategoryById(folderId);
+  const activeCompany = companyId ? aptitudeCompanyPackById(companyId) : undefined;
 
   const visible = useMemo(() => {
     if (open?.kind === "search") {
@@ -356,12 +399,26 @@ export function AptitudeDesktop({
         (item) =>
           item.title.toLowerCase().includes(q) ||
           item.blurb.toLowerCase().includes(q) ||
+          item.company?.toLowerCase().includes(q) ||
           item.tags.some((t) => t.toLowerCase().includes(q)),
       );
     }
-    if (folderId === "all") return APTITUDE_QUESTIONS;
-    return APTITUDE_QUESTIONS.filter((q) => q.categoryId === folderId);
-  }, [folderId, open]);
+    let rows: AptitudeQuestion[];
+    if (companyId) rows = questionsForCompany(companyId);
+    else if (folderId === "all") rows = APTITUDE_QUESTIONS;
+    else rows = APTITUDE_QUESTIONS.filter((q) => q.categoryId === folderId);
+
+    const f = listFilter.trim().toLowerCase();
+    if (!f) return rows;
+    return rows.filter(
+      (item) =>
+        item.title.toLowerCase().includes(f) ||
+        item.blurb.toLowerCase().includes(f) ||
+        item.company?.toLowerCase().includes(f) ||
+        item.tags.some((t) => t.toLowerCase().includes(f)) ||
+        item.section?.toLowerCase().includes(f),
+    );
+  }, [folderId, companyId, open, listFilter]);
 
   const selected = selectedId
     ? APTITUDE_QUESTIONS.find((q) => q.id === selectedId)
@@ -371,7 +428,10 @@ export function AptitudeDesktop({
   const wallSrc = wallpaperSrc(wallMeta, isDark);
 
   const folderLabel =
-    FOLDER_META.find((f) => f.categoryId === folderId)?.label ??
+    (companyId
+      ? FOLDER_META.find((f) => f.companyId === companyId)?.label
+      : FOLDER_META.find((f) => f.categoryId === folderId && !f.companyId)?.label) ??
+    activeCompany?.name ??
     activeCat?.name ??
     "All questions";
 
@@ -404,6 +464,8 @@ export function AptitudeDesktop({
     return APTITUDE_QUESTIONS.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
+        item.company?.toLowerCase().includes(q) ||
+        item.section?.toLowerCase().includes(q) ||
         item.tags.some((t) => t.toLowerCase().includes(q)),
     ).slice(0, 8);
   }, [searchQ]);
@@ -513,33 +575,44 @@ export function AptitudeDesktop({
       </header>
 
       {/* Desktop icons — name-matched glyphs + Mac label (select ≠ open) */}
-      {FOLDER_META.map((f) => (
-        <DeskIcon
-          key={f.id}
-          id={f.id}
-          label={f.label}
-          detail={f.count != null ? `${f.count} items` : undefined}
-          glyph={
-            f.id === "all" ? (
-              <IconDisk size={48} selected={deskSel === f.id} />
-            ) : (
-              <IconFolderColored
-                size={48}
-                selected={deskSel === f.id}
-                tint={FOLDER_ICON_TINT[f.id]?.tint}
-                glyph={FOLDER_ICON_TINT[f.id]?.glyph}
-              />
-            )
-          }
-          pos={iconPos[f.id] ?? DEFAULT_ICON_POS[f.id]!}
-          selected={deskSel === f.id}
-          open={open?.kind === "folder" && open.categoryId === f.categoryId}
-          deskRef={deskRef}
-          onSelect={() => setDeskSel(f.id)}
-          onOpen={() => openIcon(f.id)}
-          onMove={(x, y) => persistIcons({ ...iconPos, [f.id]: { x, y } })}
-        />
-      ))}
+      {FOLDER_META.map((f) => {
+        const pack = f.companyId ? aptitudeCompanyPackById(f.companyId) : undefined;
+        const tint = pack?.tint ?? FOLDER_ICON_TINT[f.id]?.tint;
+        const glyph = f.companyId ? "company" : FOLDER_ICON_TINT[f.id]?.glyph;
+        const brand = f.companyId ?? FOLDER_ICON_TINT[f.id]?.brand;
+        const isOpen =
+          open?.kind === "folder" &&
+          open.categoryId === f.categoryId &&
+          (open.companyId ?? undefined) === (f.companyId ?? undefined);
+        return (
+          <DeskIcon
+            key={f.id}
+            id={f.id}
+            label={f.label}
+            detail={f.count != null ? `${f.count} items` : undefined}
+            glyph={
+              f.id === "all" ? (
+                <IconDisk size={48} selected={deskSel === f.id} />
+              ) : (
+                <IconFolderColored
+                  size={48}
+                  selected={deskSel === f.id}
+                  tint={tint}
+                  glyph={glyph}
+                  brand={brand}
+                />
+              )
+            }
+            pos={iconPos[f.id] ?? DEFAULT_ICON_POS[f.id] ?? { x: 24, y: 280 }}
+            selected={deskSel === f.id}
+            open={isOpen}
+            deskRef={deskRef}
+            onSelect={() => setDeskSel(f.id)}
+            onOpen={() => openIcon(f.id)}
+            onMove={(x, y) => persistIcons({ ...iconPos, [f.id]: { x, y } })}
+          />
+        );
+      })}
       <DeskIcon
         id="howto"
         label="How to use"
@@ -611,7 +684,7 @@ export function AptitudeDesktop({
               role="menuitem"
               onClick={() => {
                 setMenu(null);
-                setOpen({ kind: "soon", label: "Wallpapers" });
+                setOpen({ kind: "wallpaper" });
               }}
             >
               <Wallpaper className="h-3.5 w-3.5" /> Change Wallpaper…
@@ -624,7 +697,7 @@ export function AptitudeDesktop({
               role="menuitem"
               onClick={() => {
                 setMenu(null);
-                setOpen({ kind: "soon", label: "How to use" });
+                setOpen({ kind: "instructions" });
               }}
             >
               How to use
@@ -636,7 +709,7 @@ export function AptitudeDesktop({
               role="menuitem"
               onClick={() => {
                 setMenu(null);
-                setOpen({ kind: "soon", label: "All questions" });
+                setOpen({ kind: "folder", categoryId: "all" });
               }}
             >
               Open All questions
@@ -663,7 +736,7 @@ export function AptitudeDesktop({
               className="aptitude-spot__input"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && searchQ.trim()) {
-                  setOpen({ kind: "soon", label: "Search" });
+                  setOpen({ kind: "search", query: searchQ.trim() });
                   setSearchOpen(false);
                 }
               }}
@@ -672,21 +745,28 @@ export function AptitudeDesktop({
               Esc
             </button>
           </div>
-          <ul className="aptitude-spot__list">
+          <ul className="aptitude-spot__list" data-lenis-prevent>
             {searchHits.map((q) => (
               <li key={q.id}>
                 <button
                   type="button"
                   onClick={() => {
-                    setOpen({ kind: "soon", label: q.title });
+                    setOpen({
+                      kind: "folder",
+                      categoryId: q.categoryId,
+                      companyId: q.companyId,
+                    });
                     setSelectedId(q.id);
+                    setListFilter("");
                     setSearchOpen(false);
                     setSearchQ("");
                   }}
                 >
                   <span className="font-medium">{q.title}</span>
                   <span className="text-[var(--sys-quiet)]">
+                    {q.company ? `${q.company} · ` : ""}
                     {aptitudeCategoryById(q.categoryId)?.name} · {q.difficulty}
+                    {q.tags[0] ? ` · ${q.tags[0]}` : ""}
                   </span>
                 </button>
               </li>
@@ -746,6 +826,13 @@ export function AptitudeDesktop({
               className="aptitude-sys-titlebar aptitude-sys-titlebar--drag"
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button")) return;
+                /* Phone / coarse: no drag — window fills the bezel and dragging clips content. */
+                if (
+                  window.matchMedia("(pointer: coarse)").matches ||
+                  window.innerWidth <= 639
+                ) {
+                  return;
+                }
                 const startX = e.clientX;
                 const startY = e.clientY;
                 const origin = { ...winOffset };
@@ -794,23 +881,20 @@ export function AptitudeDesktop({
             ) : (
               <div className="aptitude-sys-body aptitude-desk-body">
                 <aside className="aptitude-sys-sidebar" aria-label="Folders">
-                  <p className="aptitude-sys-side-label">Favorites</p>
-                  {FOLDER_META.map((f) => (
+                  <p className="aptitude-sys-side-label">Topics</p>
+                  {TOPIC_FOLDERS.map((f) => (
                     <button
                       key={f.id}
                       type="button"
                       className={cn(
                         "aptitude-sys-folder",
-                        folderId === f.categoryId && "aptitude-sys-folder--active",
-                        f.id === "company-apt" &&
-                          APTITUDE_CATEGORIES.find((c) => c.id === "company-apt")?.status !==
-                            "open" &&
-                          "aptitude-sys-folder--dim",
+                        folderId === f.categoryId && !companyId && "aptitude-sys-folder--active",
                       )}
                       onClick={() => {
                         setDeskSel(f.id);
                         setOpen({ kind: "folder", categoryId: f.categoryId ?? "all" });
                         setSelectedId(null);
+                        setListFilter("");
                       }}
                     >
                       {f.id === "all" ? (
@@ -824,16 +908,67 @@ export function AptitudeDesktop({
                       ) : null}
                     </button>
                   ))}
+                  <p className="aptitude-sys-side-label mt-3">Companies</p>
+                  {COMPANY_FOLDERS.map((f) => {
+                    const pack = f.companyId ? aptitudeCompanyPackById(f.companyId) : undefined;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={cn(
+                          "aptitude-sys-folder",
+                          companyId === f.companyId && "aptitude-sys-folder--active",
+                        )}
+                        onClick={() => {
+                          setDeskSel(f.id);
+                          setOpen({
+                            kind: "folder",
+                            categoryId: "company-apt",
+                            companyId: f.companyId,
+                          });
+                          setSelectedId(null);
+                          setListFilter("");
+                        }}
+                      >
+                        <IconListFolder
+                          tint={pack?.tint ?? "#fd882f"}
+                          brand={f.companyId}
+                        />
+                        <span className="min-w-0 flex-1 truncate text-left">{f.label}</span>
+                        {f.count != null ? (
+                          <span className="font-loop-mono text-[10px] opacity-60">{f.count}</span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
                 </aside>
 
                 <div className="aptitude-sys-list">
-                  <div className="aptitude-finder-toolbar" aria-hidden>
+                  <div className="aptitude-finder-toolbar">
                     <span className="aptitude-finder-toolbar__path">
-                      {folderId === "all" ? <IconListDisk /> : (
-                        <IconListFolder tint={FOLDER_ICON_TINT[folderId]?.tint ?? "#5ac8fa"} />
+                      {folderId === "all" && !companyId ? (
+                        <IconListDisk />
+                      ) : (
+                        <IconListFolder
+                          tint={
+                            activeCompany?.tint ??
+                            FOLDER_ICON_TINT[folderId]?.tint ??
+                            "#5ac8fa"
+                          }
+                          brand={companyId}
+                        />
                       )}
                       <span>{windowTitle}</span>
                     </span>
+                    <label className="aptitude-finder-filter">
+                      <Search className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden />
+                      <input
+                        value={listFilter}
+                        onChange={(e) => setListFilter(e.target.value)}
+                        placeholder="Filter this folder…"
+                        className="aptitude-finder-filter__input"
+                      />
+                    </label>
                     <span className="aptitude-finder-toolbar__meta">
                       {visible.length} item{visible.length === 1 ? "" : "s"}
                     </span>
@@ -843,19 +978,16 @@ export function AptitudeDesktop({
                     <span>Name</span>
                     <span>Kind</span>
                     <span>Difficulty</span>
-                    <span className="text-right">Status</span>
+                    <span className="text-right">Tags</span>
                   </div>
-                  <ul className="aptitude-sys-rows">
+                  <ul className="aptitude-sys-rows" data-lenis-prevent>
                     {visible.length === 0 ? (
                       <li className="px-4 py-16 text-center text-[14px] text-[var(--sys-quiet)]">
-                        {folderId === "company-apt" ? (
-                          <>
-                            Company packs are packing — TCS, Infosys, and product OA sets land in this
-                            folder.
-                          </>
-                        ) : (
-                          "No items in this view."
-                        )}
+                        {listFilter.trim()
+                          ? "No matches for this filter."
+                          : companyId || folderId === "company-apt"
+                            ? "No company questions in this filter yet."
+                            : "No items in this view."}
                       </li>
                     ) : (
                       visible.map((q) => (
@@ -863,11 +995,6 @@ export function AptitudeDesktop({
                           key={q.id}
                           question={q}
                           active={selected?.id === q.id}
-                          href={
-                            linkOut
-                              ? `${DEVELOPER_PRO_APTITUDE_PATH}?cat=${q.categoryId}`
-                              : aptitudeSolvePath(q.slug)
-                          }
                           onSelect={() => setSelectedId(q.id)}
                         />
                       ))
@@ -877,21 +1004,25 @@ export function AptitudeDesktop({
                     <span className="aptitude-sys-status__pill">
                       {visible.length} item{visible.length === 1 ? "" : "s"}
                     </span>
-                    <button
-                      type="button"
-                      className="text-[11px] text-[#0a64ff] hover:underline"
-                      onClick={() => setOpen({ kind: "instructions" })}
-                    >
-                      How to use
-                    </button>
+                    <span className="text-[11px] text-[var(--sys-quiet)]">
+                      Select a question — solve on the right
+                    </span>
                   </div>
                 </div>
 
-                {selected?.options ? (
-                  <aside className="aptitude-desk-inspector">
-                    <QuickMcq question={selected} />
-                  </aside>
-                ) : null}
+                <aside className="aptitude-desk-inspector" aria-label="Question panel">
+                  {selected ? (
+                    <QuestionPane key={selected.id} question={selected} />
+                  ) : (
+                    <div className="aptitude-pane-empty">
+                      <p className="aptitude-sys-preview-kicker">Question</p>
+                      <p className="aptitude-pane-empty__title">Tap a row above</p>
+                      <p className="aptitude-pane-empty__blurb">
+                        Pick a row on the left to read the stem and answer here.
+                      </p>
+                    </div>
+                  )}
+                </aside>
               </div>
             )}
           </div>
@@ -981,8 +1112,8 @@ function DeskIcon({
       drag.current.moved = true;
       const d = deskRef.current?.getBoundingClientRect();
       if (!d) return;
-      const iconW = d.width <= 420 ? 86 : 100;
-      const iconH = d.width <= 420 ? 86 : 100;
+      const iconW = d.width <= 420 ? 72 : 100;
+      const iconH = d.width <= 420 ? 88 : 100;
       const x = Math.max(4, Math.min(d.width - iconW, ev.clientX - d.left - drag.current.ox));
       const y = Math.max(28, Math.min(d.height - iconH - 8, ev.clientY - d.top - drag.current.oy));
       onMove(x, y);
@@ -1068,7 +1199,7 @@ function WallpaperBody({
 }) {
   return (
     <div className="aptitude-instr">
-      <div className="aptitude-instr__scroll">
+      <div className="aptitude-instr__scroll" data-lenis-prevent>
         <p className="aptitude-instr__kicker">System Preferences</p>
         <h3 className="aptitude-instr__title">Choose a wallpaper</h3>
         <p className="aptitude-instr__note" style={{ marginTop: 8, marginBottom: 16 }}>
@@ -1131,7 +1262,7 @@ function InstructionsBody({
 }) {
   return (
     <div className="aptitude-instr">
-      <div className="aptitude-instr__scroll">
+      <div className="aptitude-instr__scroll" data-lenis-prevent>
         <p className="aptitude-instr__kicker">Read Me — Aptitude Ground</p>
         <h3 className="aptitude-instr__title">How to use this Mac</h3>
         <ol className="aptitude-instr__list">
@@ -1172,21 +1303,21 @@ function TryOneBody() {
     () => APTITUDE_QUESTIONS.find((item) => item.kind === "mcq" && item.options?.length),
     [],
   );
-  if (!q?.options) return null;
+  if (!q) return null;
   return (
     <div className="aptitude-instr">
-      <div className="aptitude-instr__scroll">
-        <QuickMcq question={q} large />
+      <div className="aptitude-instr__scroll" data-lenis-prevent>
+        <QuestionPane question={q} large />
       </div>
       <div className="aptitude-sys-status">
         <span className="aptitude-sys-status__pill">MCQ · sample</span>
-        <span>Edutorial soon</span>
+        <span>Answer in this window</span>
       </div>
     </div>
   );
 }
 
-function QuickMcq({
+function QuestionPane({
   question,
   large,
 }: {
@@ -1194,39 +1325,94 @@ function QuickMcq({
   large?: boolean;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
-  if (!question.options) return null;
+  const [input, setInput] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const stem = aptitudeStem(question);
+  const cat = aptitudeCategoryById(question.categoryId);
+  const isMcq = question.kind === "mcq" && (question.options?.length ?? 0) > 0;
+  const showGrade = revealed || picked != null;
 
   return (
-    <div className={cn(large ? "pt-1" : "p-3")}>
-      <p className="aptitude-sys-preview-kicker">Try one</p>
-      <p className={cn("aptitude-sys-preview-title", !large && "text-[14px]")}>{question.title}</p>
-      <p className="aptitude-sys-preview-blurb">{question.blurb}</p>
-      <div className="aptitude-sys-options">
-        {question.options.map((opt, i) => {
-          const show = picked != null;
-          const correct = show && question.answerIndex === i;
-          const wrong = show && picked === i && question.answerIndex !== i;
-          return (
+    <div className={cn("aptitude-pane", large && "aptitude-pane--large")}>
+      <div className="aptitude-pane__scroll" data-lenis-prevent>
+        <p className="aptitude-sys-preview-kicker">
+          {question.company
+            ? `${question.company}${question.section ? ` · ${question.section}` : ""}`
+            : cat?.name ?? question.categoryId}
+          {question.marks != null
+            ? ` · ${question.marks} mark${question.marks === 1 ? "" : "s"}`
+            : ""}
+        </p>
+        <h3 className={cn("aptitude-sys-preview-title", !large && "text-[15px]")}>
+          {question.title}
+        </h3>
+        <div className="aptitude-pane__tags">
+          <span className="aptitude-pane__tag aptitude-pane__tag--diff">{question.difficulty}</span>
+          <span className="aptitude-pane__tag">{question.kind.toUpperCase()}</span>
+          {question.tags.map((tag) => (
+            <span key={tag} className="aptitude-pane__tag">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <p className="aptitude-sys-preview-blurb whitespace-pre-wrap">{stem}</p>
+
+        {isMcq ? (
+          <div className="aptitude-sys-options">
+            {question.options!.map((opt, i) => {
+              const correct = showGrade && question.answerIndex === i;
+              const wrong = showGrade && picked === i && question.answerIndex !== i;
+              const active = picked === i;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    setPicked(i);
+                    setRevealed(true);
+                  }}
+                  className={cn(
+                    "aptitude-sys-option",
+                    active && !showGrade && "aptitude-sys-option--active",
+                    correct && "aptitude-sys-option--correct",
+                    wrong && "aptitude-sys-option--wrong",
+                  )}
+                >
+                  <span className="aptitude-sys-option-key">{MCQ_KEYS[i] ?? i + 1}</span>
+                  <span className="min-w-0 flex-1 text-[13px] leading-snug text-[var(--sys-ink)]">
+                    {opt}
+                  </span>
+                  {correct ? <Check className="h-4 w-4 shrink-0 text-emerald-600" /> : null}
+                  {wrong ? <X className="h-4 w-4 shrink-0 text-orange-600" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <label className="aptitude-pane__input">
+            <span>Your answer</span>
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Type your answer"
+            />
             <button
-              key={opt}
               type="button"
-              onClick={() => setPicked(i)}
-              className={cn(
-                "aptitude-sys-option",
-                correct && "aptitude-sys-option--correct",
-                wrong && "aptitude-sys-option--wrong",
-              )}
+              className="aptitude-pane__check"
+              onClick={() => setRevealed(true)}
+              disabled={!input.trim()}
             >
-              <span className="aptitude-sys-option-key">{MCQ_KEYS[i] ?? i + 1}</span>
-              <span className="min-w-0 flex-1 text-[13px]">{opt}</span>
-              {correct ? (
-                <span className="font-loop-mono text-[9px] tracking-[0.1em] text-emerald-700 uppercase">
-                  Correct
-                </span>
-              ) : null}
+              Check
             </button>
-          );
-        })}
+          </label>
+        )}
+
+        {revealed && question.explanation ? (
+          <div className="aptitude-pane__explain">
+            <p className="aptitude-sys-preview-kicker">Explanation</p>
+            <p>{question.explanation}</p>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -1235,57 +1421,49 @@ function QuickMcq({
 function QuestionRow({
   question,
   active,
-  href,
   onSelect,
 }: {
   question: AptitudeQuestion;
   active?: boolean;
-  href?: string;
   onSelect: () => void;
 }) {
   const n = String(question.number).padStart(2, "0");
   const cat = aptitudeCategoryById(question.categoryId);
   const kindLabel = question.kind === "input" ? "Input" : "MCQ";
   const fileKind = question.kind === "input" ? "input" : "mcq";
-
-  const inner = (
-    <>
-      <span className="aptitude-sys-row__num">{n}</span>
-      <span className="aptitude-sys-row__name min-w-0">
-        <span className="aptitude-sys-row__title">
-          <IconListFile kind={fileKind} />
-          <span className="truncate">{question.title}</span>
-        </span>
-        <span className="aptitude-sys-row__meta">
-          {cat?.name ?? question.categoryId}
-          <span aria-hidden> · </span>
-          {question.tags.join(", ")}
-        </span>
-      </span>
-      <span className="aptitude-sys-row__kind">{kindLabel}</span>
-      <span className={cn("aptitude-sys-row__diff", DIFF[question.difficulty])}>
-        {question.difficulty}
-      </span>
-      <span className="aptitude-sys-row__status">
-        <span className="aptitude-sys-row__badge">
-          <BookOpen className="h-3 w-3" />
-          {href?.includes("/solve/") ? "Solve" : "Open"}
-        </span>
-      </span>
-    </>
-  );
+  const tags = question.tags.slice(0, 2);
 
   return (
     <li className={cn("aptitude-sys-row", active && "aptitude-sys-row--active")}>
-      {href ? (
-        <Link href={href} onClick={onSelect}>
-          {inner}
-        </Link>
-      ) : (
-        <button type="button" className="w-full text-left" onClick={onSelect}>
-          {inner}
-        </button>
-      )}
+      <button type="button" className="aptitude-sys-row__main" onClick={onSelect}>
+        <span className="aptitude-sys-row__num">{n}</span>
+        <span className="aptitude-sys-row__name min-w-0">
+          <span className="aptitude-sys-row__title">
+            <IconListFile kind={fileKind} />
+            <span className="truncate">{question.title}</span>
+          </span>
+          <span className="aptitude-sys-row__meta">
+            {question.company ? `${question.company} · ` : null}
+            {cat?.name ?? question.categoryId}
+            {question.marks != null
+              ? ` · ${question.marks} mark${question.marks === 1 ? "" : "s"}`
+              : ""}
+          </span>
+        </span>
+        <span className="aptitude-sys-row__kind">{kindLabel}</span>
+        <span className={cn("aptitude-sys-row__diff", DIFF[question.difficulty])}>
+          {question.difficulty}
+        </span>
+        <span className="aptitude-sys-row__status">
+          <span className="aptitude-sys-row__taglist">
+            {tags.map((t) => (
+              <span key={t} className="aptitude-sys-row__tag">
+                {t}
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
     </li>
   );
 }

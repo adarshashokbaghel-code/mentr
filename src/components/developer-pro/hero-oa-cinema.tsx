@@ -33,7 +33,7 @@ const LOGOS = [
   { name: "Amazon", src: "/companies/amazon.svg" },
   { name: "Microsoft", src: "/companies/microsoft.svg" },
   { name: "Meta", src: "/companies/meta.svg" },
-  { name: "Uber", src: "/companies/uber.svg" },
+  { name: "Uber", src: "/companies/uber.svg?v=2" },
   { name: "Adobe", src: "/companies/adobe.svg" },
   { name: "Flipkart", src: "/companies/flipkart.png?v=3", raster: true },
   { name: "Meesho", src: "/companies/meesho.png", raster: true },
@@ -249,7 +249,7 @@ export function HeroOaCinema() {
               {pill.label}
             </span>
           </div>
-          <pre className="hero-oa__code">
+          <pre className="hero-oa__code" data-lenis-prevent>
             <code>
               {shown.split("\n").map((line, i, arr) => (
                 <span key={`${scene}-${i}`} className="hero-oa__line">

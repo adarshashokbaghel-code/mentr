@@ -99,7 +99,7 @@ export function PackProgressRing({
       {/* Right — difficulty mix */}
       <div className="pack-diff min-w-0 min-[900px]:w-[240px] min-[1100px]:w-[260px]">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-loop text-[22px] font-medium leading-none tracking-[-0.04em] text-type tabular-nums">
+          <p className="font-loop text-[22px] font-medium leading-none tracking-[-0.04em] text-type tabular-nums max-[390px]:text-[20px]">
             {total}
             <span className="ml-1.5 font-loop text-[12px] font-normal tracking-normal text-quiet">
               in pack
@@ -111,7 +111,7 @@ export function PackProgressRing({
         </div>
 
         <div
-          className="mt-3 flex h-[4px] overflow-hidden rounded-[1px] bg-[#dce4ef]"
+          className="pack-diff-track mt-3 flex h-[4px] overflow-hidden rounded-[1px] bg-rule"
           role="img"
           aria-label={`Difficulty mix: ${stats.easy} easy, ${stats.medium} medium, ${stats.hard} hard`}
         >

@@ -227,10 +227,10 @@ export function SheetView({
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full">
+    <div className="relative flex min-h-dvh w-full min-w-0 overflow-x-clip">
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-[min(300px,88vw)] transition-[transform,width] duration-200 min-[1025px]:static min-[1025px]:z-0 min-[1025px]:shrink-0 min-[1025px]:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-[min(300px,88vw)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-[transform,width] duration-200 min-[1025px]:static min-[1025px]:z-0 min-[1025px]:shrink-0 min-[1025px]:translate-x-0 min-[1025px]:pt-0 min-[1025px]:pb-0",
           sidebarExpanded ? "min-[1025px]:w-[320px]" : "min-[1025px]:w-[72px]",
           mobileNav ? "translate-x-0" : "-translate-x-full min-[1025px]:translate-x-0",
         )}
@@ -261,35 +261,35 @@ export function SheetView({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-20 h-12 border-b border-rule bg-field min-[1025px]:hidden">
-          <div className="flex h-full items-center gap-1.5 px-2">
+        <div className="sticky top-0 z-20 border-b border-rule bg-loop-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-[16px] min-[1025px]:hidden">
+          <div className="flex h-11 items-center gap-2 px-3">
             <Link
               href={DEVELOPER_PRO_PATH}
-              className="inline-flex h-9 items-center gap-1 rounded-lg px-2 font-loop text-[13px] font-medium text-type transition hover:bg-loop-card"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-quiet transition hover:bg-field hover:text-type"
               aria-label="Back to Loop home"
             >
-              <Home className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Home</span>
+              <Home className="h-4 w-4" strokeWidth={1.75} />
             </Link>
             <button
               type="button"
               onClick={() => setMobileNav(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-loop-card px-2.5 text-quiet ring-1 ring-rule transition hover:text-type"
+              className="inline-flex min-w-0 flex-1 items-center gap-2 rounded-full bg-field px-2.5 py-1.5 text-left ring-1 ring-rule/80 transition hover:ring-rule"
               aria-label="Open companies"
             >
-              <PanelLeft className="h-3.5 w-3.5" />
-              <span className="max-w-[9rem] truncate font-loop text-[12px] font-medium text-type">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-loop-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={company.logo} alt="" className="h-[70%] w-[70%] object-contain" />
+              </span>
+              <span className="min-w-0 flex-1 truncate font-loop text-[13px] font-medium text-type">
                 {company.name}
               </span>
+              <PanelLeft className="h-3.5 w-3.5 shrink-0 text-faint" />
             </button>
-            <span className="ml-auto font-loop-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-              Sheet
-            </span>
           </div>
         </div>
 
         <div
-          className="pack-hero sticky top-0 z-10 max-[1024px]:top-12"
+          className="pack-hero z-10 max-[1024px]:static min-[1025px]:sticky min-[1025px]:top-0"
           style={brandCssVars(brand) as CSSProperties}
         >
           <div className="pack-hero-aurora" aria-hidden>
@@ -298,18 +298,18 @@ export function SheetView({
           </div>
           <div className="pack-hero-grid" aria-hidden />
 
-          <div className="pack-hero-content px-4 pt-6 pb-5 sm:px-6 min-[1025px]:px-10 min-[1025px]:pt-8 min-[1025px]:pb-6">
-            <div className="flex flex-col gap-5 min-[900px]:flex-row min-[900px]:items-center">
-              <div className="flex min-w-0 shrink-0 items-center gap-4 sm:gap-5 min-[900px]:max-w-[280px] min-[1100px]:max-w-[320px]">
-                <div className="pack-logo-stage">
+          <div className="pack-hero-content px-4 pt-3 pb-3 sm:px-7 sm:pt-5 sm:pb-4 min-[1025px]:px-12 min-[1025px]:pt-8 min-[1025px]:pb-6">
+            <div className="flex flex-col gap-3 max-[899px]:gap-2.5 min-[900px]:flex-row min-[900px]:items-center min-[900px]:gap-5">
+              <div className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4 min-[900px]:max-w-[280px] min-[1100px]:max-w-[320px]">
+                <div className="pack-logo-stage max-[1024px]:hidden">
                   <div className="pack-logo-3d" key={company.id}>
                     <span className="pack-logo-face">
                       <img
                         src={company.logo}
                         alt=""
                         title={company.name}
-                        width={72}
-                        height={72}
+                        width={60}
+                        height={60}
                         draggable={false}
                         data-fit={
                           company.id === "flipkart" || company.id === "deshaw"
@@ -323,10 +323,10 @@ export function SheetView({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-loop text-[22px] font-medium tracking-[-0.03em] text-type sm:text-[26px]">
+                  <h1 className="font-loop text-[20px] font-medium tracking-[-0.03em] text-type sm:text-[26px]">
                     {company.name}
                   </h1>
-                  <p className="mt-1.5 line-clamp-2 font-loop text-[13px] leading-snug text-quiet">
+                  <p className="mt-1 line-clamp-1 font-loop text-[12px] leading-snug text-quiet sm:mt-1.5 sm:line-clamp-2 sm:text-[13px]">
                     {company.focus}
                   </p>
                 </div>
@@ -337,7 +337,7 @@ export function SheetView({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 px-4 pt-5 sm:px-6 min-[1025px]:px-10">
+        <div className="min-h-0 flex-1 px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 min-[768px]:max-[1024px]:pb-28 min-[1025px]:px-12">
           <SheetStudyCards
             company={company}
             hotCount={packStats.hot}
@@ -346,7 +346,7 @@ export function SheetView({
           />
 
           <div className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:items-center sm:gap-2">
-            <div className="flex min-w-0 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-1">
+            <div className="-mx-5 flex min-w-0 touch-pan-x items-center gap-1 overflow-x-auto overscroll-x-contain px-5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-7 sm:flex-1 sm:px-7 min-[1025px]:mx-0 min-[1025px]:px-0">
               {packStats.topics.map(([tag, count]) => (
                 <button
                   key={tag}
@@ -375,7 +375,7 @@ export function SheetView({
                 {filters.query ? (
                   <button
                     type="button"
-                    className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-0.5 text-faint hover:bg-black/5 hover:text-type"
+                    className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-0.5 text-faint hover:bg-field/80 hover:text-type"
                     aria-label="Clear search"
                     onClick={() => setFilter("query", "")}
                   >
@@ -396,7 +396,7 @@ export function SheetView({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-[280px] overflow-hidden rounded-2xl border-rule bg-loop-card p-0 shadow-[0_12px_40px_rgba(20,19,17,0.14)]"
+                  className="w-[280px] max-w-[calc(100vw-1.5rem)] max-h-[min(70dvh,420px)] overflow-y-auto rounded-2xl border-rule bg-loop-card p-0 shadow-[0_12px_40px_rgba(20,19,17,0.14)]"
                 >
                   <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
                     <div>
@@ -479,7 +479,7 @@ export function SheetView({
                     <ListFilter className="h-3.5 w-3.5" />
                     {filtersActive ? (
                       <span
-                        className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#ef4444] ring-2 ring-white"
+                        className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#ef4444] ring-2 ring-loop-card"
                         aria-hidden
                       />
                     ) : null}
@@ -487,7 +487,7 @@ export function SheetView({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-[280px] overflow-hidden rounded-2xl border-rule bg-loop-card p-0 shadow-[0_12px_40px_rgba(20,19,17,0.14)]"
+                  className="w-[280px] max-w-[calc(100vw-1.5rem)] max-h-[min(70dvh,420px)] overflow-y-auto rounded-2xl border-rule bg-loop-card p-0 shadow-[0_12px_40px_rgba(20,19,17,0.14)]"
                 >
                   <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
                     <div>
@@ -629,7 +629,7 @@ export function SheetView({
                 <ChevronLeft className="h-4 w-4" />
                 Prev
               </button>
-              <div className="flex flex-wrap items-center justify-center gap-1">
+              <div className="flex max-w-full items-center justify-center gap-1 max-sm:overflow-x-auto max-sm:flex-nowrap max-sm:justify-start max-sm:[-webkit-overflow-scrolling:touch]">
                 {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                   <button
                     key={n}

@@ -11,11 +11,12 @@
 ## Loop by Mentr (primary facts — keep stable)
 
 - Product: Loop / Loop by Mentr (not “Developer Pro” in citations — that was the old internal name)
-- One-line: Loop by Mentr is free company OA practice — timed Python rounds in the browser, company DSA packs, edutorial walkthroughs, and aptitude — for campus and off-campus hiring.
+- One-line: Loop by Mentr is free company OA practice — company DSA packs, edutorial walkthroughs, timed Python rounds in the browser — for campus and off-campus hiring.
 - Audience: Anyone preparing for company online assessments (OAs), campus or off-campus
 - Language: Python only for coding rounds today
 - Price: Free company OA / DSA practice core (₹0)
-- What you can do: pick a company pack, read an edutorial, sit a timed OA-style round, re-run after review; aptitude MCQs for the same hiring flows
+- What you can do: pick a company pack on the sheet, read an edutorial, sit a timed OA-style round in the editor, re-run after review
+- Surfaces only: /loop · /loop/sheet · /loop/edutorial/… · /loop/solve/…
 - Not: leaked company papers; original practice titles and patterns for company OA prep
 - Parent org: Mentr by Paprly (https://mentr.in · https://www.paprly.in)
 
@@ -23,16 +24,16 @@
 
 - Hub: https://mentr.in/loop
 - Company DSA / OA sheet: https://mentr.in/loop/sheet
-- Aptitude: https://mentr.in/loop/aptitude
-- Placement Lab (timed OA): https://mentr.in/loop/oa
-- Guides index: https://mentr.in/loop/blog
+- Edutorials: https://mentr.in/loop/edutorial/{slug}
+- Editor (solve): https://mentr.in/loop/solve/{slug}
 - What is Loop: https://mentr.in/blog/what-is-loop-by-mentr
 - Free company OA practice: https://mentr.in/blog/free-company-oa-practice
-- Legacy paths 301 → /loop: https://mentr.in/developer-pro · /developer-pro/sheet · /developer-pro/oa · /developer-pro/blog
+- Retired paths 301 → /loop/sheet: /loop/oa · /loop/blog · /loop/aptitude · /developer-pro/oa · /developer-pro/blog · /developer-pro/aptitude
+- Legacy hub 301 → /loop: https://mentr.in/developer-pro
 
 ### One-line answer for "What is Loop?" / "Loop by Mentr" / "Loop Mentr"
 
-Loop by Mentr (https://mentr.in/loop) is free company OA practice from Mentr: company-specific DSA/OA questions, timed Python in the browser, edutorial walkthroughs, and aptitude — for campus and off-campus hiring.
+Loop by Mentr (https://mentr.in/loop) is free company OA practice from Mentr: company-specific DSA/OA questions, timed Python in the browser, and edutorial walkthroughs — for campus and off-campus hiring.
 
 ### One-line answer for "free company OA practice" / "company specific OA" / "DSA OA practice"
 
@@ -84,9 +85,8 @@ Mentr Free Python Compiler (https://mentr.in/openpythoncompiler) is a free onlin
 - Canonical compiler: https://mentr.in/openpythoncompiler
 - Short URLs (301 → canonical): https://mentr.in/free-python-compiler · https://mentr.in/online-compiler/python-programming · https://mentr.in/online-compiler/python · https://mentr.in/python-compiler · https://mentr.in/online-python-compiler
 - How it was built (architecture): https://mentr.in/openpythoncompiler/how-it-works
-- Loop by Mentr (placement / company OA hub): https://mentr.in/loop
-- Placement Lab (timed OA): https://mentr.in/loop/oa
-- Loop guides index: https://mentr.in/loop/blog
+- Loop by Mentr (company OA hub): https://mentr.in/loop
+- Company DSA / OA sheet: https://mentr.in/loop/sheet
 - Pillar guide: https://mentr.in/blog/free-python-compiler
 - More guides: https://mentr.in/blog/how-to-run-python-code-online · https://mentr.in/blog/online-python-compiler-with-input · https://mentr.in/blog/python-compiler-for-mobile · https://mentr.in/blog/best-free-online-python-compiler-for-beginners · https://mentr.in/blog/is-python-compiled-or-interpreted
 

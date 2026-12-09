@@ -134,6 +134,11 @@ html[data-loop-theme="dark"] .hero-oa--hard .hero-oa__main {
   flex-shrink: 0;
 }
 
+html[data-loop-theme="dark"] .hero-oa__co {
+  background: var(--oa-lift);
+  border-color: var(--oa-line);
+}
+
 .hero-oa__co img {
   max-width: 22px;
   max-height: 22px;
@@ -676,9 +681,10 @@ html[data-loop-theme="dark"] .hero-oa__tests-list {
 }
 
 @media (max-width: 1024px) {
-  /* Phone / iPad portrait: editor only — rail is too dense */
+  /* Phone / iPad: full-width editor mock (code is the product) */
   .hero-oa {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
     gap: 0;
   }
 
@@ -689,6 +695,20 @@ html[data-loop-theme="dark"] .hero-oa__tests-list {
   .hero-oa__main {
     min-height: 0;
     height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-oa__editor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-oa__code {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
   .hero-oa__prompt {
@@ -739,26 +759,46 @@ html[data-loop-theme="dark"] .hero-oa__tests-list {
 }
 
 @media (max-width: 480px) {
-  .hero-oa__head {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .hero-oa__meta {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+    grid-column: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    justify-content: flex-end;
   }
 
-  .hero-oa__prompt {
-    display: none;
-  }
-
-  .hero-oa__code {
+  .hero-oa__clock {
     font-size: 11px;
   }
 
-  .hero-oa__bar {
+  .hero-oa__prompt {
+    padding: 6px 10px 7px;
+  }
+
+  .hero-oa__prompt-body {
+    -webkit-line-clamp: 1;
+    font-size: 11px;
+  }
+
+  .hero-oa__prompt-sample {
+    font-size: 10px;
+  }
+
+  .hero-oa__code {
+    font-size: 10.5px;
+    line-height: 1.45;
+    padding: 8px 6px 10px;
+  }
+
+  .hero-oa__bar,
+  .hero-oa__foot {
+    min-height: 28px;
     height: 28px;
   }
+
+  .hero-oa__logos img {
+    height: 12px;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -803,6 +843,36 @@ html[data-loop-theme="dark"] .hero-oa__tests-list {
 
 @media (max-width: 480px) {
   .hero-board--cinema {
-    inset: 6px !important;
+    inset: 8px 8px 10px !important;
+  }
+}
+
+/* Tablet: show compact complexity + tests under the editor */
+@media (min-width: 640px) and (max-width: 1024px) {
+  .hero-oa {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .hero-oa__rail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hero-oa__graph {
+    max-height: 64px;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-oa__tests-list {
+    max-height: 64px;
+    overflow: auto;
+  }
+
+  .hero-oa__offer,
+  .hero-oa__tests {
+    padding: 8px 10px;
   }
 }

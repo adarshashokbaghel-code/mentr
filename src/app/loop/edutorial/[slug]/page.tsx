@@ -58,7 +58,7 @@ export default async function EdutorialPage({ params }: Props) {
     <>
       <JsonLd data={[breadcrumbJsonLd(editorialBreadcrumb(problem)), articleLd]} />
       <main id="main-content" className={cn(loopPage, "edutorial-shell")}>
-        <div className="border-t border-rule/80 pt-[102px]">
+        <div className="border-t border-rule/80 pt-[calc(6.25rem+env(safe-area-inset-top))] sm:pt-[calc(7.25rem+env(safe-area-inset-top))] min-[1025px]:pt-[calc(7.25rem+env(safe-area-inset-top))]">
           <EdutorialView problem={problem} />
         </div>
       </main>

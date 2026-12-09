@@ -5,7 +5,7 @@ import "@/components/developer-pro/devpro-preloader.css";
 import { LoopLogo } from "@/components/developer-pro/devpro-mark";
 import { SHEET_COMPANIES } from "@/lib/developer-pro/sheet";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 type Outer = { v1: number; v4: number; h1: number; h4: number };
 
@@ -119,22 +119,33 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
       onDoneRef.current?.();
     };
     el.addEventListener("transitionend", onEnd);
+    const leaveMs =
+      typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 700 : 1200;
     window.setTimeout(() => {
       setVisible(false);
       onDoneRef.current?.();
-    }, 1200);
+    }, leaveMs);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const narrow = window.matchMedia("(max-width: 1024px)").matches;
     setMobile(window.matchMedia("(max-width: 767px)").matches);
+    /* Mobile / tablet: skip splash entirely — page is already visible. */
+    if (narrow) {
+      doneRef.current = true;
+      window.dispatchEvent(new Event("devpro-reveal"));
+      setVisible(false);
+      onDoneRef.current?.();
+    }
   }, []);
 
   useEffect(() => {
     if (!visible) return;
+    if (window.matchMedia("(max-width: 1024px)").matches) return;
 
     const ac = new AbortController();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const isMobile = false;
     setMobile(isMobile);
 
     const holdSplash =
@@ -168,18 +179,20 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
           return;
         }
 
-        await sleep(holdSplash ? 200 : 640, ac.signal);
+        const frameHold = isMobile ? 780 : 1480;
+        const frameGap = isMobile ? 220 : 420;
+        await sleep(holdSplash ? 200 : isMobile ? 360 : 640, ac.signal);
         setGreeting(true);
-        await sleep(holdSplash ? 400 : 980, ac.signal);
+        await sleep(holdSplash ? 400 : isMobile ? 520 : 980, ac.signal);
         setLive(true);
 
         for (let i = 0; i < FRAMES.length; i++) {
           setFrameIndex(i);
           showPhrase(FRAMES[i].text);
           if (holdSplash) return;
-          await sleep(1480, ac.signal);
+          await sleep(frameHold, ac.signal);
           hidePhrase();
-          await sleep(420, ac.signal);
+          await sleep(frameGap, ac.signal);
         }
         finish();
       } catch {

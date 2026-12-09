@@ -1,7 +1,5 @@
 /* Loop dark mode — only when html[data-loop-theme="dark"]. Light stays default. */
 
-/* Dark theme paints only tablet / desktop — phones stay light. */
-@media (min-width: 768px) {
 html[data-loop-theme="dark"] {
   color-scheme: dark;
 
@@ -470,6 +468,48 @@ html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground {
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55) !important;
 }
 
+/* Company search command dialog — readable on dark sheet */
+html[data-loop-theme="dark"] .loop-company-search,
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command"] {
+  background: var(--loop-card) !important;
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command-input"] {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command-item"] {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command-item"][data-selected="true"],
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command-item"].bg-cobalt-50 {
+  background: rgba(61, 142, 239, 0.16) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search .text-type {
+  color: var(--loop-type) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search .text-quiet {
+  color: var(--loop-quiet) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search .text-faint,
+html[data-loop-theme="dark"] .loop-company-search .loop-company-search-active {
+  color: var(--loop-faint) !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search .loop-company-search-active {
+  color: #7eb6f5 !important;
+}
+
+html[data-loop-theme="dark"] .loop-company-search .border-rule,
+html[data-loop-theme="dark"] .loop-company-search [data-slot="command-input-wrapper"] {
+  border-color: var(--loop-rule) !important;
+}
+
 html[data-loop-theme="dark"] [data-slot="dialog-content"].loop-ground [data-slot="dialog-close"] {
   color: var(--loop-quiet) !important;
   background: transparent !important;
@@ -521,6 +561,4 @@ html[data-loop-theme="dark"] .sheet-promo-skel {
     rgba(245, 242, 234, 0.06) 80%
   );
   background-size: 200% 100%;
-}
-
 }

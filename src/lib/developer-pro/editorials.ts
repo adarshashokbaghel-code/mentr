@@ -19,6 +19,7 @@ import { ACCENTURE_PROBLEMS } from "@/lib/developer-pro/editorials-accenture";
 import { GREYORANGE_PROBLEMS } from "@/lib/developer-pro/editorials-greyorange";
 import { TOWERRESEARCH_PROBLEMS } from "@/lib/developer-pro/editorials-towerresearch";
 import { RAZORPAY_PROBLEMS } from "@/lib/developer-pro/editorials-razorpay";
+import { PHONEPE_PROBLEMS } from "@/lib/developer-pro/editorials-phonepe";
 
 export const DEVELOPER_PRO_EDUTORIAL_BASE = "/loop/edutorial";
 export const DEVELOPER_PRO_SOLVE_BASE = "/loop/solve";
@@ -820,6 +821,7 @@ function maximumXorValue(arr, queries) {
   ...GREYORANGE_PROBLEMS,
   ...TOWERRESEARCH_PROBLEMS,
   ...RAZORPAY_PROBLEMS,
+  ...PHONEPE_PROBLEMS,
 ];
 
 export function editorialBySlug(slug: string): EditorialProblem | undefined {

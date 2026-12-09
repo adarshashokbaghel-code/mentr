@@ -39,13 +39,21 @@ export function IconDisk({ size = 48, className, selected }: IconProps) {
   );
 }
 
+export type FolderGlyphKind = "sigma" | "logic" | "alpha" | "company" | "none";
+export type CompanyBrandId = "deloitte" | "oracle";
+
 export function IconFolderColored({
   size = 48,
   className,
   selected,
   tint = "#5ac8fa",
   glyph,
-}: IconProps & { tint?: string; glyph?: "sigma" | "logic" | "alpha" | "company" | "none" }) {
+  brand,
+}: IconProps & {
+  tint?: string;
+  glyph?: FolderGlyphKind;
+  brand?: CompanyBrandId | string;
+}) {
   const tab = selected ? "#ffe6a0" : "#ffd978";
   const face = lighten(tint, selected ? 0.12 : 0.22);
   const body = darken(tint, selected ? 0.02 : 0.1);
@@ -60,12 +68,51 @@ export function IconFolderColored({
       />
       <path d="M9 23 h46 a2 2 0 0 1 2 2 v12 H9 z" fill={face} />
       <path d="M8 28 h51 v1.5 H8 z" fill="#fff" opacity="0.35" />
-      <FolderGlyph kind={glyph ?? "none"} />
+      {brand ? <CompanyFolderMark brand={brand} /> : <FolderGlyph kind={glyph ?? "none"} />}
     </svg>
   );
 }
 
-function FolderGlyph({ kind }: { kind: "sigma" | "logic" | "alpha" | "company" | "none" }) {
+/** Public logo paths used on company folder faces. */
+export const COMPANY_LOGO_SRC: Record<string, string> = {
+  deloitte: "/companies/deloitte.svg",
+  oracle: "/companies/oracle.svg",
+  phonepe: "/companies/phonepe.svg?v=2",
+  uber: "/companies/uber.svg?v=2",
+  razorpay: "/companies/razorpay.svg?v=2",
+  medianet: "/companies/medianet-icon.png",
+};
+
+/** Company mark on folder face — still reads as a folder, opens like one. */
+function CompanyFolderMark({ brand }: { brand: string }) {
+  const src = COMPANY_LOGO_SRC[brand];
+  if (src) {
+    return (
+      <g transform="translate(32 42)">
+        <rect x="-10" y="-10" width="20" height="20" rx="5" fill="#fff" opacity="0.98" />
+        <image href={src} x="-8.5" y="-8.5" width="17" height="17" preserveAspectRatio="xMidYMid meet" />
+      </g>
+    );
+  }
+  return (
+    <g transform="translate(32 42)">
+      <circle r="8" fill="#fff" opacity="0.92" />
+      <text
+        x="0"
+        y="3.8"
+        textAnchor="middle"
+        fontSize="9"
+        fontWeight="800"
+        fill="#334155"
+        fontFamily="ui-sans-serif, system-ui, -apple-system"
+      >
+        {brand.slice(0, 2).toUpperCase()}
+      </text>
+    </g>
+  );
+}
+
+function FolderGlyph({ kind }: { kind: FolderGlyphKind }) {
   const ink = "rgba(255,255,255,0.95)";
   if (kind === "sigma") {
     return (
@@ -199,11 +246,30 @@ export function IconWallpaperPref({ size = 48, className, selected }: IconProps)
 }
 
 /** 16px Finder list glyphs */
-export function IconListFolder({ tint = "#5ac8fa" }: { tint?: string }) {
+export function IconListFolder({
+  tint = "#5ac8fa",
+  brand,
+}: {
+  tint?: string;
+  brand?: CompanyBrandId | string;
+}) {
   return (
     <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden className="shrink-0">
       <path d="M1 3.5 h5 l1.2-1.5 H14 a1 1 0 0 1 1 1 V4 H1 z" fill="#ffd56a" />
       <path d="M1 4 h14 a1 1 0 0 1 1 1 v7 a1 1 0 0 1-1 1 H2 a1 1 0 0 1-1-1 V4 z" fill={tint} />
+      {brand && COMPANY_LOGO_SRC[brand] ? (
+        <g>
+          <rect x="4.2" y="5.6" width="8" height="6.4" rx="1.4" fill="#fff" />
+          <image
+            href={COMPANY_LOGO_SRC[brand]}
+            x="4.7"
+            y="6"
+            width="7"
+            height="5.6"
+            preserveAspectRatio="xMidYMid meet"
+          />
+        </g>
+      ) : null}
     </svg>
   );
 }
@@ -248,13 +314,15 @@ export function IconListFile({ kind }: { kind: "mcq" | "input" }) {
 
 export const FOLDER_ICON_TINT: Record<
   string,
-  { tint: string; glyph: "sigma" | "logic" | "alpha" | "company" | "none" }
+  { tint: string; glyph: FolderGlyphKind; brand?: CompanyBrandId }
 > = {
   all: { tint: "#8fa0b8", glyph: "none" },
   math: { tint: "#4f90e8", glyph: "sigma" },
   logical: { tint: "#7c6cf0", glyph: "logic" },
   verbal: { tint: "#2bb673", glyph: "alpha" },
   "company-apt": { tint: "#fd882f", glyph: "company" },
+  "company-deloitte": { tint: "#86BC25", glyph: "company", brand: "deloitte" },
+  "company-oracle": { tint: "#C74634", glyph: "company", brand: "oracle" },
 };
 
 function lighten(hex: string, amt: number) {

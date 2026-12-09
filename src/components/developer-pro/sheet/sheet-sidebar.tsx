@@ -253,7 +253,7 @@ export function SheetSidebar({
         </div>
 
         {/* Home + expand / collapse */}
-        <div className="mt-auto shrink-0 space-y-1 border-t border-rule p-1.5">
+        <div className="mt-auto shrink-0 space-y-1 border-t border-rule p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
           <Link
             href={DEVELOPER_PRO_PATH}
             className={cn(

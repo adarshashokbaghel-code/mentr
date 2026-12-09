@@ -3,6 +3,7 @@
 import "@/components/developer-pro/devpro-footer.css";
 import {
   DEVELOPER_PRO_PATH,
+  DEVELOPER_PRO_SHEET_PATH,
   EDITORIAL_PROBLEMS,
   edutorialPath,
   solvePath,
@@ -20,6 +21,7 @@ const COLUMNS = [
     title: "Product",
     links: [
       { label: "Home", href: DEVELOPER_PRO_PATH },
+      { label: "DSA sheet", href: DEVELOPER_PRO_SHEET_PATH },
       { label: "Edutorial", href: FEATURED_EDUTORIAL },
       { label: "Solve", href: FEATURED_SOLVE },
     ],
@@ -48,23 +50,23 @@ export function DevProFooter({ className }: { className?: string }) {
       {/* Full-width shell: heavy rounded top L/R, border top+sides, open bottom */}
       <div
         className={cn(
-          "w-full overflow-hidden rounded-t-[48px]",
+          "w-full overflow-hidden rounded-t-[48px] max-[390px]:rounded-t-[32px]",
           "border-x border-t border-rule bg-field",
           "sm:rounded-t-[64px]",
           "min-[1025px]:rounded-t-[88px]",
           "xl:rounded-t-[120px]",
         )}
       >
-        <div className="relative px-4 pt-14 min-[1025px]:px-16 min-[1025px]:pt-16">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="relative px-4 pt-10 sm:pt-12 min-[1025px]:px-16 min-[1025px]:pt-14">
+          <div className="grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14">
             <div>
-              <p className="font-loop text-[clamp(40px,6vw,64px)] font-medium leading-none tracking-[-0.05em]">
+              <p className="font-loop text-[clamp(28px,7vw,52px)] font-medium leading-none tracking-[-0.05em]">
                 Loop
               </p>
-              <p className="mt-4 max-w-[34ch] font-loop text-[15px] leading-6 text-quiet">
+              <p className="mt-3 max-w-[34ch] font-loop text-[13px] leading-5 text-quiet sm:text-[14px] sm:leading-6">
                 Company OA practice from Mentr — walkthrough first, then the editor.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
                 <p className="inline-flex items-center gap-2 font-loop text-[13px] text-quiet">
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
@@ -125,7 +127,7 @@ export function DevProFooter({ className }: { className?: string }) {
             className="pointer-events-none relative mt-2 select-none overflow-hidden pb-0"
           >
             <div className="loop-footer-bloom absolute inset-x-[-10%] bottom-[-40%] top-[20%]" />
-            <p className="loop-footer-wordmark relative translate-y-[12%] whitespace-nowrap text-center font-loop text-[clamp(96px,22vw,280px)] font-medium leading-none tracking-[-0.07em]">
+            <p className="loop-footer-wordmark relative translate-y-[12%] whitespace-nowrap text-center font-loop text-[clamp(52px,16vw,220px)] font-medium leading-none tracking-[-0.07em]">
               LOOP
             </p>
           </div>

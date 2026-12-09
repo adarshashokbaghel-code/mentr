@@ -6,12 +6,16 @@ import { DevProSmoothScroll } from "@/components/developer-pro/devpro-smooth-scr
 import { LoopSheetCinema } from "@/components/developer-pro/loop-sheet-cinema";
 import { LoopThemeFab } from "@/components/developer-pro/loop-theme-fab";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 
 function isDevProLanding(pathname: string | null) {
   if (!pathname) return false;
   const clean = pathname.replace(/\/$/, "") || "/";
   return clean === "/loop";
+}
+
+function isMobileSplashSkip() {
+  return window.matchMedia("(max-width: 1024px)").matches;
 }
 
 /** Standalone Developer Pro chrome — no global Mentr navbar/footer. */
@@ -20,10 +24,25 @@ export function DeveloperProLayoutClient({ children }: { children: ReactNode }) 
   const immersiveSolve = pathname?.startsWith("/loop/solve") ?? false;
   /** Sheet is pack-first chrome — logo strip / sidebar only, no top nav. */
   const sheetImmersive = pathname?.startsWith("/loop/sheet") ?? false;
-  /** Aptitude uses its own classic-modern system desktop chrome. */
+  /** Aptitude Mac desk + solve/edutorial — full-bleed, no Loop top nav. */
   const aptitudeImmersive = pathname?.startsWith("/loop/aptitude") ?? false;
   const hideChrome = immersiveSolve || sheetImmersive || aptitudeImmersive;
-  const showLoader = isDevProLanding(pathname);
+  const landing = isDevProLanding(pathname);
+  /** Splash is desktop-only — mobile/tablet go straight to the page. */
+  const [showLoader, setShowLoader] = useState(landing);
+
+  useLayoutEffect(() => {
+    if (!landing) {
+      setShowLoader(false);
+      return;
+    }
+    if (isMobileSplashSkip()) {
+      setShowLoader(false);
+      window.dispatchEvent(new Event("devpro-reveal"));
+      return;
+    }
+    setShowLoader(true);
+  }, [landing, pathname]);
 
   useEffect(() => {
     document.body.classList.add("loop-ground");
@@ -34,11 +53,13 @@ export function DeveloperProLayoutClient({ children }: { children: ReactNode }) 
 
   return (
     <DevProSmoothScroll>
-      {showLoader && <DevProPreloader />}
-      {!hideChrome && <DevProNav />}
-      {children}
-      <LoopSheetCinema />
-      <LoopThemeFab />
+      <div className="min-w-0 overflow-x-clip">
+        {showLoader && <DevProPreloader />}
+        {!hideChrome && <DevProNav />}
+        {children}
+        <LoopSheetCinema />
+        <LoopThemeFab />
+      </div>
     </DevProSmoothScroll>
   );
 }

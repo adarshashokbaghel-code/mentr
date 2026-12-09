@@ -175,10 +175,10 @@ export function AptitudeBand() {
         start: "top top",
         /* Dive to final frame, short hold, then next section — no further size change */
         end: () =>
-          `+=${Math.round(window.innerHeight * (window.innerWidth <= 639 ? 1.55 : window.innerWidth <= 1024 ? 2.0 : 2.6))}`,
+          `+=${Math.round(window.innerHeight * (window.innerWidth <= 639 ? 1.1 : window.innerWidth <= 1024 ? 1.45 : 2.6))}`,
         pin: true,
         pinSpacing: true,
-        scrub: 0.4,
+        scrub: window.innerWidth <= 1024 ? 0.12 : 0.4,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {

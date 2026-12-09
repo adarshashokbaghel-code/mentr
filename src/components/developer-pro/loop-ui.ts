@@ -1,5 +1,6 @@
 /** Shared Tailwind classes for Loop inner pages. Colors live in the theme, not in custom CSS. */
-export const loopPage = "loop-ground min-h-screen font-loop text-type antialiased";
+export const loopPage =
+  "loop-ground min-h-screen min-w-0 overflow-x-clip font-loop text-type antialiased";
 
 /** Sisyphus inset: 80px from each side, held to 1512px on very wide screens. */
 export const loopFrame = "mx-auto w-full max-w-[1512px] px-4 min-[1025px]:px-20";

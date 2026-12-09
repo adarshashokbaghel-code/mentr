@@ -91,10 +91,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const narrow = window.matchMedia("(max-width: 1024px)").matches;
+    /* Phones/tablets: native scroll — Lenis touch sync feels laggy and fights nested panes */
+    if (reduced || coarse || narrow) return;
 
     const lenis = new Lenis({
       /* Longer = silkier glide on trackpad + wheel */
@@ -102,11 +103,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
       smoothWheel: true,
       wheelMultiplier: finePointer ? 0.85 : 1,
-      /* Touch devices (iPhone / iPad): sync native touch into Lenis */
-      syncTouch: coarse || !finePointer,
-      syncTouchLerp: 0.075,
-      touchInertiaExponent: 1.55,
-      touchMultiplier: coarse ? 1.15 : 1.35,
+      syncTouch: false,
       autoRaf: false,
       anchors: false,
     });

@@ -42,10 +42,11 @@ export function MonacoSolveEditor({ language, value, onChange, onRun, className 
       ariaLabel: language === "python" ? "Python editor" : "JavaScript editor",
       find: { addExtraSpaceOnTop: false },
       scrollbar: {
-        verticalScrollbarSize: 0,
-        horizontalScrollbarSize: 0,
-        vertical: "hidden",
-        horizontal: "hidden",
+        verticalScrollbarSize: 10,
+        horizontalScrollbarSize: 10,
+        vertical: "auto",
+        horizontal: "auto",
+        alwaysConsumeMouseWheel: false,
       },
     });
   };
@@ -68,7 +69,10 @@ export function MonacoSolveEditor({ language, value, onChange, onRun, className 
   }, [language]);
 
   return (
-    <div className={cn("relative h-full min-h-[160px] w-full overflow-hidden bg-[#0f1115]", className)}>
+    <div
+      data-lenis-prevent
+      className={cn("relative h-full min-h-[160px] w-full overflow-hidden overscroll-contain bg-[#0f1115]", className)}
+    >
       <Editor
         language={language}
         theme="vs-dark"
@@ -86,6 +90,13 @@ export function MonacoSolveEditor({ language, value, onChange, onRun, className 
           automaticLayout: true,
           wordWrap: "on",
           scrollBeyondLastLine: false,
+          scrollbar: {
+            verticalScrollbarSize: 10,
+            horizontalScrollbarSize: 10,
+            vertical: "auto",
+            horizontal: "auto",
+            alwaysConsumeMouseWheel: false,
+          },
         }}
       />
     </div>

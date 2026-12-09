@@ -11,6 +11,8 @@ html.lenis.lenis-smooth {
 }
 
 html.lenis.lenis-smooth [data-lenis-prevent] {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 

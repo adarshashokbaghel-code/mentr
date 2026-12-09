@@ -1,7 +1,7 @@
 "use client";
 
 import type { SheetCompany, SheetProblem } from "@/lib/developer-pro/sheet";
-import { DEVELOPER_PRO_OA_PATH } from "@/lib/developer-pro";
+import { DEVELOPER_PRO_SHEET_PATH } from "@/lib/developer-pro";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
@@ -41,11 +41,11 @@ export function SheetStudyCards({
   const cards: PromoDef[] = [
     {
       key: "oa",
-      href: DEVELOPER_PRO_OA_PATH,
+      href: DEVELOPER_PRO_SHEET_PATH,
       art: "/loop/sheet-cards/01-cream.jpg",
       theme: "cream",
-      kicker: "Placement Lab",
-      title: "Timed OA drive",
+      kicker: "Company pack",
+      title: "Timed OA practice",
       sub: `${company.name} · browser sitting`,
     },
     {
@@ -100,7 +100,7 @@ export function SheetStudyCards({
   const loop = [...cards, ...cards];
 
   return (
-    <div className="sheet-marquee" aria-label="Study shortcuts">
+    <div className="sheet-marquee min-w-0 w-full max-w-full" aria-label="Study shortcuts">
       <div className="sheet-marquee-track flex w-max gap-3 py-1">
         {loop.map((card, i) => (
           <PromoCard

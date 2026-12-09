@@ -17,7 +17,7 @@ export function CodeWalkthrough({
     .filter((n): n is { i: number; note: string } => Boolean(n));
 
   return (
-    <div className="overflow-hidden border border-[rgba(20,19,17,0.35)] bg-[#1e1d1b]">
+    <div data-lenis-prevent className="overflow-hidden border border-rule bg-[#1e1d1b]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="truncate font-loop-mono text-[12px] tracking-[0.04em] text-white/55">
@@ -53,7 +53,10 @@ export function CodeWalkthrough({
       </div>
 
       <div className="grid min-[1000px]:grid-cols-[minmax(0,1.35fr)_minmax(240px,0.65fr)]">
-        <ol className="overflow-x-auto border-b border-white/10 min-[1000px]:border-b-0 min-[1000px]:border-r min-[1000px]:border-white/10">
+        <ol
+          data-lenis-prevent
+          className="max-h-[min(42svh,360px)] touch-pan-x overflow-auto overscroll-contain border-b border-white/10 min-[1000px]:max-h-[min(64vh,680px)] min-[1000px]:border-b-0 min-[1000px]:border-r min-[1000px]:border-white/10"
+        >
           {lines.map((line, i) => (
             <li
               key={`${filename}-${i}-${line.code}`}
@@ -70,7 +73,10 @@ export function CodeWalkthrough({
           ))}
         </ol>
 
-        <div className="max-h-[min(64vh,680px)] overflow-y-auto bg-[#141311]">
+        <div
+          data-lenis-prevent
+          className="max-h-[min(42svh,360px)] overflow-y-auto overscroll-contain bg-[#141311] min-[1000px]:max-h-[min(64vh,680px)]"
+        >
           <p className="sticky top-0 z-[1] border-b border-white/[0.06] bg-[#141311]/95 px-4 py-2.5 font-loop-mono text-[10px] uppercase tracking-[1.1px] text-white/35">
             Notes · {notes.length}
           </p>

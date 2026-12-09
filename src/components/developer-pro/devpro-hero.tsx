@@ -24,36 +24,36 @@ const LANDING_PROBLEMS = landingSheetProblems(5);
 export function DevProHero() {
   return (
     <>
-      <section className="mx-auto flex w-full max-w-[1512px] flex-col px-4 text-type max-[1024px]:min-h-[100dvh] max-[1024px]:pb-6 min-[1025px]:min-h-[100dvh] min-[1025px]:flex-row min-[1025px]:items-center min-[1025px]:gap-10 min-[1025px]:pb-10 min-[1025px]:pl-20 min-[1025px]:pr-0 min-[1025px]:pt-[102px]">
-        <div className="devpro-hero-copy flex w-full min-w-0 flex-col items-center justify-center gap-4 pb-6 pt-[4.5rem] text-center font-loop max-[390px]:pt-14 sm:gap-5 sm:pb-8 sm:pt-20 min-[1025px]:w-[min(560px,44%)] min-[1025px]:flex-none min-[1025px]:items-start min-[1025px]:gap-6 min-[1025px]:pb-0 min-[1025px]:pt-0 min-[1025px]:text-left">
-          <div className="@container flex w-full min-w-0 flex-col items-center gap-2.5 sm:gap-3 min-[1025px]:items-start">
-            <p className="flex items-center gap-2 font-loop text-[12px] font-medium leading-5 tracking-[0.2px] text-type sm:text-[14px]">
+      <section className="devpro-hero mx-auto flex w-full max-w-[1512px] flex-col px-4 text-type max-[1024px]:pb-4 min-[1025px]:min-h-[100dvh] min-[1025px]:flex-row min-[1025px]:items-center min-[1025px]:gap-8 min-[1025px]:pb-8 min-[1025px]:pl-16 min-[1025px]:pr-0 min-[1025px]:pt-[102px] min-[1280px]:gap-10 min-[1280px]:pl-20">
+        <div className="devpro-hero-copy flex w-full min-w-0 flex-col items-center justify-center gap-3 pb-3 pt-[calc(6.25rem+env(safe-area-inset-top))] text-center font-loop max-[390px]:gap-2.5 max-[390px]:pb-2 sm:gap-4 sm:pb-4 sm:pt-[calc(7.25rem+env(safe-area-inset-top))] min-[1025px]:w-[min(520px,42%)] min-[1025px]:flex-none min-[1025px]:items-start min-[1025px]:gap-5 min-[1025px]:pb-0 min-[1025px]:pt-0 min-[1025px]:text-left">
+          <div className="@container flex w-full min-w-0 flex-col items-center gap-2 sm:gap-2.5 min-[1025px]:items-start">
+            <p className="flex items-center gap-2 font-loop text-[11px] font-medium leading-4 tracking-[0.2px] text-type sm:text-[13px] sm:leading-5">
               <EyebrowMark />
               <span className="text-balance">Timed Python practice for company OAs</span>
             </p>
-            <h1 className="max-w-[18ch] font-loop text-[clamp(24px,6.4vw,46px)] font-medium leading-[1.12] tracking-[-0.03em] text-type sm:max-w-none">
-              <span className="devpro-line block text-balance sm:whitespace-nowrap">
+            <h1 className="max-w-[16ch] font-loop text-[clamp(22px,6.2vw,40px)] font-medium leading-[1.1] tracking-[-0.03em] text-type sm:max-w-[20ch] min-[1025px]:max-w-none min-[1025px]:text-[clamp(28px,2.8vw,44px)]">
+              <span className="devpro-line block text-balance min-[1100px]:whitespace-nowrap">
                 Solve any <span className="loop-blossom-text loop-blossom-text--deep">Company Specific</span>
               </span>
               <span className="devpro-line block">DSA/OA Questions</span>
             </h1>
-            <p className="max-w-[34rem] font-loop text-[13px] leading-[20px] tracking-[-0.02em] text-quiet sm:text-[15px] sm:leading-[22px]">
+            <p className="max-w-[28rem] font-loop text-[12.5px] leading-[18px] tracking-[-0.02em] text-quiet sm:max-w-[34rem] sm:text-[14px] sm:leading-[21px]">
               Loop is company OA practice — campus or off-campus. Timed Python rounds in the
               browser, with walkthroughs when you need a second look.
             </p>
           </div>
 
-          <div className="flex w-full max-w-sm flex-col gap-2 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 min-[1025px]:justify-start">
+          <div className="flex w-full max-w-sm flex-col gap-2 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5 min-[1025px]:justify-start">
             <Link
               href={FEATURED_EDUTORIAL}
-              className="loop-blossom-bg inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] px-5 font-loop text-[14px] font-medium leading-6 transition sm:h-10 sm:w-auto sm:px-6 sm:text-[16px]"
+              className="loop-blossom-bg inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] px-4 font-loop text-[13px] font-medium leading-5 transition sm:h-10 sm:w-auto sm:px-5 sm:text-[15px]"
             >
               <BookOpen className="h-4 w-4" strokeWidth={2} />
               Read edutorial
             </Link>
             <Link
               href={DEVELOPER_PRO_SHEET_PATH}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-type px-5 font-loop text-[14px] font-medium leading-6 text-white transition hover:bg-type/90 sm:h-10 sm:w-auto sm:px-6 sm:text-[16px]"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-type px-4 font-loop text-[13px] font-medium leading-5 text-white transition hover:bg-type/90 sm:h-10 sm:w-auto sm:px-5 sm:text-[15px]"
             >
               <Code2 className="h-4 w-4" strokeWidth={2} />
               Solve now
@@ -65,7 +65,6 @@ export function DevProHero() {
       </section>
       <CompanyBand />
       <AptitudeBand />
-      {/* Scroll room after the pinned Mac — cool footer keeps going */}
       <DevProFooter />
     </>
   );
@@ -73,11 +72,14 @@ export function DevProHero() {
 
 function HeroStage() {
   return (
-    <div className="relative w-full min-w-0 flex-1 overflow-hidden max-[1024px]:-mx-4 max-[1024px]:h-[min(70dvh,560px)] max-[1024px]:w-[calc(100%+2rem)] min-[640px]:max-[1024px]:h-[min(78dvh,640px)] min-[1025px]:h-[calc(100dvh-102px-2.5rem)] min-[1025px]:min-h-[640px]">
+    <div className="hero-stage relative w-full min-w-0 flex-1 overflow-hidden max-[1024px]:-mx-4 max-[1024px]:mt-1 max-[1024px]:h-[min(58dvh,420px)] max-[1024px]:w-[calc(100%+2rem)] max-[390px]:h-[min(52dvh,380px)] min-[640px]:max-[1024px]:h-[min(56dvh,460px)] min-[1025px]:h-[min(640px,calc(100dvh-7.5rem))] min-[1025px]:min-h-[min(520px,calc(100dvh-8rem))] min-[1280px]:h-[min(680px,calc(100dvh-7rem))]">
       <AptitudeCinemaShader className="hero-stage-shader absolute inset-0 h-full w-full" />
       <div className="aptitude-premium-shader-veil hero-stage-shader-veil pointer-events-none absolute inset-0" aria-hidden />
 
-      <SideMotion label="One OA window: Two Sum warm-up morphs into a Google Hard Existence of a Path sitting">
+      <SideMotion
+        present
+        label="One OA window: Two Sum warm-up morphs into a Google Hard Existence of a Path sitting"
+      >
         <div className="hero-board hero-board--cinema">
           <HeroOaCinema />
         </div>
@@ -93,37 +95,43 @@ const RAIL = [
   { name: "Amazon", src: "/companies/amazon.svg" },
   { name: "Flipkart", src: "/companies/flipkart.png?v=3" },
   { name: "D. E. Shaw", src: "/companies/deshaw.png" },
-  { name: "Uber", src: "/companies/uber.svg" },
+  { name: "Uber", src: "/companies/uber.svg?v=2" },
   { name: "Meta", src: "/companies/meta.svg" },
-  { name: "Media.net", src: "/companies/medianet.svg" },
+  { name: "Media.net", src: "/companies/medianet.png?v=2" },
   { name: "Meesho", src: "/companies/meesho.png" },
   { name: "Adobe", src: "/companies/adobe.svg" },
+  { name: "PhonePe", src: "/companies/phonepe.svg?v=2" },
+  { name: "Razorpay", src: "/companies/razorpay.svg?v=2" },
 ] as const;
 
 const MARKS: Record<string, string> = {
   ...Object.fromEntries(RAIL.map((company) => [company.name, company.src])),
-  Uber: "/companies/uber.svg",
+  Uber: "/companies/uber.svg?v=2",
   Meta: "/companies/meta.svg",
-  "Media.net": "/companies/medianet.svg",
+  "Media.net": "/companies/medianet.png?v=2",
   Flipkart: "/companies/flipkart.png?v=3",
   "D. E. Shaw": "/companies/deshaw.png",
   Atlassian: "/companies/atlassian.svg",
   TCS: "/companies/tcs.svg",
   Infosys: "/companies/infosys.svg",
   IBM: "/companies/ibm.svg",
+  PhonePe: "/companies/phonepe.svg?v=2",
+  Razorpay: "/companies/razorpay.svg?v=2",
+  Deloitte: "/companies/deloitte.svg",
+  Oracle: "/companies/oracle.svg",
 };
 function CompanyBand() {
   return (
     <section className="border-t border-rule" aria-labelledby="company-band-title">
-      <div className="mx-auto w-full max-w-[1512px] px-4 py-9 sm:py-16 min-[1025px]:px-20 min-[1025px]:py-24">
-        <div className="grid items-end gap-4 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:justify-between lg:gap-16">
+      <div className="mx-auto w-full max-w-[1512px] px-4 py-6 sm:py-10 min-[1025px]:px-20 min-[1025px]:py-16">
+        <div className="grid items-end gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:justify-between lg:gap-12">
           <div className="min-w-0">
-            <p className="font-loop-mono text-[10px] uppercase tracking-[0.28em] text-cobalt-500 sm:text-[11px]">
+            <p className="font-loop-mono text-[10px] uppercase tracking-[0.22em] text-cobalt-500 sm:text-[11px]">
               [01] DSA / OA · Company packs
             </p>
             <h2
               id="company-band-title"
-              className="mt-2 text-balance font-loop text-[clamp(22px,5.8vw,56px)] font-medium leading-[1.12] tracking-[-0.03em] text-type sm:mt-3"
+              className="mt-1.5 text-balance font-loop text-[clamp(20px,5.2vw,42px)] font-medium leading-[1.12] tracking-[-0.03em] text-type sm:mt-2"
             >
               Company Specific{" "}
               <span className="loop-blossom-text loop-blossom-text--deep">DSA/OA</span>{" "}
@@ -133,7 +141,7 @@ function CompanyBand() {
           <ViewAllSheetCta />
         </div>
 
-        <ul className="mt-8 border-t border-rule sm:mt-14">
+        <ul className="mt-6 border-t border-rule sm:mt-10">
           {LANDING_PROBLEMS.map((problem, i) => {
             const company = sheetCompanyById(problem.companyId);
             const index = String(i + 1).padStart(2, "0");
@@ -142,17 +150,17 @@ function CompanyBand() {
               <li key={problem.id} className="border-b border-rule">
                 <Link
                   href={sheetProblemPath(problem)}
-                  className="-mx-3 grid grid-cols-[2rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-lg px-3 py-3.5 transition hover:bg-loop-card max-[380px]:grid-cols-[1.75rem_minmax(0,1fr)] sm:mx-0 sm:grid-cols-[3.25rem_minmax(0,1fr)_10.5rem] sm:gap-6 sm:px-4 sm:py-7"
+                  className="-mx-2 grid grid-cols-[1.75rem_minmax(0,1fr)_3.5rem] items-center gap-2 rounded-lg px-2 py-3 transition hover:bg-loop-card max-[380px]:grid-cols-[1.5rem_minmax(0,1fr)] sm:mx-0 sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem] sm:gap-5 sm:px-3 sm:py-5"
                 >
-                  <span className="font-loop-mono text-[11px] tabular-nums text-faint sm:text-[13px]">{index}</span>
+                  <span className="font-loop-mono text-[10px] tabular-nums text-faint sm:text-[12px]">{index}</span>
                   <span className="min-w-0">
-                    <span className="block font-loop text-[11px] leading-4 text-quiet sm:text-[13px] sm:leading-5">
+                    <span className="block font-loop text-[10px] leading-4 text-quiet sm:text-[12px] sm:leading-5">
                       {company?.name ?? problem.companyId}
                     </span>
-                    <span className="mt-0.5 block text-balance font-loop text-[clamp(17px,4.8vw,34px)] font-medium leading-[1.15] tracking-[-0.03em] text-type sm:mt-1">
+                    <span className="mt-0.5 block text-balance font-loop text-[clamp(15px,4.2vw,26px)] font-medium leading-[1.15] tracking-[-0.03em] text-type sm:mt-1">
                       {problem.title}
                     </span>
-                    <span className="mt-1 block truncate font-loop text-[12px] leading-4 text-quiet sm:mt-2 sm:text-[14px] sm:leading-5">
+                    <span className="mt-0.5 block truncate font-loop text-[11px] leading-4 text-quiet sm:mt-1.5 sm:text-[13px] sm:leading-5">
                       {problem.pattern}
                     </span>
                   </span>

@@ -308,24 +308,45 @@ const nextConfig: NextConfig = {
         destination: "/loop/sheet",
         permanent: true,
       },
+      // Retired Loop surfaces → company sheet (only /loop, /sheet, /edutorial, /solve remain)
+      {
+        source: "/loop/oa",
+        destination: "/loop/sheet",
+        permanent: true,
+      },
+      {
+        source: "/loop/oa/:path*",
+        destination: "/loop/sheet",
+        permanent: true,
+      },
+      {
+        source: "/loop/blog",
+        destination: "/loop/sheet",
+        permanent: true,
+      },
+      {
+        source: "/loop/blog/:path*",
+        destination: "/loop/sheet",
+        permanent: true,
+      },
       {
         source: "/developer-pro/oa",
-        destination: "/loop/oa",
+        destination: "/loop/sheet",
         permanent: true,
       },
       {
         source: "/developer-pro/oa/:path*",
-        destination: "/loop/oa/:path*",
+        destination: "/loop/sheet",
         permanent: true,
       },
       {
         source: "/developer-pro/blog",
-        destination: "/loop/blog",
+        destination: "/loop/sheet",
         permanent: true,
       },
       {
         source: "/developer-pro/blog/:path*",
-        destination: "/loop/blog/:path*",
+        destination: "/loop/sheet",
         permanent: true,
       },
       {
@@ -344,13 +365,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/developer-pro/aptitude/solve/:path*",
-        destination: "/loop/aptitude/solve/:path*",
-        permanent: true,
-      },
-      {
-        source: "/developer-pro/aptitude/edutorial/:path*",
-        destination: "/loop/aptitude/edutorial/:path*",
+        source: "/developer-pro/aptitude/:path*",
+        destination: "/loop/aptitude/:path*",
         permanent: true,
       },
       {

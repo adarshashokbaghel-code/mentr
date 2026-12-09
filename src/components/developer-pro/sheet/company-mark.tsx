@@ -30,8 +30,20 @@ export function CompanyMark({
     /flipkart/i.test(src) ||
     /flipkart/i.test(name) ||
     /deshaw/i.test(src) ||
-    /d\.?\s*e\.?\s*shaw/i.test(name);
-  const wide = /amazon/i.test(src) || /amazon/i.test(name);
+    /d\.?\s*e\.?\s*shaw/i.test(name) ||
+    /meesho/i.test(src) ||
+    /meesho/i.test(name) ||
+    /phonepe/i.test(src) ||
+    /phonepe/i.test(name) ||
+    /uber/i.test(src) ||
+    /uber/i.test(name) ||
+    /deloitte/i.test(src) ||
+    /oracle/i.test(src);
+  const wide =
+    /amazon/i.test(src) ||
+    /amazon/i.test(name) ||
+    /medianet\.png/i.test(src) ||
+    /media\.net/i.test(name);
 
   if (variant === "plain") {
     return (

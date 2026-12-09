@@ -112,7 +112,7 @@ export const BLOG_POSTS: BlogPost[] = [
     funnel: "top",
     pillar: "for-students",
     description:
-      "Loop by Mentr is free company OA / DSA practice: timed Python in the browser, company packs, edutorials, and aptitude — campus or off-campus.",
+      "Loop by Mentr is free company OA / DSA practice: timed Python in the browser, company packs, and edutorials — campus or off-campus.",
     featured: true,
     cta: "Open Loop",
     ctaHref: "/loop",

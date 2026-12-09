@@ -1,8 +1,10 @@
 /** Mentr Developer Pro — placement / OA product hub (compiler, mocks, guides). */
 
 export const DEVELOPER_PRO_PATH = "/loop";
-export const DEVELOPER_PRO_OA_PATH = "/loop/oa";
-export const DEVELOPER_PRO_BLOG_PATH = "/loop/blog";
+/** @deprecated Retired — aliases to sheet so leftover imports don't 404. */
+export const DEVELOPER_PRO_OA_PATH = "/loop/sheet";
+/** @deprecated Retired — aliases to sheet so leftover imports don't 404. */
+export const DEVELOPER_PRO_BLOG_PATH = "/loop/sheet";
 export { DEVELOPER_PRO_SHEET_PATH } from "@/lib/developer-pro/sheet";
 export type {
   SheetCompany,
@@ -47,6 +49,7 @@ export { runPyCases } from "@/lib/developer-pro/py-runner";
 export type { SolveTestCase, CaseRunResult, JudgeSummary } from "@/lib/developer-pro/js-runner";
 export {
   APTITUDE_CATEGORIES,
+  APTITUDE_COMPANY_PACKS,
   APTITUDE_QUESTIONS,
   DEVELOPER_PRO_APTITUDE_EDUTORIAL_BASE,
   DEVELOPER_PRO_APTITUDE_PATH,
@@ -54,10 +57,13 @@ export {
   LOOP_SEGMENTS,
   aptitudeBySlug,
   aptitudeCategoryById,
+  aptitudeCompanyPackById,
   aptitudeEdutorialPath,
   aptitudeSlugs,
   aptitudeSolvePath,
+  aptitudeStem,
   questionsForCategory,
+  questionsForCompany,
 } from "@/lib/developer-pro/aptitude";
 export type {
   AptitudeCategory,
@@ -102,17 +108,10 @@ export const DEVELOPER_PRO = {
   keywords: LOOP_KEYWORDS,
 } as const;
 
-/** Blog slugs surfaced from Loop (placement + OA cluster). Compiler posts stay linked. */
+/** Blog slugs that point people into Loop (live on /blog/*, not a Loop sub-route). */
 export const DEVPRO_BLOG_SLUGS = [
   "what-is-loop-by-mentr",
   "free-company-oa-practice",
-  "free-python-compiler",
-  "how-to-run-python-code-online",
-  "best-free-online-python-compiler-for-beginners",
-  "online-python-compiler-for-students-india",
-  "share-python-code-online",
-  "online-python-compiler-with-numpy",
-  "multi-file-python-online",
 ] as const;
 
 /** Company-style DSA / OA prompts. Original practice titles, not leaked papers. */
