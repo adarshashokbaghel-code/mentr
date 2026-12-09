@@ -70,16 +70,16 @@ export function EdutorialView({ problem }: { problem: EditorialProblem }) {
   }, [problem.slug]);
 
   return (
-    <div className="edutorial-page w-full pb-28">
+    <div className="edutorial-page w-full pb-20 sm:pb-24">
       <header className="edutorial-chrome">
-        <div className={cn(loopFrame, "py-8 min-[1025px]:py-10")}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className={cn(loopFrame, "py-5 sm:py-7 min-[1025px]:py-9")}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={sheetProblemPath({
                 companyId: problem.companyId,
                 slug: problem.slug,
               })}
-              className="inline-flex items-center gap-2 font-loop text-[13px] text-[var(--edu-mute)] transition hover:text-[var(--edu-ink)]"
+              className="inline-flex items-center gap-2 font-loop text-[12px] text-[var(--edu-mute)] transition hover:text-[var(--edu-ink)] sm:text-[13px]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to sheet
@@ -90,13 +90,13 @@ export function EdutorialView({ problem }: { problem: EditorialProblem }) {
             </Link>
           </div>
 
-          <p className="edutorial-label edutorial-label--cobalt mt-8">
+          <p className="edutorial-label edutorial-label--cobalt mt-5 sm:mt-7">
             {problem.sittingLabel
               ? `${problem.company} · ${problem.role} · ${problem.sittingLabel}`
               : `${problem.company} · ${problem.role} · ${problem.place}`}
           </p>
 
-          <h1 className="edutorial-title mt-3 max-w-4xl font-loop text-[clamp(32px,4.2vw,52px)] leading-[1.12]">
+          <h1 className="edutorial-title mt-2 max-w-4xl font-loop text-[clamp(24px,6vw,48px)] leading-[1.12] sm:mt-3">
             {problem.title}
           </h1>
 
@@ -128,7 +128,7 @@ export function EdutorialView({ problem }: { problem: EditorialProblem }) {
 
       <div className={cn(loopFrame, "mt-10")}>
         <nav aria-label="On this page" className="mb-8 min-[1100px]:hidden">
-          <div className="edutorial-toc-mobile">
+          <div className="edutorial-toc-mobile touch-pan-x" data-lenis-prevent>
             {EDUTORIAL_TOC.map((item, i) => (
               <a
                 key={item.id}

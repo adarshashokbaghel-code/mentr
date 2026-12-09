@@ -10,28 +10,27 @@ import { runLoopThemeToggleFromEvent } from "@/lib/developer-pro/theme-transitio
 import { cn } from "@/lib/utils";
 import {
   DEVELOPER_PRO_APTITUDE_PATH,
-  DEVELOPER_PRO_BLOG_PATH,
-  DEVELOPER_PRO_OA_PATH,
   DEVELOPER_PRO_PATH,
   DEVELOPER_PRO_SHEET_PATH,
   EDITORIAL_PROBLEMS,
   edutorialPath,
+  solvePath,
 } from "@/lib/developer-pro";
 import { Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const FEATURED_EDUTORIAL = edutorialPath(EDITORIAL_PROBLEMS[0]?.slug ?? "existence-of-a-path");
+const FEATURED_SLUG = EDITORIAL_PROBLEMS[0]?.slug ?? "existence-of-a-path";
+const FEATURED_EDUTORIAL = edutorialPath(FEATURED_SLUG);
+const FEATURED_SOLVE = solvePath(FEATURED_SLUG);
 
 const LINKS = [
-  { label: "Lab home", href: DEVELOPER_PRO_PATH },
+  { label: "Home", href: DEVELOPER_PRO_PATH },
   { label: "DSA sheet", href: DEVELOPER_PRO_SHEET_PATH },
-  { label: "Placement Lab", href: DEVELOPER_PRO_OA_PATH },
   { label: "Aptitude", href: DEVELOPER_PRO_APTITUDE_PATH },
-  { label: "Guides", href: DEVELOPER_PRO_BLOG_PATH },
-  { label: "Compiler", href: "/openpythoncompiler" },
-  { label: "Arena", href: "/playleetcode" },
+  { label: "Edutorial", href: FEATURED_EDUTORIAL },
+  { label: "Solve", href: FEATURED_SOLVE },
 ] as const;
 
 /** Fixed chrome — logo + center links + blossom strip (dismissible for this load only). */
@@ -56,11 +55,11 @@ export function DevProNav() {
     <>
       <header data-devpro-nav className="fixed inset-x-0 top-0 z-[90] font-loop">
         <div className="overflow-visible border-b border-rule bg-loop-card/70 backdrop-blur-[20px]">
-          <div className={cn(loopFrame, "relative flex h-[58px] items-center overflow-visible")}>
+          <div className={cn(loopFrame, "relative flex h-12 items-center overflow-visible sm:h-[58px]")}>
             <Link
               href={DEVELOPER_PRO_PATH}
               aria-label="Loop"
-              className="relative z-[1] -ml-1 inline-flex h-[58px] shrink-0 items-center overflow-visible"
+              className="relative z-[1] -ml-1 inline-flex h-12 shrink-0 items-center overflow-visible sm:h-[58px]"
             >
               <LoopLogo priority className="loop-mark--nav" />
             </Link>
@@ -80,12 +79,12 @@ export function DevProNav() {
               ))}
             </nav>
 
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-2 max-[390px]:gap-1.5 sm:gap-3">
               {!loading && !signedIn ? (
                 <button
                   type="button"
                   onClick={() => setAuthOpen(true)}
-                  className="inline-flex h-[34px] items-center justify-center rounded-md bg-[#1a62c4] px-5 font-loop text-[14px] font-medium leading-5 text-white transition hover:bg-[#1659b8]"
+                  className="inline-flex h-[34px] shrink-0 items-center justify-center rounded-md bg-[#1a62c4] px-5 font-loop text-[14px] font-medium leading-5 text-white transition hover:bg-[#1659b8] max-[390px]:hidden min-[391px]:max-[480px]:h-8 min-[391px]:max-[480px]:px-3.5 min-[391px]:max-[480px]:text-[13px]"
                 >
                   Solve now
                 </button>
@@ -124,15 +123,15 @@ export function DevProNav() {
         </div>
 
         {strip ? (
-          <div className="loop-blossom-bg relative flex h-11 items-center justify-center px-10 text-white sm:px-12">
-            <p className="text-center font-loop text-[14px] font-normal leading-5 tracking-[0.1px]">
+          <div className="loop-blossom-bg relative flex min-h-9 items-center justify-center px-9 py-1.5 text-white max-[390px]:px-8 sm:min-h-11 sm:px-12 sm:py-0">
+            <p className="pr-11 text-center font-loop text-[12px] font-normal leading-4 tracking-[0.1px] max-[390px]:text-[11px] sm:text-[14px] sm:leading-5">
               <Link
-                href={DEVELOPER_PRO_OA_PATH}
+                href={DEVELOPER_PRO_SHEET_PATH}
                 className="font-medium underline decoration-white/40 underline-offset-4"
               >
-                Start a drive
+                Open the sheet
               </Link>
-              <span className="text-white/80"> for a timed company OA, in the browser.</span>
+              <span className="text-white/80"> for company OA practice in the browser.</span>
             </p>
             <button
               type="button"
@@ -189,7 +188,7 @@ function DevProMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
-      className="loop-menu absolute top-[66px] right-4 z-[97] flex w-[264px] max-w-[calc(100vw-2rem)] origin-top-right flex-col gap-6 rounded-2xl border border-rule bg-loop-card p-6 text-type shadow-[0_20px_50px_rgba(20,19,17,0.12)] min-[1025px]:right-20 min-[1512px]:right-[max(5rem,calc((100vw-1512px)/2+5rem))]"
+      className="loop-menu absolute top-[calc(3rem+2.25rem)] right-4 z-[97] flex max-h-[calc(100dvh-5.5rem)] w-[264px] max-w-[calc(100vw-2rem)] origin-top-right flex-col gap-6 overflow-y-auto rounded-2xl border border-rule bg-loop-card p-6 text-type shadow-[0_20px_50px_rgba(20,19,17,0.12)] sm:top-[calc(3.625rem+2.75rem)] min-[1025px]:right-20 min-[1512px]:right-[max(5rem,calc((100vw-1512px)/2+5rem))]"
     >
       <nav aria-label="Loop" className="flex flex-col gap-2.5">
         {LINKS.map((l) => (

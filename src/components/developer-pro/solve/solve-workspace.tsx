@@ -113,11 +113,15 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(max-width: 1024px)");
+    const mq = window.matchMedia("(max-width: 899px)");
     const sync = () => {
       if (mq.matches) {
-        setDockHeight(160);
+        setDockHeight(Math.min(148, Math.round(window.innerHeight * 0.22)));
         setDockCollapsed(true);
+        setLeftWidth(Math.min(360, Math.round(window.innerWidth * 0.92)));
+      } else {
+        setDockHeight(260);
+        setDockCollapsed(false);
       }
     };
     sync();
@@ -297,7 +301,10 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
     const onMove = (ev: PointerEvent) => {
       ev.preventDefault();
       const shellH = shellRef.current?.clientHeight ?? 800;
-      const max = Math.min(520, Math.floor(shellH * 0.58));
+      const mobile = window.matchMedia("(max-width: 899px)").matches;
+      const max = mobile
+        ? Math.min(220, Math.floor(shellH * 0.38))
+        : Math.min(520, Math.floor(shellH * 0.58));
       const next = Math.min(max, Math.max(120, startH - (ev.clientY - startY)));
       setDockHeight(next);
     };
@@ -327,8 +334,12 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
   });
 
   return (
-    <div ref={shellRef} className="flex h-dvh flex-col overflow-hidden bg-field text-type">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-rule bg-loop-card px-3 sm:gap-3 sm:px-4">
+    <div
+      ref={shellRef}
+      className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-field text-type supports-[height:100svh]:h-svh supports-[height:100svh]:max-h-svh"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <header className="flex min-h-11 shrink-0 items-center gap-2 border-b border-rule bg-loop-card px-2.5 pt-[env(safe-area-inset-top)] sm:min-h-12 sm:gap-3 sm:px-4">
         <Link
           href={sheetHref}
           className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 font-loop text-[12px] text-quiet transition hover:bg-field-2 hover:text-type"
@@ -410,7 +421,10 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
               ))}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4">
+            <div
+              data-lenis-prevent
+              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4"
+            >
               {leftTab === "problem" && <ProblemBody problem={problem} />}
               {leftTab === "hints" && (
                 <div className="space-y-2">
@@ -703,7 +717,10 @@ function SolutionPanel({
                   Use in editor
                 </button>
               </div>
-              <pre className="max-h-[min(52vh,420px)] overflow-auto bg-[#0f1115] p-3 font-loop-mono text-[11px] leading-5 text-[#e8e6e3]">
+              <pre
+                data-lenis-prevent
+                className="max-h-[min(36svh,280px)] overflow-auto overscroll-contain bg-[#0f1115] p-3 font-loop-mono text-[11px] leading-5 text-[#e8e6e3] max-[899px]:max-h-[min(28svh,220px)]"
+              >
                 <code className="block whitespace-pre">{pack.code || "// No code for this variant yet."}</code>
               </pre>
             </div>

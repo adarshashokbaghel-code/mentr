@@ -33,6 +33,7 @@ const BRANDS: Record<string, CompanyBrand> = {
   greyorange: { c1: "#F27D21", c2: "#000000", c3: "#FF9A3D", c4: "#4A4A4A" },
   towerresearch: { c1: "#0B1F3A", c2: "#1E4D8C", c3: "#5B8DEF", c4: "#94A3B8" },
   razorpay: { c1: "#3395FF", c2: "#072654", c3: "#2B84EA", c4: "#8BC4FF" },
+  phonepe: { c1: "#5F259F", c2: "#7B3FB8", c3: "#F7C948", c4: "#9B6BC9" },
 };
 
 export function companyBrand(companyId: string): CompanyBrand {

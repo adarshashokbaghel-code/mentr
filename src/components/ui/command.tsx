@@ -13,7 +13,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   return (
     <CommandPrimitive
       data-slot="command"
-      className={cn("flex h-full w-full flex-col overflow-hidden bg-white text-type", className)}
+      className={cn("flex h-full w-full flex-col overflow-hidden bg-loop-card text-type", className)}
       {...props}
     />
   );

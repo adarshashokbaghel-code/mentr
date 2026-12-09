@@ -5,26 +5,32 @@ import { loopBtn, loopGhost, loopKicker } from "@/components/developer-pro/loop-
 import {
   aptitudeCategoryById,
   aptitudeSolvePath,
+  aptitudeStem,
   type AptitudeQuestion,
 } from "@/lib/developer-pro";
 import { DEVELOPER_PRO_APTITUDE_PATH } from "@/lib/developer-pro/aptitude";
+import { cn } from "@/lib/utils";
 import { ArrowLeft, Code2 } from "lucide-react";
 import Link from "next/link";
 
 /** Public edutorial for aptitude — browse without auth; solve is gated. */
 export function AptitudeEdutorialView({ question }: { question: AptitudeQuestion }) {
   const cat = aptitudeCategoryById(question.categoryId);
+  const stem = aptitudeStem(question);
   const letters = question.options?.map((opt, i) => ({
     letter: String.fromCharCode(65 + i),
     opt,
     correct: i === question.answerIndex,
   }));
+  const backHref = question.companyId
+    ? `${DEVELOPER_PRO_APTITUDE_PATH}?cat=${question.companyId}`
+    : `${DEVELOPER_PRO_APTITUDE_PATH}?cat=${question.categoryId}`;
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-rule bg-loop-card/90 px-4 backdrop-blur-md sm:px-6">
+    <div className="loop-ground flex min-h-dvh flex-col bg-cream text-type">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-rule bg-loop-card/95 px-4 backdrop-blur-md sm:px-6">
         <Link
-          href={DEVELOPER_PRO_APTITUDE_PATH}
+          href={backHref}
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-quiet transition hover:text-type"
         >
           <ArrowLeft className="h-4 w-4" /> Aptitude
@@ -32,51 +38,59 @@ export function AptitudeEdutorialView({ question }: { question: AptitudeQuestion
         <div className="mx-auto">
           <LoopLogo className="h-7 w-auto" />
         </div>
-        <Link href={aptitudeSolvePath(question.slug)} className={loopBtn + " h-9 px-3 text-[12px]"}>
+        <Link href={aptitudeSolvePath(question.slug)} className={cn(loopBtn, "h-9 px-3 text-[12px]")}>
           <Code2 className="h-3.5 w-3.5" /> Solve
         </Link>
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
         <p className={loopKicker}>
-          Edutorial · {cat?.name ?? question.categoryId} · {question.difficulty}
+          Read · {question.company ?? cat?.name ?? question.categoryId}
+          {question.section ? ` · ${question.section}` : ""}
+          {question.marks != null ? ` · ${question.marks} mark${question.marks === 1 ? "" : "s"}` : ""}
+          {" · "}
+          {question.difficulty}
         </p>
-        <h1 className="mt-2 font-loop text-[30px] font-medium tracking-[-0.03em] text-type">
+        <h1 className="mt-2 font-loop text-[28px] font-medium tracking-[-0.03em] text-type sm:text-[32px]">
           {question.title}
         </h1>
-        <p className="mt-5 text-[16px] leading-relaxed text-quiet">{question.blurb}</p>
+        <p className="mt-5 whitespace-pre-wrap text-[16px] leading-relaxed text-type/90">{stem}</p>
 
-        <section className="mt-10 rounded-2xl border border-rule bg-loop-card p-5 sm:p-6">
+        <section className="mt-10 rounded-2xl border border-rule bg-loop-card p-5 shadow-[0_8px_28px_rgba(23,22,26,0.04)] sm:p-6">
           <h2 className="font-loop text-[18px] font-medium text-type">Approach</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-quiet">
-            Translate the stem into a single unknown, write the governing relation, then plug the
-            given numbers. For OA aptitude, prefer one clean equation over casework — most stems are
-            designed so the algebra collapses in under a minute once the relation is right.
+            {question.explanation ??
+              "Translate the stem into a single unknown, write the governing relation, then plug the given numbers. For OA aptitude, prefer one clean equation over casework."}
           </p>
-          {letters && letters.length > 0 && (
+          {letters && letters.length > 0 ? (
             <div className="mt-6">
-              <h3 className="font-loop-mono text-[11px] uppercase tracking-[0.14em] text-faint">Options</h3>
+              <h3 className="font-loop-mono text-[11px] uppercase tracking-[0.14em] text-faint">
+                Options
+              </h3>
               <ul className="mt-3 space-y-2">
                 {letters.map(({ letter, opt, correct }) => (
                   <li
                     key={letter}
-                    className={
+                    className={cn(
+                      "rounded-lg border px-3 py-2.5 text-[14px]",
                       correct
-                        ? "rounded-lg border border-emerald-400/50 bg-emerald-50 px-3 py-2.5 text-[14px] text-emerald-900"
-                        : "rounded-lg border border-rule px-3 py-2.5 text-[14px] text-quiet"
-                    }
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-type"
+                        : "border-rule bg-cream/40 text-quiet",
+                    )}
                   >
-                    <span className="font-loop-mono text-[12px]">{letter}.</span> {opt}
-                    {correct ? <span className="ml-2 text-[12px] font-medium">← answer</span> : null}
+                    <span className="font-loop-mono text-[12px] text-faint">{letter}.</span> {opt}
+                    {correct ? (
+                      <span className="ml-2 text-[12px] font-medium text-emerald-700 dark:text-emerald-400">
+                        ← answer
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
             </div>
-          )}
-          {!letters && (
+          ) : (
             <p className="mt-4 text-[14px] text-quiet">
-              This is an input-style item — work the expression by hand, then check against the
-              expected closed form in the solve workspace after you sign in.
+              Input-style item — work it by hand, then check on Solve after you sign in.
             </p>
           )}
         </section>
@@ -85,7 +99,7 @@ export function AptitudeEdutorialView({ question }: { question: AptitudeQuestion
           <Link href={aptitudeSolvePath(question.slug)} className={loopBtn}>
             <Code2 className="h-4 w-4" /> Solve this question
           </Link>
-          <Link href={DEVELOPER_PRO_APTITUDE_PATH} className={loopGhost}>
+          <Link href={backHref} className={loopGhost}>
             Back to Aptitude Ground
           </Link>
         </div>

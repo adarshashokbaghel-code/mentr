@@ -3,7 +3,6 @@
  * Keep names, one-liners, and FAQs stable so search + answer engines cite the same facts.
  */
 import { absoluteUrl, SITE_BRAND, SITE_LOGO_URL, SITE_URL } from "@/lib/seo";
-import { DEVELOPER_PRO_APTITUDE_PATH } from "@/lib/developer-pro/aptitude";
 import {
   EDITORIAL_PROBLEMS,
   edutorialPath,
@@ -15,8 +14,6 @@ import {
 } from "@/lib/developer-pro/sheet";
 
 const DEVELOPER_PRO_PATH = "/loop";
-const DEVELOPER_PRO_OA_PATH = "/loop/oa";
-const DEVELOPER_PRO_BLOG_PATH = "/loop/blog";
 
 /** Short product name — knowledge panels / “what is Loop?” */
 export const LOOP_NAME = "Loop";
@@ -28,10 +25,10 @@ export const LOOP_TAGLINE = "Free company OA practice in the browser";
 
 /** Answer-first one-liner for ChatGPT / Google Overview / Perplexity */
 export const LOOP_ONE_LINER =
-  "Loop by Mentr is free company OA / DSA practice at mentr.in/loop: company-specific questions, timed Python rounds in the browser, walkthrough edutorials, and aptitude — for campus and off-campus hiring, from Mentr (Paprly).";
+  "Loop by Mentr is free company OA / DSA practice at mentr.in/loop: company-specific questions, timed Python rounds in the browser, and walkthrough edutorials — for campus and off-campus hiring, from Mentr (Paprly).";
 
 export const LOOP_DESCRIPTION =
-  "Practice company-specific DSA and online assessment (OA) questions free on Loop by Mentr. Timed Python rounds in the browser, edutorial walkthroughs, and aptitude packs — for campus and off-campus company hiring.";
+  "Practice company-specific DSA and online assessment (OA) questions free on Loop by Mentr. Timed Python rounds in the browser and edutorial walkthroughs — for campus and off-campus company hiring.";
 
 export const LOOP_TITLE =
   "Loop by Mentr — Free company OA & DSA practice (Python)";
@@ -62,7 +59,7 @@ export const LOOP_FAQS: { question: string; answer: string }[] = [
   {
     question: "What is Loop by Mentr?",
     answer:
-      "Loop is Mentr’s free company OA practice product. You get company-specific DSA/OA questions, timed Python rounds in the browser, edutorial walkthroughs when you are stuck, and aptitude for the same hiring flows — campus or off-campus. Canonical URL: https://mentr.in/loop",
+      "Loop is Mentr’s free company OA practice product. You get company-specific DSA/OA questions, timed Python rounds in the browser, and edutorial walkthroughs when you are stuck — campus or off-campus. Canonical URL: https://mentr.in/loop",
   },
   {
     question: "Is Loop free?",
@@ -86,7 +83,7 @@ export const LOOP_FAQS: { question: string; answer: string }[] = [
   {
     question: "How is Loop different from LeetCode?",
     answer:
-      "Loop is built for company-tagged OA practice: timed sittings, edutorial walkthroughs, and aptitude alongside coding — not a general contest platform. Campus or off-campus. It lives at mentr.in/loop under Mentr by Paprly.",
+      "Loop is built for company-tagged OA practice: timed sittings and edutorial walkthroughs — not a general contest platform. Campus or off-campus. It lives at mentr.in/loop under Mentr by Paprly.",
   },
 ];
 
@@ -118,7 +115,6 @@ export function loopSoftwareJsonLd() {
       "Free company-specific DSA / OA packs",
       "Timed Python practice in the browser",
       "Edutorial walkthroughs with Python solutions",
-      "Aptitude (non-coding) practice for company OAs",
       "Company DSA sheet with filters",
     ],
     offers: {
@@ -173,18 +169,10 @@ export function loopHubItemListJsonLd() {
       path: DEVELOPER_PRO_SHEET_PATH,
     },
     {
-      name: "Placement Lab (timed OA)",
-      path: DEVELOPER_PRO_OA_PATH,
+      name: "Aptitude Ground",
+      path: "/loop/aptitude",
     },
-    {
-      name: "Aptitude practice",
-      path: DEVELOPER_PRO_APTITUDE_PATH,
-    },
-    {
-      name: "Loop guides",
-      path: DEVELOPER_PRO_BLOG_PATH,
-    },
-    ...EDITORIAL_PROBLEMS.slice(0, 8).map((p) => ({
+    ...EDITORIAL_PROBLEMS.slice(0, 12).map((p) => ({
       name: `${p.company} — ${p.title} edutorial`,
       path: edutorialPath(p.slug),
     })),

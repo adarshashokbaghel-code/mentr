@@ -119,7 +119,7 @@ export function SubmitResultDialog({
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2 sm:px-6">
+          <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2 sm:px-6">
             {/* Your code Big-O primary; editorial optimal as reference */}
             <div className="mt-4 rounded-xl border border-rule bg-cobalt-50 px-3 py-3.5 sm:mt-5 sm:px-4 sm:py-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

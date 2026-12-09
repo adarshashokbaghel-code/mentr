@@ -74,17 +74,19 @@ export function SolveTestsDock({
   return (
     <div
       className="flex shrink-0 flex-col border-t border-white/10 bg-[#0c0e12]"
-      style={{ height: collapsed ? 40 : height }}
+      style={{ height: collapsed ? 36 : height }}
     >
-      <div
-        role="separator"
-        aria-orientation="horizontal"
-        aria-label="Resize test panel"
-        onPointerDown={onResizeStart}
-        className="group flex h-3.5 shrink-0 cursor-row-resize touch-none select-none items-center justify-center hover:bg-white/5 active:bg-white/8"
-      >
-        <GripHorizontal className="h-3.5 w-3.5 text-white/25 transition group-hover:text-white/55" />
-      </div>
+      {!collapsed ? (
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize test panel"
+          onPointerDown={onResizeStart}
+          className="group flex h-3.5 shrink-0 cursor-row-resize touch-none select-none items-center justify-center hover:bg-white/5 active:bg-white/8"
+        >
+          <GripHorizontal className="h-3.5 w-3.5 text-white/25 transition group-hover:text-white/55" />
+        </div>
+      ) : null}
 
       <div className="flex h-9 shrink-0 items-center gap-0.5 border-b border-white/10 px-2">
         {(
@@ -345,7 +347,7 @@ function CaseDetail({
   mode: "preview" | "result";
 }) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+    <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
       <p className="mb-3 font-loop-mono text-[11px] text-white/35">
         {entryLabel}(
         {paramNames.join(", ")})

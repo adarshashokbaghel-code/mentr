@@ -165,7 +165,13 @@ main.edutorial-shell.loop-ground,
 }
 
 .edutorial-section {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: calc(6.25rem + env(safe-area-inset-top));
+}
+
+@media (min-width: 640px) {
+  .edutorial-section {
+    scroll-margin-top: calc(7.25rem + env(safe-area-inset-top));
+  }
 }
 
 .edutorial-section + .edutorial-section {
@@ -331,14 +337,22 @@ main.edutorial-shell.loop-ground,
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  height: 40px;
-  padding: 0 1.15rem;
+  height: 36px;
+  padding: 0 0.9rem;
   background: var(--edu-cobalt);
   color: #fff;
   font-family: var(--font-loop), ui-sans-serif, system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   transition: filter 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .edutorial-btn {
+    height: 40px;
+    padding: 0 1.15rem;
+    font-size: 14px;
+  }
 }
 
 .edutorial-btn:hover {
@@ -380,8 +394,7 @@ main.edutorial-shell.loop-ground,
 }
 
 
-@media (min-width: 768px) {
-/* Dark mode — ink CTA stays high-contrast when --edu-ink flips light */
+/* Dark mode — ink CTA stays high-contrast when --edu-ink flips light (all breakpoints) */
 html[data-loop-theme="dark"] .edutorial-btn--ink {
   background: #f5f2ea;
   color: #121110;
@@ -390,6 +403,4 @@ html[data-loop-theme="dark"] .edutorial-btn--ink {
 html[data-loop-theme="dark"] .edutorial-btn--ghost {
   color: var(--edu-ink);
   border-color: var(--edu-line-strong);
-}
-
 }

@@ -39,6 +39,21 @@
   transition: transform 1.1s var(--ease-out);
 }
 
+/* Never flash the splash on phones / tablets */
+@media (max-width: 1024px) {
+  .devpro-preloader {
+    display: none !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .devpro-preloader.is-leaving {
+    transition-duration: 0.55s;
+  }
+}
+
 .devpro-pl-shader {
   z-index: 0;
   pointer-events: none;

@@ -38,10 +38,11 @@ export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
       ariaLabel: "JavaScript editor",
       find: { addExtraSpaceOnTop: false },
       scrollbar: {
-        verticalScrollbarSize: 0,
-        horizontalScrollbarSize: 0,
-        vertical: "hidden",
-        horizontal: "hidden",
+        verticalScrollbarSize: 10,
+        horizontalScrollbarSize: 10,
+        vertical: "auto",
+        horizontal: "auto",
+        alwaysConsumeMouseWheel: false,
       },
     });
   };
@@ -51,7 +52,10 @@ export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
   }, [onRun]);
 
   return (
-    <div className={cn("relative h-full min-h-[200px] w-full overflow-hidden bg-[#0f1115]", className)}>
+    <div
+      data-lenis-prevent
+      className={cn("relative h-full min-h-[200px] w-full overflow-hidden overscroll-contain bg-[#0f1115]", className)}
+    >
       <Editor
         language="javascript"
         theme="vs-dark"
@@ -69,6 +73,13 @@ export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
           automaticLayout: true,
           wordWrap: "on",
           scrollBeyondLastLine: false,
+          scrollbar: {
+            verticalScrollbarSize: 10,
+            horizontalScrollbarSize: 10,
+            vertical: "auto",
+            horizontal: "auto",
+            alwaysConsumeMouseWheel: false,
+          },
         }}
       />
     </div>

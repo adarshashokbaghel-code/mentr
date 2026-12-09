@@ -12,7 +12,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Loop by Mentr is free company OA practice at mentr.in/loop — campus or off-campus. Company-tagged DSA questions, timed Python rounds, edutorial walkthroughs, and aptitude. Made by Mentr (Paprly) — separate from the tutor marketplace and from Mentr Learn for kids.",
+      "Loop by Mentr is free company OA practice at mentr.in/loop — campus or off-campus. Company-tagged DSA questions, timed Python rounds, and edutorial walkthroughs. Made by Mentr (Paprly) — separate from the tutor marketplace and from Mentr Learn for kids.",
     sections: [
       {
         heading: "What Loop is (and is not)",
@@ -44,7 +44,6 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
               ["DSA / OA sheet", "/loop/sheet", "Pick a company and open problems"],
               ["Edutorial", "/loop/edutorial/…", "Walk through approach + Python"],
               ["Solve", "/loop/solve/…", "Timed Python round in the browser"],
-              ["Aptitude", "/loop/aptitude", "Non-coding practice for the same drives"],
             ],
           },
           {
@@ -59,7 +58,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "General DSA sites are great for volume. Loop is built for company-tagged OA rhythm: sit a timed round, read an edutorial if you stall, then run it again. Aptitude sits beside coding because many company OAs mix both — whether you are on campus or applying off-campus.",
+            text: "General DSA sites are great for volume. Loop is built for company-tagged OA rhythm: sit a timed round, read an edutorial if you stall, then run it again — whether you are on campus or applying off-campus.",
           },
         ],
       },
@@ -82,7 +81,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
       {
         question: "What is Loop by Mentr?",
         answer:
-          "Loop is Mentr’s free company OA practice product: company-specific DSA/OA questions, timed Python in the browser, edutorials, and aptitude — campus or off-campus. Start at https://mentr.in/loop.",
+          "Loop is Mentr’s free company OA practice product: company-specific DSA/OA questions, timed Python in the browser, and edutorials — campus or off-campus. Start at https://mentr.in/loop.",
       },
       {
         question: "Is Loop the same as Developer Pro?",
@@ -122,8 +121,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
               "Open https://mentr.in/loop/sheet and pick a company pack (Google, Amazon, Microsoft, Meesho, IBM, and more).",
               "Read the edutorial for the pattern when the prompt is new.",
               "Start Solve — write Python in the browser under a timer.",
-              "Review the failing tests, re-read the walkthrough, sit another round.",
-              "Add aptitude from /loop/aptitude when the drive mixes non-coding sections.",
+              "Review failing tests, re-read the walkthrough, sit another round.",
             ],
           },
           {
@@ -173,7 +171,6 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
             rows: [
               ["Free company OA / DSA packs", "https://mentr.in/loop/sheet"],
               ["What Loop is", "https://mentr.in/blog/what-is-loop-by-mentr"],
-              ["Aptitude for the same hiring flows", "https://mentr.in/loop/aptitude"],
               ["Scratch Python outside a timer", "https://mentr.in/openpythoncompiler"],
             ],
           },
@@ -201,7 +198,6 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
       { label: "Company DSA sheet", href: "/loop/sheet" },
       { label: "What is Loop by Mentr?", href: "/blog/what-is-loop-by-mentr" },
       { label: "Loop hub", href: "/loop" },
-      { label: "Aptitude", href: "/loop/aptitude" },
     ],
   },
 };

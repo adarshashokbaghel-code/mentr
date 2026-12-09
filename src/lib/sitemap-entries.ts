@@ -1,9 +1,6 @@
 import { BLOG_PILLARS, BLOG_POSTS } from "@/lib/blog-posts";
 import { compilerSitemapEntries } from "@/lib/compilers";
 import {
-  DEVELOPER_PRO_APTITUDE_PATH,
-  DEVELOPER_PRO_BLOG_PATH,
-  DEVELOPER_PRO_OA_PATH,
   DEVELOPER_PRO_PATH,
   DEVELOPER_PRO_SHEET_PATH,
   EDITORIAL_PROBLEMS,
@@ -72,10 +69,7 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     entry("/learnpython", 0.95, "weekly"),
     entry(DEVELOPER_PRO_PATH, 0.95, "weekly"),
     entry(DEVELOPER_PRO_SHEET_PATH, 0.93, "weekly"),
-    entry(DEVELOPER_PRO_APTITUDE_PATH, 0.9, "weekly"),
     ...EDITORIAL_PROBLEMS.map((p) => entry(edutorialPath(p.slug), 0.86, "weekly")),
-    entry(DEVELOPER_PRO_OA_PATH, 0.88, "weekly"),
-    entry(DEVELOPER_PRO_BLOG_PATH, 0.85, "weekly"),
     entry("/playleetcode", 0.85, "weekly"),
     entry("/for-faculty", 0.9, "weekly"),
     entry("/online-tutor-jobs", 0.9, "weekly"),

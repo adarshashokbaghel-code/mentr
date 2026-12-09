@@ -1,6 +1,18 @@
 /** Loop segment [02] — Aptitude Ground (non-coding MCQ / input questions). */
 
+import {
+  APTITUDE_COMPANY_PACKS,
+  DELOITTE_APTITUDE_QUESTIONS,
+  ORACLE_APTITUDE_QUESTIONS,
+} from "@/lib/developer-pro/aptitude-company";
 import { DEVELOPER_PRO_SHEET_PATH } from "@/lib/developer-pro/sheet";
+
+export { APTITUDE_COMPANY_PACKS } from "@/lib/developer-pro/aptitude-company";
+
+const COMPANY_APTITUDE_QUESTIONS = [
+  ...DELOITTE_APTITUDE_QUESTIONS,
+  ...ORACLE_APTITUDE_QUESTIONS,
+];
 
 export const DEVELOPER_PRO_APTITUDE_PATH = "/loop/aptitude";
 export const DEVELOPER_PRO_APTITUDE_SOLVE_BASE = "/loop/aptitude/solve";
@@ -28,49 +40,18 @@ export type AptitudeQuestion = {
   difficulty: AptitudeDifficulty;
   kind: AptitudeKind;
   blurb: string;
-  /** Stub until MCQ judge ships. */
+  /** Full stem shown on Solve / Read (falls back to blurb). */
+  stem?: string;
   options?: string[];
-  /** Index into options when kind is mcq — never shown in stub listing. */
   answerIndex?: number;
+  explanation?: string;
+  companyId?: string;
+  company?: string;
+  section?: string;
+  marks?: number;
 };
 
-export const APTITUDE_CATEGORIES: AptitudeCategory[] = [
-  {
-    id: "math",
-    name: "Mathematical Ability",
-    index: "01",
-    focus: "Arithmetic · algebra · DI · probability",
-    questionCount: 4,
-    status: "open",
-  },
-  {
-    id: "logical",
-    name: "Logical Reasoning",
-    index: "02",
-    focus: "Puzzles · seating · pseudocode tracing",
-    questionCount: 3,
-    status: "open",
-  },
-  {
-    id: "verbal",
-    name: "Verbal Aptitude",
-    index: "03",
-    focus: "RC · tone · inference · vocabulary",
-    questionCount: 2,
-    status: "open",
-  },
-  {
-    id: "company-apt",
-    name: "Company aptitude packs",
-    index: "04",
-    focus: "Service & product OA non-coding sets",
-    questionCount: 0,
-    status: "building",
-  },
-];
-
-/** Seed questions for UI — judge + edutorial wired later. */
-export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
+const TOPIC_QUESTIONS: AptitudeQuestion[] = [
   {
     id: "apt-ratio-mixture",
     number: 1,
@@ -80,9 +61,12 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Ratios", "Mixtures"],
     difficulty: "Easy",
     kind: "mcq",
+    marks: 1,
     blurb: "Two solutions mixed in a fixed ratio — find the resulting concentration.",
+    stem: "A 20% acid solution is mixed with a 40% acid solution in the ratio 1 : 1. What is the concentration of the resulting mixture?",
     options: ["24%", "28%", "30%", "32%"],
     answerIndex: 2,
+    explanation: "Equal volumes → average of 20% and 40% = 30%.",
   },
   {
     id: "apt-time-work",
@@ -93,9 +77,12 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Time & Work", "Pipes"],
     difficulty: "Medium",
     kind: "mcq",
-    blurb: "Two pipes fill a tank; a third empties. Net time to fill from empty.",
+    marks: 1,
+    blurb: "Two pipes fill a tank; a leak empties. Net time to fill from empty.",
+    stem: "Pipe A fills a tank in 10 hours, pipe B fills it in 15 hours, and a leak empties it in 30 hours. If A, B and the leak work together from empty, how long to fill the tank?",
     options: ["6 h", "7.5 h", "8 h", "9 h"],
     answerIndex: 1,
+    explanation: "Net rate = 1/10 + 1/15 − 1/30 = 4/30 = 2/15 → time = 15/2 = 7.5 h.",
   },
   {
     id: "apt-quadratic-roots",
@@ -106,7 +93,10 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Algebra", "Quadratics"],
     difficulty: "Easy",
     kind: "input",
+    marks: 1,
     blurb: "Given sum and product of roots, recover the monic quadratic.",
+    stem: "The sum of the roots of a monic quadratic is 5 and the product is 6. Write the quadratic as x^2 - (sum)x + (product) with no spaces.",
+    explanation: "x^2 - 5x + 6.",
   },
   {
     id: "apt-di-table",
@@ -117,22 +107,28 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Data Interpretation", "Percentages"],
     difficulty: "Hard",
     kind: "mcq",
+    marks: 1,
     blurb: "Read a yearly sales table and compute the sharpest YoY swing.",
+    stem: "Sales (₹ crore): 2019 = 50, 2020 = 61, 2021 = 50, 2022 = 63.5. Which year-on-year percent change has the largest absolute value?",
     options: ["12%", "18%", "22%", "27%"],
-    answerIndex: 2,
+    answerIndex: 3,
+    explanation: "50→61 = +22%; 61→50 ≈ −18%; 50→63.5 = +27%. Largest |change| = 27%.",
   },
   {
     id: "apt-seating-linear",
     number: 5,
-    title: "Linear Seating — Who Faces North",
+    title: "Linear Seating — Extreme Left",
     slug: "linear-seating-who-faces-north",
     categoryId: "logical",
     tags: ["Seating", "Directions"],
     difficulty: "Medium",
     kind: "mcq",
-    blurb: "Eight people in a row with facing constraints — identify one person.",
+    marks: 1,
+    blurb: "Row seating with facing North — who sits at the extreme left?",
+    stem: "Eight people A–H sit in a single row facing North. C sits at the extreme left end. Only two people sit between C and A. B sits second to the right of A. Who sits at the extreme left end?",
     options: ["A", "C", "E", "G"],
     answerIndex: 1,
+    explanation: "The stem places C at the extreme left end.",
   },
   {
     id: "apt-blood-relation",
@@ -143,9 +139,12 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Blood Relations"],
     difficulty: "Easy",
     kind: "mcq",
+    marks: 1,
     blurb: "Short family puzzle — pick the correct relation.",
+    stem: "Pointing to a photograph, Rahul said, “He is the son of the only son of my grandfather.” How is the person in the photograph related to Rahul (assuming Rahul is not pointing at himself)?",
     options: ["Uncle", "Brother", "Cousin", "Nephew"],
-    answerIndex: 0,
+    answerIndex: 1,
+    explanation: "Only son of grandfather = Rahul’s father; that father’s other son = Rahul’s brother.",
   },
   {
     id: "apt-pseudocode-loop",
@@ -156,7 +155,10 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Pseudocode", "Loops"],
     difficulty: "Hard",
     kind: "input",
+    marks: 1,
     blurb: "Language-agnostic nested loop — emit the printed sequence.",
+    stem: "Trace this pseudocode and write the digits printed in order with no spaces:\nfor i = 1 to 3:\n  for j = 1 to i:\n    print j",
+    explanation: "Prints 1, then 1 2, then 1 2 3 → 112123.",
   },
   {
     id: "apt-rc-tone",
@@ -167,9 +169,12 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Reading Comprehension", "Tone"],
     difficulty: "Medium",
     kind: "mcq",
+    marks: 1,
     blurb: "Short campus-essay passage — choose the closest tone label.",
+    stem: "“Campus placements have improved, though unevenly across branches. The numbers invite hope, yet departments that lagged last year still need deliberate support before we call the trend a turnaround.” The author’s tone is closest to:",
     options: ["Cynical", "Cautiously optimistic", "Neutral reportage", "Satirical"],
     answerIndex: 1,
+    explanation: "Hope plus a caution about uneven progress = cautiously optimistic.",
   },
   {
     id: "apt-inference",
@@ -180,10 +185,56 @@ export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
     tags: ["Inference", "Critical Reasoning"],
     difficulty: "Hard",
     kind: "mcq",
+    marks: 1,
     blurb: "Given a short stem, pick the statement that must follow.",
+    stem: "All Loop mentors who teach aptitude also teach DSA. Meera teaches aptitude on Loop.\nWhich must be true?\nA: Meera teaches DSA.\nB: Meera does not teach DSA.",
     options: ["A only", "B only", "Both", "Neither"],
     answerIndex: 0,
+    explanation: "Universal rule + Meera teaches aptitude → Meera teaches DSA. A only.",
   },
+];
+
+export const APTITUDE_CATEGORIES: AptitudeCategory[] = [
+  {
+    id: "math",
+    name: "Mathematical Ability",
+    index: "01",
+    focus: "Arithmetic · algebra · DI · probability",
+    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "math").length,
+    status: "open",
+  },
+  {
+    id: "logical",
+    name: "Logical Reasoning",
+    index: "02",
+    focus: "Puzzles · seating · pseudocode tracing",
+    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "logical").length,
+    status: "open",
+  },
+  {
+    id: "verbal",
+    name: "Verbal Aptitude",
+    index: "03",
+    focus: "RC · tone · inference · vocabulary",
+    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "verbal").length,
+    status: "open",
+  },
+  {
+    id: "company-apt",
+    name: "Company aptitude packs",
+    index: "04",
+    focus: "Deloitte HirePro · Oracle technical MCQ",
+    questionCount: COMPANY_APTITUDE_QUESTIONS.length,
+    status: "open",
+  },
+];
+
+export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
+  ...TOPIC_QUESTIONS,
+  ...COMPANY_APTITUDE_QUESTIONS.map((q, i) => ({
+    ...q,
+    number: TOPIC_QUESTIONS.length + i + 1,
+  })),
 ];
 
 export const LOOP_SEGMENTS = [
@@ -199,7 +250,7 @@ export const LOOP_SEGMENTS = [
     index: "02",
     id: "aptitude",
     title: "Aptitude Ground",
-    status: "building" as const,
+    status: "live" as const,
     href: DEVELOPER_PRO_APTITUDE_PATH,
     blurb: "Math · logical · verbal · company aptitude",
   },
@@ -243,4 +294,16 @@ export function aptitudeSolvePath(slug: string) {
 
 export function aptitudeEdutorialPath(slug: string) {
   return `${DEVELOPER_PRO_APTITUDE_EDUTORIAL_BASE}/${slug}`;
+}
+
+export function aptitudeStem(q: AptitudeQuestion) {
+  return q.stem?.trim() || q.blurb;
+}
+
+export function questionsForCompany(companyId: string) {
+  return APTITUDE_QUESTIONS.filter((q) => q.companyId === companyId);
+}
+
+export function aptitudeCompanyPackById(id: string) {
+  return APTITUDE_COMPANY_PACKS.find((p) => p.id === id);
 }
