@@ -98,7 +98,7 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "We built mentr.in/openpythoncompiler for daily practice: Monaco editor, folders, share links, zip import/export, Visualize for debugging loops, and real CPython 3.14 via Pyodide. Packages such as numpy load when you import them. Each run is capped at 15 seconds so an infinite loop cannot freeze the tab — waiting on input() does not eat that budget.",
+            text: "We built mentr.in/openpythoncompiler for daily practice and light data work: Monaco editor, folders, CSV upload under data/, share links, zip import/export, Visualize for debugging loops, Colab-style matplotlib figures in Output, and real CPython 3.14 via Pyodide. Packages such as numpy, pandas, and sklearn load when you import them. Default runs stop at 15 seconds; Power mode allows up to 2 minutes. Waiting on input() does not eat that budget.",
           },
           {
             type: "code",

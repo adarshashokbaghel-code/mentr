@@ -134,7 +134,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
       },
       {
         question: "Why did my program stop after 15 seconds?",
-        answer: "Each run has a 15-second limit so an infinite loop can't freeze the page. Time spent waiting for your input() answer doesn't count.",
+        answer: "Default runs stop at 15 seconds so an infinite loop can't freeze the page. Power mode allows up to 2 minutes for data and ML. Time spent waiting for your input() answer doesn't count.",
       },
     ],
     relatedLinks: related([{ label: "Python compiler with input()", href: "/blog/online-python-compiler-with-input" }]),
@@ -387,7 +387,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
               ["Phone layout", "Code / Input / Output tabs, bottom Run bar"],
               ["Python version", "3.14.2 (CPython via Pyodide)"],
               ["Saving", "Autosave in this browser, download main.py, open .py up to 200 KB"],
-              ["Loop protection", "Stop button, 15-second limit, 200,000-character output cap"],
+              ["Loop protection", "Stop button, 15s default / 120s Power, output caps; matplotlib figures in Output"],
               ["Libraries", "357 Pyodide packages incl. numpy, pandas; no pip, tkinter or turtle"],
             ],
           },

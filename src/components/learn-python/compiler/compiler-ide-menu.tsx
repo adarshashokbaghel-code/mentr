@@ -1,16 +1,20 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import type { CompilerTemplate } from "@/components/learn-python/compiler/templates";
 import {
   Check,
   ChevronDown,
   Copy,
   Download,
+  FileSpreadsheet,
   FileUp,
   FolderArchive,
   Link2,
   Loader2,
+  Sparkles,
   Upload,
+  FlaskConical,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -52,7 +56,7 @@ function Menu({
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-[12.5px] font-medium transition",
+          "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
           open && (light ? "bg-black/[0.08]" : "bg-white/12 text-white"),
         )}
@@ -64,7 +68,7 @@ function Menu({
       {open ? (
         <div
           className={cn(
-            "absolute top-[calc(100%+4px)] z-[120] min-w-[200px] overflow-hidden rounded-sm border py-0.5 shadow-lg",
+            "absolute top-[calc(100%+6px)] z-[120] min-w-[200px] overflow-hidden rounded-lg border py-1 shadow-lg",
             align === "right" ? "right-0" : "left-0",
             light ? "border-hairline bg-white text-ink" : "border-white/10 bg-[#15202c] text-white",
           )}
@@ -109,6 +113,7 @@ function Item({
 export function CompilerIdeMenu({
   light,
   onOpenFile,
+  onUploadData,
   onDownloadFile,
   onDownloadZip,
   onImportZip,
@@ -117,9 +122,14 @@ export function CompilerIdeMenu({
   sharing,
   copied,
   sharedUrl,
+  templates,
+  onApplyTemplate,
+  onLoadScientificStack,
+  loadingStack,
 }: {
   light: boolean;
   onOpenFile: () => void;
+  onUploadData?: () => void;
   onDownloadFile: () => void;
   onDownloadZip: () => void;
   onImportZip: () => void;
@@ -128,9 +138,37 @@ export function CompilerIdeMenu({
   sharing?: boolean;
   copied?: boolean;
   sharedUrl?: string | null;
+  templates?: CompilerTemplate[];
+  onApplyTemplate?: (template: CompilerTemplate) => void;
+  onLoadScientificStack?: () => void;
+  loadingStack?: boolean;
 }) {
   return (
     <div className="flex items-center gap-1">
+      {templates && templates.length > 0 && onApplyTemplate ? (
+        <Menu light={light} label="Examples" icon={<Sparkles className="h-3.5 w-3.5 opacity-70" />} align="left">
+          <p className={cn("px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide", light ? "text-muted" : "text-white/40")}>
+            Basics
+          </p>
+          {templates
+            .filter((t) => !["plot", "pandas-plot", "sklearn"].includes(t.id))
+            .map((t) => (
+              <Item key={t.id} light={light} onClick={() => onApplyTemplate(t)}>
+                {t.label}
+              </Item>
+            ))}
+          <p className={cn("px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide", light ? "text-muted" : "text-white/40")}>
+            Plots & ML — how to
+          </p>
+          {templates
+            .filter((t) => ["plot", "pandas-plot", "sklearn"].includes(t.id))
+            .map((t) => (
+              <Item key={t.id} light={light} onClick={() => onApplyTemplate(t)}>
+                {t.label}
+              </Item>
+            ))}
+        </Menu>
+      ) : null}
       <Menu
         light={light}
         label="File"
@@ -139,6 +177,11 @@ export function CompilerIdeMenu({
         <Item light={light} icon={<Upload className="h-3.5 w-3.5 opacity-70" />} onClick={onOpenFile}>
           Open .py
         </Item>
+        {onUploadData ? (
+          <Item light={light} icon={<FileSpreadsheet className="h-3.5 w-3.5 opacity-70" />} onClick={onUploadData}>
+            Upload data (CSV…)
+          </Item>
+        ) : null}
         <Item light={light} icon={<Download className="h-3.5 w-3.5 opacity-70" />} onClick={onDownloadFile}>
           Download .py
         </Item>
@@ -148,6 +191,16 @@ export function CompilerIdeMenu({
         <Item light={light} icon={<FolderArchive className="h-3.5 w-3.5 opacity-70" />} onClick={onDownloadZip}>
           Export zip
         </Item>
+        {onLoadScientificStack ? (
+          <Item
+            light={light}
+            icon={loadingStack ? <Loader2 className="h-3.5 w-3.5 animate-spin opacity-70" /> : <FlaskConical className="h-3.5 w-3.5 opacity-70" />}
+            onClick={onLoadScientificStack}
+            disabled={loadingStack}
+          >
+            Load scientific stack
+          </Item>
+        ) : null}
         <Item
           light={light}
           icon={copied ? <Check className="h-3.5 w-3.5 text-[#2f9e6e]" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
@@ -162,7 +215,7 @@ export function CompilerIdeMenu({
         disabled={sharing}
         title={sharedUrl || "Share link"}
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[12.5px] font-medium transition disabled:opacity-60",
+          "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition disabled:opacity-60",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
         )}
       >

@@ -13,12 +13,16 @@ export function CompilerSeoBar({ def }: { def: CompilerDef }) {
       Run {def.runtime.version} in your browser — no sign-up, no server run.
       <span className="hidden sm:inline">
         {" "}
-        <Link href="#about" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
-          Features & FAQ
+        <Link href="#templates" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
+          Examples & plots
         </Link>
         {" · "}
-        <Link href="/blog/free-python-compiler" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
-          Full guide
+        <Link href={`${def.path}/errors`} className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
+          Error guides
+        </Link>
+        {" · "}
+        <Link href="#about" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">
+          Features & FAQ
         </Link>
       </span>
     </nav>
