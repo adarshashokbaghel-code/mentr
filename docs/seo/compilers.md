@@ -28,7 +28,9 @@ The compiler page = full-screen tool in the first viewport (`#compiler`), then a
 
 ### How-it-works `/openpythoncompiler/how-it-works`
 
-how online python compiler works · browser based python compiler · pyodide architecture · python webassembly · pyodide input sharedarraybuffer · web worker python · build an online compiler
+how online python compiler works · browser based python compiler · pyodide architecture · python webassembly · matplotlib in browser pyodide · browser python power mode · pyodide input sharedarraybuffer · web worker python · build an online compiler
+
+Architecture article covers: Workers, Monaco, folders + `data/` CSV upload, Colab-style figure capture (Agg → PNG), Power mode (15s / 120s), scientific stack prefetch, share, Visualize, honest limits.
 
 ### Blog cluster (pillar: for-students, all CTA → compiler)
 
@@ -40,14 +42,25 @@ how online python compiler works · browser based python compiler · pyodide arc
 | python-compiler-for-mobile | python compiler for mobile | commercial | mid |
 | best-free-online-python-compiler-for-beginners | best free online python compiler for beginners | commercial | bottom |
 
+### Error guides (shipped)
+
+| URL | Target keyword |
+| --- | --- |
+| `/openpythoncompiler/errors` | python error guides hub |
+| `/openpythoncompiler/errors/eoferror` | python eoferror eof when reading a line |
+| `/openpythoncompiler/errors/indentationerror` | python indentationerror fix |
+| `/openpythoncompiler/errors/nameerror` | python nameerror name is not defined |
+| `/openpythoncompiler/errors/syntaxerror` | python syntaxerror fix |
+| `/openpythoncompiler/errors/typeerror` | python typeerror fix |
+| `/openpythoncompiler/errors/zerodivisionerror` | python zerodivisionerror fix |
+
+Deep links: `?template=<id>` and `?error=<slug>&fix=broken|fixed` load examples into `#compiler`. Gallery lives at `#templates`.
+
 ### Next posts to write (backlog)
 
 | Target keyword | Angle |
 | --- | --- |
 | python compiler for android | Android-only walkthrough, add-to-home-screen |
-| online python compiler with numpy | numpy/pandas in the browser, what loads, examples |
-| python eoferror eof when reading a line | Fix guide; why online compilers raise it |
-| python indentationerror fix | Beginner error guide with runnable examples |
 | python projects for beginners online | 10 projects runnable in the compiler (link Final Challenge) |
 | python practice questions online | Link course practice + compiler |
 

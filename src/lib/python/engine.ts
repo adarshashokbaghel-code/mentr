@@ -11,9 +11,9 @@ import {
   INPUT_BUFFER_BYTES,
   INPUT_HEADER_BYTES,
   type FromWorker,
-  type OutputStream,
   type ToWorker,
   type WorkerError,
+  type WorkerOutputChunk,
   type WorkerWorkspaceFile,
 } from "@/lib/python/protocol";
 import type { TutorResult } from "@/lib/python/trace";
@@ -31,7 +31,7 @@ export type RuntimeState = {
   error: string | null;
 };
 
-export type OutputChunk = { stream: OutputStream; text: string };
+export type OutputChunk = WorkerOutputChunk;
 
 export type RunStatus = "ok" | "error" | "timeout" | "stopped" | "load-failed";
 
@@ -53,6 +53,8 @@ export type RunOptions = {
   /** Lines fed to input(), one per line. */
   stdin?: string;
   timeoutMs?: number;
+  /** Cap for text output (figures are separate). Defaults to MAX_OUTPUT_CHARS. */
+  maxOutput?: number;
   /** Install third-party packages (numpy, …) imported by the code before running. */
   packages?: boolean;
   onOutput?: (chunk: OutputChunk) => void;
@@ -134,11 +136,17 @@ function writeInputLine(buffer: SharedArrayBuffer, line: string | null) {
  * One shared Python runtime per tab. Code runs in a Web Worker so the page never freezes;
  * a stuck program is stopped by terminating the worker, then a fresh one warms up from cache.
  */
+type PendingPackages = {
+  id: number;
+  resolve: (r: { ok: true } | { ok: false; error: string }) => void;
+};
+
 export class PythonEngine {
   private worker: Worker | null = null;
   private ready: Promise<void> | null = null;
   private active: Active | null = null;
   private tracing: PendingTrace | null = null;
+  private packageLoad: PendingPackages | null = null;
   private nextId = 1;
   private state: RuntimeState = INITIAL;
   private listeners = new Set<() => void>();
@@ -214,7 +222,7 @@ export class PythonEngine {
         reject(new Error(msg.message));
         return;
       case "status":
-        if (this.active?.id === msg.id) this.set({ detail: msg.message });
+        if (this.active?.id === msg.id || this.packageLoad?.id === msg.id) this.set({ detail: msg.message });
         return;
       case "started":
         if (this.active?.id === msg.id) {
@@ -247,6 +255,21 @@ export class PythonEngine {
           this.tracing.onOutput?.({ stream: msg.stream, text: msg.text });
         }
         return;
+      case "figure":
+        if (this.active?.id === msg.id) {
+          const chunk: OutputChunk = { stream: "figure", text: "", mime: msg.mime, data: msg.data };
+          this.active.output.push(chunk);
+          this.active.opts.onOutput?.(chunk);
+        }
+        return;
+      case "packages-done": {
+        const pending = this.packageLoad;
+        if (!pending || pending.id !== msg.id) return;
+        this.packageLoad = null;
+        this.set({ phase: "ready", detail: null });
+        pending.resolve(msg.ok ? { ok: true } : { ok: false, error: msg.error || "Could not load packages" });
+        return;
+      }
       case "done": {
         const a = this.active;
         if (!a || a.id !== msg.id) return;
@@ -358,11 +381,31 @@ export class PythonEngine {
         code,
         stdin: opts.stdin ?? "",
         packages: Boolean(opts.packages),
-        maxOutput: MAX_OUTPUT_CHARS,
+        maxOutput: opts.maxOutput ?? MAX_OUTPUT_CHARS,
         inputBuffer,
         files: opts.files,
         filename: opts.filename,
       });
+    });
+  }
+
+  /** Prefetch named Pyodide packages (e.g. scientific stack) without running user code. */
+  async loadPackages(names: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+    if (this.active) this.abort("stopped");
+    this.cancelTrace("Cancelled");
+    try {
+      await this.preload();
+    } catch {
+      return { ok: false, error: this.state.error ?? "Couldn't load Python." };
+    }
+    if (this.state.phase === "error" || !this.worker) {
+      return { ok: false, error: this.state.error ?? "Couldn't load Python." };
+    }
+    return new Promise((resolve) => {
+      const id = this.nextId++;
+      this.packageLoad = { id, resolve };
+      this.set({ phase: "running", detail: "Loading packages" });
+      this.send({ type: "load-packages", id, names });
     });
   }
 

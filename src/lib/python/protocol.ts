@@ -2,7 +2,15 @@ import type { TutorResult } from "@/lib/python/trace";
 
 /** Message contract with public/py-worker.js. */
 
-export type OutputStream = "stdout" | "stderr" | "stdin";
+export type OutputStream = "stdout" | "stderr" | "stdin" | "figure";
+
+/** Text stream chunk, or a PNG figure (`stream: "figure"`, base64 in `data`). */
+export type WorkerOutputChunk = {
+  stream: OutputStream;
+  text: string;
+  mime?: "image/png";
+  data?: string;
+};
 
 export type WorkerError = {
   /** Exception class, e.g. "NameError". */
@@ -41,7 +49,8 @@ export type ToWorker =
       inputBuffer?: SharedArrayBuffer;
       files?: WorkerWorkspaceFile[];
       filename?: string;
-    };
+    }
+  | { type: "load-packages"; id: number; names: string[] };
 
 /**
  * Shared input buffer layout: Int32 [0] = flag (0 waiting, 1 answered), Int32 [1] = byte length (-1 = end of input),
@@ -60,6 +69,8 @@ export type FromWorker =
   | { type: "started"; id: number }
   | { type: "input-request"; id: number }
   | { type: "output"; id: number; stream: OutputStream; text: string }
+  | { type: "figure"; id: number; mime: "image/png"; data: string }
   | { type: "done"; id: number; ok: boolean; error: WorkerError | null; durationMs: number; truncated: boolean }
   | { type: "trace"; id: number; ok: true; data: TutorResult }
-  | { type: "trace"; id: number; ok: false; error: string };
+  | { type: "trace"; id: number; ok: false; error: string }
+  | { type: "packages-done"; id: number; ok: boolean; error?: string };

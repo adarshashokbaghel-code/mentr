@@ -99,6 +99,22 @@ export async function pickPythonFile(): Promise<{ name: string; content: string 
   return { name: file.name.replace(/\\/g, "/").split("/").pop() || "main.py", content };
 }
 
+const DATA_MAX_CHARS = 1_500_000;
+
+/** CSV / TSV / JSON / text for the compiler data/ folder (mounted into Pyodide FS). */
+export async function pickDataFile(): Promise<{ name: string; content: string } | null> {
+  const file = await pickFile(".csv,.tsv,.json,.txt,text/csv,application/json,text/plain,text/tab-separated-values");
+  if (!file) return null;
+  const rawName = file.name.replace(/\\/g, "/").split("/").pop() || "data.csv";
+  const safe = rawName.replace(/[^A-Za-z0-9._-]/g, "_");
+  if (!/^[A-Za-z_][A-Za-z0-9._-]{0,48}$/.test(safe)) return null;
+  if (file.size > DATA_MAX_CHARS) {
+    throw new Error("Data file is too large (max about 1.5 MB).");
+  }
+  const content = await file.text();
+  return { name: safe, content: content.slice(0, DATA_MAX_CHARS) };
+}
+
 export function pickZipFile(): Promise<File | null> {
   return pickFile(".zip,application/zip");
 }

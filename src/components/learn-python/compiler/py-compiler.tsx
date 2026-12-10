@@ -13,12 +13,25 @@ import {
   downloadTextFile,
   downloadWorkspaceZip,
   entriesFromZip,
+  pickDataFile,
   pickPythonFile,
   pickZipFile,
 } from "@/components/learn-python/compiler/workspace-io";
 import { usePyCompiler } from "@/components/learn-python/compiler/compiler-provider";
+import {
+  GALLERY_TEMPLATES,
+  getCompilerTemplate,
+  type CompilerTemplate,
+} from "@/components/learn-python/compiler/templates";
 import { pythonShareApi, type PythonSharePayload } from "@/lib/api";
-import { COMPILER_TIMEOUT_MS, MAX_OUTPUT_CHARS } from "@/lib/python/config";
+import { getPythonErrorGuide } from "@/lib/compilers/python-errors";
+import {
+  COMPILER_POWER_MAX_OUTPUT_CHARS,
+  COMPILER_POWER_TIMEOUT_MS,
+  COMPILER_TIMEOUT_MS,
+  MAX_OUTPUT_CHARS,
+  SCIENTIFIC_PACKAGES,
+} from "@/lib/python/config";
 import { trackPythonRun } from "@/lib/python-compiler-track";
 import type { TraceStep } from "@/lib/python/trace";
 import { getPythonEngine, supportsInteractiveInput, type OutputChunk, type RunResult } from "@/lib/python/engine";
@@ -28,6 +41,7 @@ import {
   ChevronDown,
   Eraser,
   Keyboard,
+  Link2,
   Loader2,
   Play,
   FolderPlus,
@@ -36,6 +50,9 @@ import {
   Sun,
   Terminal,
   Workflow,
+  X,
+  Zap,
+  Download,
 } from "lucide-react";
 import {
   createContext,
@@ -55,7 +72,15 @@ type Tab = "code" | "files" | "input" | "output";
 const USES_INPUT = /\binput\s*\(/;
 const SPLIT_KEY = "mentr:pycompiler:split";
 const THEME_KEY = "mentr:pycompiler:theme";
+const SHARE_PROMPT_KEY = "mentr:pycompiler:share-prompt-dismissed";
+const POWER_KEY = "mentr:pycompiler:power";
 const DEFAULT_SPLIT = 55;
+
+export type CompilerDeepLink = {
+  template?: string;
+  error?: string;
+  fix?: "broken" | "fixed";
+};
 
 const CompilerLightContext = createContext(false);
 
@@ -64,9 +89,86 @@ function useCompilerLight() {
 }
 
 function mergeChunk(list: OutputChunk[], chunk: OutputChunk): OutputChunk[] {
+  if (chunk.stream === "figure") return [...list, chunk];
   const last = list[list.length - 1];
-  if (last && last.stream === chunk.stream) return [...list.slice(0, -1), { ...last, text: last.text + chunk.text }];
+  if (last && last.stream !== "figure" && last.stream === chunk.stream) {
+    return [...list.slice(0, -1), { stream: chunk.stream, text: last.text + chunk.text }];
+  }
   return [...list, chunk];
+}
+
+function downloadFigurePng(data: string, index: number) {
+  const a = document.createElement("a");
+  a.href = `data:image/png;base64,${data}`;
+  a.download = `figure-${index}.png`;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function FigurePanel({ data, index, light }: { data: string; index: number; light: boolean }) {
+  return (
+    <figure className="group relative my-2 block max-w-[min(100%,640px)] font-sans">
+      <button
+        type="button"
+        onClick={() => downloadFigurePng(data, index)}
+        title="Download PNG"
+        className={cn(
+          "absolute right-0 top-0 z-10 inline-flex h-6 items-center gap-1 px-1.5 text-[10px] font-medium opacity-0 transition group-hover:opacity-100",
+          light ? "text-[#5a6b7d] hover:text-ink" : "text-white/45 hover:text-white/80",
+        )}
+      >
+        <Download className="h-3 w-3" /> PNG
+      </button>
+      {/* eslint-disable-next-line @next/next/no-img-element -- runtime base64 from matplotlib */}
+      <img
+        src={`data:image/png;base64,${data}`}
+        alt={`Figure ${index}`}
+        className={cn(
+          "h-auto w-full object-contain",
+          /* Transparent PNG sits in the stream — no white paper card */
+          light ? "mix-blend-multiply" : "invert hue-rotate-180",
+        )}
+      />
+    </figure>
+  );
+}
+
+function OutputChunksView({
+  chunks,
+  awaitingInput,
+  onSubmitInput,
+}: {
+  chunks: OutputChunk[];
+  awaitingInput?: boolean;
+  onSubmitInput?: (line: string | null) => void;
+}) {
+  const light = useCompilerLight();
+  let figureIndex = 0;
+
+  return (
+    <div className="text-[13.5px] leading-[1.65]">
+      {chunks.map((c, i) => {
+        if (c.stream === "figure" && c.data) {
+          figureIndex += 1;
+          return <FigurePanel key={i} data={c.data} index={figureIndex} light={light} />;
+        }
+        return (
+          <span
+            key={i}
+            className={cn(
+              "whitespace-pre-wrap break-words font-mono",
+              c.stream === "stderr" ? "py-out-err" : c.stream === "stdin" ? "py-out-in" : "py-out-out",
+            )}
+          >
+            {c.text}
+          </span>
+        );
+      })}
+      {awaitingInput && onSubmitInput ? <ConsoleInput onSubmit={onSubmitInput} /> : null}
+    </div>
+  );
 }
 
 function workspaceSnapshot(entries: PythonFileEntry[], activePath: string, code: string) {
@@ -96,12 +198,14 @@ export function PyCompiler({
   surface = "lms",
   initialShare = null,
   readOnly = false,
+  deepLink = null,
 }: {
   homeHref?: string;
   homeLabel?: string;
   surface?: "open" | "lms";
   initialShare?: PythonSharePayload | null;
   readOnly?: boolean;
+  deepLink?: CompilerDeepLink | null;
 } = {}) {
   const { user, loading: authLoading } = useAuth();
   const cloudFiles = user?.role === "parent" || user?.role === "faculty";
@@ -116,9 +220,11 @@ export function PyCompiler({
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [sharedUrl, setSharedUrl] = useState<string | null>(null);
+  const [sharePrompt, setSharePrompt] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [locked, setLocked] = useState(Boolean(readOnly && initialShare));
   const shareBootstrapped = useRef(false);
+  const deepLinkApplied = useRef(false);
   const skipActiveLoad = useRef(false);
   const afterAuth = useRef<"demo" | "folder" | null>(null);
   const showTree = files.enabled && filesOpen;
@@ -150,10 +256,13 @@ export function PyCompiler({
   const [split, setSplit] = useState(readSplit);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const light = theme === "light";
+  const [powerMode, setPowerMode] = useState(false);
+  const [loadingStack, setLoadingStack] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(THEME_KEY);
     if (saved === "dark" || saved === "light") setTheme(saved);
+    setPowerMode(window.localStorage.getItem(POWER_KEY) === "1");
   }, []);
 
   function toggleTheme() {
@@ -162,6 +271,28 @@ export function PyCompiler({
       window.localStorage.setItem(THEME_KEY, next);
       return next;
     });
+  }
+
+  function togglePowerMode() {
+    setPowerMode((current) => {
+      const next = !current;
+      window.localStorage.setItem(POWER_KEY, next ? "1" : "0");
+      flash(next ? "Power mode on — longer runs for data & ML" : "Power mode off");
+      return next;
+    });
+  }
+
+  async function loadScientificStack() {
+    if (loadingStack || running) return;
+    setLoadingStack(true);
+    setTab("output");
+    try {
+      const r = await getPythonEngine().loadPackages([...SCIENTIFIC_PACKAGES]);
+      if (r.ok) flash("Scientific stack ready (numpy, pandas, matplotlib, scipy, sklearn)");
+      else flash(r.error);
+    } finally {
+      setLoadingStack(false);
+    }
   }
   const outputRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -194,6 +325,39 @@ export function PyCompiler({
   function flash(message: string) {
     setToast(message);
     window.setTimeout(() => setToast(null), 2400);
+  }
+
+  function dismissSharePrompt() {
+    setSharePrompt(false);
+    try {
+      window.sessionStorage.setItem(SHARE_PROMPT_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }
+
+  function applyTemplate(template: CompilerTemplate) {
+    if (locked) return;
+    if (template.seedDemo) {
+      if (files.mode === "cloud" && !user) {
+        afterAuth.current = "demo";
+        setAuthOpen(true);
+        return;
+      }
+      setDemoQueued(true);
+      load(template.code, template.stdin ?? "");
+      flash(`Loaded “${template.label}”`);
+      return;
+    }
+    load(template.code, template.stdin ?? "");
+    skipActiveLoad.current = true;
+    files.ensureFile(files.activePath || "main.py", template.code);
+    setTab("code");
+    setView("output");
+    setChunks([]);
+    setResult(null);
+    setMarkLine(undefined);
+    flash(`Loaded “${template.label}”`);
   }
 
   function onCreateFolder() {
@@ -264,6 +428,27 @@ export function PyCompiler({
     setFilesOpen(true);
     setTab("code");
     flash(`Opened ${path}`);
+  }
+
+  async function onUploadData() {
+    if (locked) return;
+    try {
+      const picked = await pickDataFile();
+      if (!picked) return;
+      const path = `data/${picked.name}`;
+      const prev = files.activePath;
+      const err = files.ensureFile(path, picked.content);
+      if (err) {
+        flash(err);
+        return;
+      }
+      if (prev && prev.endsWith(".py")) files.openFile(prev);
+      setFilesOpen(true);
+      setTab("files");
+      flash(`Saved ${path} — pandas.read_csv("${path}")`);
+    } catch (err) {
+      flash(err instanceof Error ? err.message : "Could not upload data file");
+    }
   }
 
   function onDownloadFile() {
@@ -405,7 +590,8 @@ export function PyCompiler({
       stdin,
       interactive: true,
       onInputRequest: () => setAwaitingInput(true),
-      timeoutMs: COMPILER_TIMEOUT_MS,
+      timeoutMs: powerMode ? COMPILER_POWER_TIMEOUT_MS : COMPILER_TIMEOUT_MS,
+      maxOutput: powerMode ? COMPILER_POWER_MAX_OUTPUT_CHARS : MAX_OUTPUT_CHARS,
       packages: true,
       files: linked?.files,
       filename: linked?.filename,
@@ -425,7 +611,42 @@ export function PyCompiler({
       durationMs: r.durationMs,
       chars: code.length,
     });
+    if (r.ok && surface === "open" && !locked) {
+      let dismissed = false;
+      try {
+        dismissed = window.sessionStorage.getItem(SHARE_PROMPT_KEY) === "1";
+      } catch {
+        dismissed = false;
+      }
+      if (!dismissed) setSharePrompt(true);
+    }
   }
+
+  useEffect(() => {
+    if (!deepLink || deepLinkApplied.current || initialShare || locked) return;
+    if (!files.ready && deepLink.template !== "packages" && !deepLink.error) return;
+    deepLinkApplied.current = true;
+
+    if (deepLink.error) {
+      const guide = getPythonErrorGuide(deepLink.error);
+      if (guide) {
+        const sample = deepLink.fix === "broken" ? guide.broken : guide.fixed;
+        load(sample.code, sample.stdin ?? "");
+        skipActiveLoad.current = true;
+        if (files.ready) files.ensureFile("main.py", sample.code);
+        setTab("code");
+        flash(deepLink.fix === "broken" ? `Loaded broken ${guide.name}` : `Loaded fixed ${guide.name}`);
+        return;
+      }
+    }
+
+    if (deepLink.template) {
+      const template = getCompilerTemplate(deepLink.template);
+      if (template) applyTemplate(template);
+    }
+    // Intentionally once for URL deep links.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepLink, initialShare, locked, files.ready]);
 
   function submitInput(line: string | null) {
     setAwaitingInput(false);
@@ -508,7 +729,7 @@ export function PyCompiler({
     <button
       type="button"
       onClick={() => getPythonEngine().stop()}
-      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#c2410c] px-3.5 text-[12.5px] font-semibold text-white transition hover:bg-[#a83a0b]"
+      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#c2410c] px-4 text-[13px] font-semibold text-white transition hover:bg-[#a83a0b]"
     >
       <Square className="h-3 w-3 fill-current" /> Stop
     </button>
@@ -517,7 +738,7 @@ export function PyCompiler({
       type="button"
       onClick={run}
       title="Run (Ctrl/⌘ + Enter)"
-      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#3d84c6] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(61,132,198,0.35)] transition hover:bg-[#2f6fad]"
+      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3d84c6] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(61,132,198,0.35)] transition hover:bg-[#2f6fad]"
     >
       <Play className="h-3 w-3 fill-current" /> Run
     </button>
@@ -533,7 +754,7 @@ export function PyCompiler({
       disabled={tracing}
       title="Step through this program in the output pane"
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition disabled:opacity-60",
+        "inline-flex h-9 items-center gap-1.5 rounded-md border px-3.5 text-[13px] font-medium transition disabled:opacity-60",
         view === "viz"
           ? light
             ? "border-[#3d84c6]/40 bg-[#3d84c6]/10 text-[#2f6fad]"
@@ -556,12 +777,12 @@ export function PyCompiler({
             href={homeHref}
             aria-label={homeLabel}
             title={homeLabel}
-            className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#3d84c6] text-white transition hover:bg-[#2f6fad]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white transition hover:bg-[#2f6fad]"
           >
             <Terminal className="h-4 w-4" />
           </a>
         ) : (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#3d84c6] text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white">
             <Terminal className="h-4 w-4" />
           </span>
         )}
@@ -573,6 +794,7 @@ export function PyCompiler({
           <CompilerIdeMenu
             light={light}
             onOpenFile={() => void onOpenFile()}
+            onUploadData={() => void onUploadData()}
             onDownloadFile={onDownloadFile}
             onDownloadZip={() => void onDownloadZip()}
             onImportZip={() => void onImportZip()}
@@ -581,13 +803,33 @@ export function PyCompiler({
             sharing={sharing}
             copied={copied}
             sharedUrl={sharedUrl}
+            templates={GALLERY_TEMPLATES}
+            onApplyTemplate={applyTemplate}
+            onLoadScientificStack={() => void loadScientificStack()}
+            loadingStack={loadingStack}
           />
+          <button
+            type="button"
+            onClick={togglePowerMode}
+            title={powerMode ? "Power mode on (120s runs)" : "Power mode off — click for longer data/ML runs"}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition",
+              powerMode
+                ? "bg-[#3d84c6] text-white"
+                : light
+                  ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]"
+                  : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            <Zap className="h-3.5 w-3.5 opacity-80" />
+            <span className="hidden sm:inline">Power</span>
+          </button>
           <button
             type="button"
             onClick={onCreateFolder}
             disabled={locked}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-sm px-3 text-[12.5px] font-medium transition disabled:opacity-50",
+              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition disabled:opacity-50",
               light
                 ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]"
                 : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
@@ -603,9 +845,9 @@ export function PyCompiler({
             aria-label="How it works"
             title="How it works"
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-sm border text-[12px] font-semibold transition",
+              "flex h-9 w-9 items-center justify-center rounded-md border text-[13px] font-semibold transition",
               light
-                ? "border-black/[0.1] bg-white/40 text-[#4a5a6a] hover:bg-white/70 hover:text-ink"
+                ? "border-black/[0.1] bg-white/50 text-[#4a5a6a] hover:bg-white/80 hover:text-ink"
                 : "border-white/12 bg-white/[0.04] text-white/60 hover:bg-white/10 hover:text-white",
             )}
           >
@@ -618,6 +860,36 @@ export function PyCompiler({
       {toast ? (
         <div className="pointer-events-none absolute left-1/2 top-16 z-50 -translate-x-1/2 rounded-full bg-[#101820]/90 px-3 py-1.5 text-[12px] font-medium text-white shadow-lg">
           {toast}
+        </div>
+      ) : null}
+      {sharePrompt && !sharedUrl && !locked ? (
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-[12px] sm:px-5",
+            light ? "border-[#3d84c6]/25 bg-[#e7f1fb] text-[#1e3a5f]" : "border-[#7eb6ea]/25 bg-[#1a2a3a] text-[#c5dff5]",
+          )}
+        >
+          <span className="min-w-0 flex-1 truncate">Ran clean — share this program with a classmate?</span>
+          <button
+            type="button"
+            disabled={sharing}
+            onClick={() => {
+              dismissSharePrompt();
+              void onShare();
+            }}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#3d84c6] px-2.5 py-1 text-[12px] font-semibold text-white"
+          >
+            {sharing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Link2 className="h-3 w-3" />}
+            Share link
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss share prompt"
+            onClick={dismissSharePrompt}
+            className={cn("shrink-0 rounded-lg p-1 transition", light ? "hover:bg-black/5" : "hover:bg-white/10")}
+          >
+            <X className="h-3.5 w-3.5 opacity-70" />
+          </button>
         </div>
       ) : null}
       {sharedUrl ? (
@@ -637,7 +909,7 @@ export function PyCompiler({
           <span>Read-only share. Fork to edit on your device.</span>
           <button
             type="button"
-            className="rounded-full bg-[#3d84c6] px-2.5 py-1 text-[12px] font-semibold text-white"
+            className="rounded-md bg-[#3d84c6] px-2.5 py-1 text-[12px] font-semibold text-white"
             onClick={() => {
               setLocked(false);
               flash("Forked — you can edit now");
@@ -841,14 +1113,7 @@ export function PyCompiler({
                 >
                   <div className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-[13.5px] leading-[1.65]">
                     {vizChunks.length > 0 || awaitingInput ? (
-                      <pre className="whitespace-pre-wrap break-words">
-                        {vizChunks.map((c, i) => (
-                          <span key={i} className={c.stream === "stderr" ? "py-out-err" : c.stream === "stdin" ? "py-out-in" : "py-out-out"}>
-                            {c.text}
-                          </span>
-                        ))}
-                        {awaitingInput && <ConsoleInput onSubmit={submitInput} />}
-                      </pre>
+                      <OutputChunksView chunks={vizChunks} awaitingInput={awaitingInput} onSubmitInput={submitInput} />
                     ) : (
                       <p className={cn("flex items-center gap-2 text-[13px]", light ? "text-muted" : "text-white/55")}>
                         <Loader2 className="h-4 w-4 animate-spin" /> Stepping through your code…
@@ -909,6 +1174,10 @@ export function PyCompiler({
           light={light}
           onClose={() => setTourOpen(false)}
           onPreview={onPreviewDemo}
+          onTryPlot={() => {
+            const plot = getCompilerTemplate("plot");
+            if (plot) applyTemplate(plot);
+          }}
         />
       )}
       {authOpen && (
@@ -964,18 +1233,18 @@ function ThemeToggle({ light, onToggle }: { light: boolean; onToggle: () => void
       aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
       title={light ? "Dark mode" : "Light mode"}
       className={cn(
-        "relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full p-1 transition",
+        "relative inline-flex h-9 w-[56px] shrink-0 items-center rounded-full p-1 transition",
         light ? "bg-black/[0.06]" : "bg-white/10",
       )}
     >
       <span
         className={cn(
-          "flex h-6 w-6 items-center justify-center rounded-full shadow-sm transition-transform duration-200 ease-out",
+          "flex h-7 w-7 items-center justify-center rounded-full shadow-sm transition-transform duration-200 ease-out",
           light ? "translate-x-0 bg-white text-[#c9a227]" : "translate-x-[20px] bg-[#1c2836] text-[#9ec9ec]",
         )}
         aria-hidden
       >
-        {light ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+        {light ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
       </span>
     </button>
   );
@@ -1109,26 +1378,24 @@ function Console({
         {running
           ? ""
           : interactive
-            ? "Press Run to see your program's output here. When it asks for input(), type the answer here and press Enter."
-            : "Press Run to see your program's output here."}
+            ? "Press Run for output and plots. Try Examples → Matplotlib plot. Power = longer ML runs. input() answers type here."
+            : "Press Run for output and plots. Try Examples → Matplotlib plot."}
       </p>
     );
   }
   const e = result?.error;
+  const hasVisible = chunks.some((c) => c.stream === "figure" || Boolean(c.text));
   return (
     <>
       {(chunks.length > 0 || awaitingInput) && (
-        <pre className="whitespace-pre-wrap break-words">
-          {chunks.map((c, i) => (
-            <span key={i} className={c.stream === "stderr" ? "py-out-err" : c.stream === "stdin" ? "py-out-in" : "py-out-out"}>
-              {c.text}
-            </span>
-          ))}
-          {awaitingInput && <ConsoleInput onSubmit={onSubmitInput} />}
-        </pre>
+        <OutputChunksView chunks={chunks} awaitingInput={awaitingInput} onSubmitInput={onSubmitInput} />
       )}
-      {result?.ok && !chunks.length && <p className={light ? "text-muted" : "text-white/40"}>(no output)</p>}
-      {result?.truncated && <p className="mt-2 text-[#c2410c]">Output stopped after {MAX_OUTPUT_CHARS.toLocaleString()} characters.</p>}
+      {result?.ok && !hasVisible && !awaitingInput && (
+        <p className={light ? "text-muted" : "text-white/40"}>(no output)</p>
+      )}
+      {result?.truncated && (
+        <p className="mt-2 text-[#c2410c]">Output stopped after the character limit — turn on Power for larger dumps.</p>
+      )}
       {e && result?.status !== "stopped" && (
         <div className={cn("mt-3 border-l-2 border-[#c2410c] px-3 py-2.5 font-sans", light ? "bg-[#c2410c]/[0.06]" : "bg-[#ff9b8a]/[0.07]")}>
           <p className="font-mono text-[13px] font-semibold text-[#c2410c]">

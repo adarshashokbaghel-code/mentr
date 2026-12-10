@@ -44,20 +44,22 @@ export const PYTHON_COMPILER: CompilerDef = {
     ],
     howItWorksTitle: "How We Built a Full Browser Python IDE (Simple + Technical)",
     howItWorksDescription:
-      "Session-ready architecture of Mentr's online Python IDE: Pyodide, Web Workers, Monaco, folders + imports, share links, zip IO, Visualize, and interactive input() — explained simply and technically.",
+      "Architecture of Mentr's online Python IDE: Pyodide, Workers, Monaco, folders + CSV data, Colab-style matplotlib figures, Power mode for ML, share links, Visualize, and interactive input().",
     howItWorksKeywords: [
       "how online python compiler works",
       "browser based python compiler",
       "online python ide architecture",
       "pyodide architecture",
       "python webassembly",
+      "matplotlib in browser pyodide",
+      "browser python power mode",
       "pyodide input sharedarraybuffer",
       "web worker python",
       "build an online compiler",
       "monaco python browser",
     ],
     howItWorksPublished: "2026-10-07",
-    howItWorksUpdated: "2026-11-25",
+    howItWorksUpdated: "2026-12-11",
   },
 
   landing: {
@@ -79,15 +81,16 @@ export const PYTHON_COMPILER: CompilerDef = {
       { title: "Open, download, zip", text: "Open a .py, download the active file, or import/export a whole workspace as a zip — all in the browser." },
       { title: "Real input()", text: "When your program asks a question, type the answer right in the output and press Enter, just like a terminal." },
       { title: "Visualize", text: "Step through your program line by line to see how loops and variables change." },
-      { title: "numpy, pandas and more", text: "Import a package and it loads automatically. 357 packages are available, including numpy, pandas, scipy and sympy." },
-      { title: "Safe by default", text: "A Stop button, a 15-second limit and an output cap mean an infinite loop can't freeze the page." },
+      { title: "numpy, pandas, plots & ML", text: "Import numpy, pandas, matplotlib, scipy or sklearn — packages load automatically. Figures show in Output. Upload CSV to data/. Power mode allows longer runs." },
+      { title: "Safe by default", text: "A Stop button, a 15-second limit (or 2 minutes in Power mode) and an output cap mean an infinite loop can't freeze the page." },
     ],
     howTo: [
       { name: "Open the IDE", text: "Open the free Python compiler and start in main.py — or create a new file from the File menu." },
-      { name: "Use folders when you need them", text: "Create folder → add files → import across packages. Try the Folders + imports example." },
-      { name: "Press Run", text: "Click Run, or press Ctrl + Enter (⌘ + Enter on Mac). The first run downloads Python once; later runs start instantly." },
+      { name: "Try an Example", text: "Examples menu → pick Matplotlib plot, Pandas + bar chart, or sklearn. Code loads; press Run." },
+      { name: "See graphs like Colab", text: "Use matplotlib (plt.show()). Charts render as images in the Output pane under your text." },
+      { name: "Upload data", text: "File → Upload data (CSV…) saves under data/. Read with pandas.read_csv(\"data/your.csv\")." },
+      { name: "Power mode for ML", text: "Turn on Power in the toolbar for 2-minute runs. File → Load scientific stack prefetches numpy, pandas, matplotlib, scipy, sklearn." },
       { name: "Share or download", text: "Share a link for class, or Export zip / Download .py to keep a local copy." },
-      { name: "Fix errors", text: "If something breaks, read the hint and jump to the highlighted line in the editor." },
     ],
     sections: [
       {
@@ -134,10 +137,10 @@ export const PYTHON_COMPILER: CompilerDef = {
     examples: [],
     limits: [
       "Windows and graphics libraries such as tkinter and turtle don't work in a browser.",
-      "matplotlib imports, but plots are not displayed yet.",
-      "Only packages built for Pyodide can be imported; pip install isn't available.",
-      "Each run stops after 15 seconds.",
-      "Code is saved in this browser only, so it won't follow you to another device.",
+      "matplotlib / seaborn figures render as images in Output (like Colab). Interactive Plotly widgets are not supported yet.",
+      "Only packages built for Pyodide can be imported; pip install isn't available. No CUDA / large neural-net training in the browser.",
+      "Default runs stop after 15 seconds; Power mode allows up to 2 minutes for data and ML scripts.",
+      "Code and uploaded data stay in this browser unless you Share or Export zip.",
     ],
     learnCta: {
       title: "New to Python? Learn it free, then practise here",
@@ -175,11 +178,18 @@ export const PYTHON_COMPILER: CompilerDef = {
     },
     {
       question: "Can I use numpy, pandas or other libraries?",
-      answer: "Yes, for packages built for Pyodide. 357 are available, including numpy, pandas, scipy and sympy, and they load automatically when you import them. pip install, tkinter and turtle are not available, and matplotlib plots are not displayed yet.",
+      answer:
+        "Yes, for packages built for Pyodide. 357 are available, including numpy, pandas, matplotlib, scipy, scikit-learn and sympy. They load automatically when you import them. File → Load scientific stack prefetches the common ML set. pip install, tkinter and turtle are not available.",
+    },
+    {
+      question: "Do matplotlib plots show in the compiler?",
+      answer:
+        "Yes. After Run, figures are captured as PNGs and shown inline in Output (Colab-style). Try Examples → Matplotlib plot. Interactive Plotly widgets are not supported yet.",
     },
     {
       question: "Why did my program stop after 15 seconds?",
-      answer: "Each run has a 15-second limit so an accidental infinite loop can't freeze your browser. Time spent waiting for you to type an input() answer doesn't count. You can also press Stop at any time.",
+      answer:
+        "Default runs stop at 15 seconds so an infinite loop can't freeze your browser. Turn on Power in the toolbar for up to 2 minutes (data & ML). Time spent waiting for input() does not count. You can press Stop at any time.",
     },
     {
       question: "Will my code be saved?",
@@ -188,6 +198,11 @@ export const PYTHON_COMPILER: CompilerDef = {
     {
       question: "How does a Python compiler run inside a browser?",
       answer: "Python itself is compiled to WebAssembly, a fast format every modern browser can run. Your program runs in a background Web Worker so the page stays smooth. We explain the full architecture, step by step, in our engineering write-up.",
+    },
+    {
+      question: "How do I fix Python errors like EOFError or IndentationError?",
+      answer:
+        "Open the error guides under the compiler (EOFError, IndentationError, NameError, SyntaxError, TypeError, ZeroDivisionError). Each page shows a broken and fixed example you can load into this IDE with one click.",
     },
   ],
 

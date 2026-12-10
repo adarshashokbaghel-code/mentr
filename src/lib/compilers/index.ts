@@ -7,7 +7,8 @@ import {
   SITE_LOGO_URL,
 } from "@/lib/seo";
 import type { Metadata, MetadataRoute } from "next";
-import { COMPILERS_HUB_PATH, type CompilerId } from "./paths";
+import { COMPILER_PATHS, COMPILERS_HUB_PATH, type CompilerId } from "./paths";
+import { PYTHON_ERROR_GUIDES, pythonErrorPath } from "./python-errors";
 import { PYTHON_COMPILER } from "./python";
 import type { CompilerDef } from "./types";
 
@@ -161,5 +162,12 @@ export function compilerSitemapEntries(lastModified: Date): MetadataRoute.Sitema
       { url: absoluteUrl(c.path), lastModified, changeFrequency: "weekly" as const, priority: 0.95 },
       { url: absoluteUrl(c.howItWorksPath), lastModified, changeFrequency: "monthly" as const, priority: 0.7 },
     ]),
+    { url: absoluteUrl(`${COMPILER_PATHS.python}/errors`), lastModified, changeFrequency: "monthly" as const, priority: 0.7 },
+    ...PYTHON_ERROR_GUIDES.map((g) => ({
+      url: absoluteUrl(pythonErrorPath(g.slug)),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+    })),
   ];
 }

@@ -24,6 +24,8 @@ const COMPILER = "/openpythoncompiler";
 
 const RELATED = [
   [`${COMPILER}#faq`, "Online Python compiler: FAQ"],
+  [`${COMPILER}#templates`, "Examples: plots, pandas, sklearn"],
+  [`${COMPILER}/errors`, "Python error guides"],
   ["/blog/online-python-ide", "Online Python IDE: editor, folders, share"],
   ["/blog/share-python-code-online", "Share Python code online with a link"],
   ["/blog/online-python-compiler-with-input", "Online Python compiler with input(): how it works"],
@@ -43,12 +45,14 @@ const SECTIONS = [
   ["safety", "5. Safety nets"],
   ["errors", "6. Errors a beginner can read"],
   ["editor", "7. Monaco editor"],
-  ["files", "8. Folders, imports & zip"],
+  ["files", "8. Folders, imports, data & zip"],
   ["share", "9. Share links"],
   ["viz", "10. Visualize"],
-  ["devices", "11. Phone and desktop"],
-  ["saving", "12. Saving your work"],
-  ["packages", "13. numpy and friends"],
+  ["figures", "11. Plots in Output (Colab-style)"],
+  ["power", "12. Power mode & scientific stack"],
+  ["devices", "13. Phone and desktop"],
+  ["saving", "14. Saving your work"],
+  ["packages", "15. numpy and friends"],
   ["limits", "What it can't do"],
   ["numbers", "The numbers"],
 ] as const;
@@ -158,7 +162,8 @@ export function CompilerArchitectureArticle() {
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-muted sm:text-[18px]">
           Start with the <a href="#simple" className="font-semibold text-ink underline underline-offset-4">simple session brief</a>, then dive into
-          the architecture: Pyodide, Web Workers, Monaco, folders + imports, share links, zip IO, and Visualize. No server runs your student code.
+          the architecture: Pyodide, Web Workers, Monaco, folders + data files, Colab-style matplotlib figures, Power mode for ML, share links, and
+          Visualize. No server runs your student code.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={COMPILER} className="inline-flex items-center gap-2 bg-ink px-5 py-3 text-[15px] font-bold text-white transition hover:bg-black">
@@ -214,29 +219,30 @@ export function CompilerArchitectureArticle() {
             </p>
             <Flow
               steps={[
-                { who: "demo 1", what: "Monaco editor — find (⌘/Ctrl+F), multi-cursor, autocomplete feel, ⌘/Ctrl+Enter to Run." },
+                { who: "demo 1", what: "Monaco editor — find (⌘/Ctrl+F), multi-cursor, ⌘/Ctrl+Enter to Run." },
                 { who: "demo 2", what: "Examples → Folders + imports. Run. Show greetings/ and maths/ in the explorer." },
-                { who: "demo 3", what: "Rename a file, Move it into a folder. Real package-style imports still work." },
-                { who: "demo 4", what: "Share → copy /c/… link. Open in a new tab (read-only). Fork to edit." },
-                { who: "demo 5", what: "File → Export zip / Import zip. Open .py and Download .py." },
+                { who: "demo 3", what: "Examples → Matplotlib plot. Run. Chart appears inline in Output (like Colab)." },
+                { who: "demo 4", what: "Turn on Power. File → Load scientific stack. Examples → sklearn Iris. Run (longer timeout)." },
+                { who: "demo 5", what: "File → Upload data (CSV…) → data/. pandas.read_csv(\"data/…\"). Share or Export zip." },
               ]}
             />
             <Table
               head={["Layer", "Plain English", "Where it lives"]}
               rows={[
-                ["UI", "Buttons, Monaco, folders, share toast", "React on the main thread"],
-                ["Engine", "Load Python, Run, Stop, packages", "Web Worker + Pyodide (WASM)"],
-                ["Files", "Workspace tree on this device (or account)", "localStorage or Mongo workspace API"],
+                ["UI", "Monaco, folders, Examples, Power, figures in Output", "React on the main thread"],
+                ["Engine", "Load Python, Run, Stop, packages, capture plots", "Web Worker + Pyodide (WASM)"],
+                ["Files", "Workspace + data/ CSVs on this device (or account)", "localStorage or Mongo workspace API"],
                 ["Share", "Snapshot of code + folders → short link", "POST /api/python-compiler/share → /c/:id"],
               ]}
             />
             <Note>
               <b>One sentence for the whiteboard:</b> ship CPython to the browser once (WebAssembly), run it in a background Worker so the page
-              never freezes, keep projects as folders that {mono("import")} each other, and share a snapshot URL instead of emailing .py files.
+              never freezes, mount project folders + CSVs into a virtual FS, capture matplotlib figures as PNGs into Output, and share a snapshot
+              URL instead of emailing .py files.
             </Note>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Box icon={Laptop} title="Student path" sub="Write → Run → Visualize → Share with teacher" />
-              <Box icon={Cpu} title="Builder path" sub="Pyodide → Worker → Monaco → FS → Share API" />
+              <Box icon={Laptop} title="Student path" sub="Write → Run → plot / Visualize → Share" />
+              <Box icon={Cpu} title="Builder path" sub="Pyodide → Worker → FS → figures → Share API" />
             </div>
           </Section>
 
@@ -274,19 +280,19 @@ export function CompilerArchitectureArticle() {
                 <div className="space-y-2 border border-ink/15 bg-white p-3">
                   <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Main thread · React UI</p>
                   <Box icon={FileCode2} title="Monaco editor" sub="find, multi-cursor, Python language" />
-                  <Box icon={HardDrive} title="File explorer" sub="folders, rename, move, zip IO" />
-                  <Box icon={Layers} title="Output + Visualize" sub="streams + step-through tutor" />
-                  <Box icon={Cpu} title="PythonEngine" sub="one per tab: start, run, stop, timeouts" />
+                  <Box icon={HardDrive} title="File explorer" sub="folders, data/, rename, zip IO" />
+                  <Box icon={Layers} title="Output + figures + Visualize" sub="text streams, PNG plots, step-through" />
+                  <Box icon={Cpu} title="PythonEngine" sub="Run, Stop, Power timeouts, loadPackages" />
                 </div>
                 <div className="flex flex-row items-center justify-center gap-2 py-1 md:flex-col">
                   <ArrowLeftRight className="h-6 w-6 rotate-90 text-[#3d84c6] md:rotate-0" />
-                  <p className="max-w-[120px] text-center font-mono text-[10.5px] leading-tight text-muted">postMessage + SharedArrayBuffer + virtual FS</p>
+                  <p className="max-w-[120px] text-center font-mono text-[10.5px] leading-tight text-muted">postMessage + SharedArrayBuffer + virtual FS + figure chunks</p>
                 </div>
                 <div className="space-y-2 border border-[#2a3848] bg-[#15202c] p-3 text-white">
                   <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#7eb6ea]">Web Worker · background thread</p>
                   <Box dark icon={Zap} title="Pyodide" sub="CPython 3.14.2 compiled to WebAssembly" />
-                  <Box dark icon={HardDrive} title="In-memory packages" sub="multi-file imports mounted before run" />
-                  <Box dark icon={Keyboard} title="stdin / stdout / stderr" sub="wired to the page" />
+                  <Box dark icon={HardDrive} title="Virtual FS" sub=".py packages + data/*.csv mounted before run" />
+                  <Box dark icon={Keyboard} title="stdout / figures" sub="text streams + Agg PNG capture" />
                 </div>
               </div>
               <div className="my-3 flex justify-center">
@@ -380,22 +386,20 @@ removeOlderVersions();`}</Code>
           <Section id="run" kicker="Step 3" title="What happens when you press Run">
             <Flow
               steps={[
-                { who: "page", what: "Clears the output and sends { type: \"run\", code, stdin } to the worker." },
+                { who: "page", what: "Clears the output and sends { type: \"run\", code, stdin, files, timeout } to the worker." },
                 { who: "worker", what: "If the code imports a package such as numpy, installs it first (the status line shows progress)." },
-                { who: "worker", what: "Connects Python's stdout and stderr to the page and turns on line buffering, so each print appears as it happens." },
-                { who: "worker", what: "Runs the code as a file called main.py in a fresh namespace, so variables from the previous run don't leak in." },
-                { who: "worker", what: "Batches output and sends it every 40 ms or 4 KB, whichever comes first. Streaming without flooding the page." },
-                { who: "page", what: "Appends each chunk to the console: normal output in white, errors in red, typed input in green." },
+                { who: "worker", what: "preparePlotting — Agg backend + no-op plt.show() when matplotlib is available." },
+                { who: "worker", what: "Mounts the workspace FS (packages + data/), connects stdout/stderr, runs the open file in a fresh namespace." },
+                { who: "worker", what: "Batches text output every 40 ms or 4 KB; after the script, emitFigures posts PNG base64 chunks." },
+                { who: "page", what: "Console: text streams + inline figures. Power mode uses a longer timeoutMs." },
                 { who: "worker", what: "Sends done with success or error and the run time, e.g. \"finished in 12 ms\"." },
               ]}
             />
             <Code title="public/py-worker.js, simplified">{`py.setStdout({ write: (bytes) => emit("stdout", decode(bytes)) });
 py.setStderr({ write: (bytes) => emit("stderr", decode(bytes)) });
-py.runPython("import sys; sys.stdout.reconfigure(line_buffering=True)");
-
-const ns = py.globals.get("dict")();       // fresh globals every run
-ns.set("__name__", "__main__");
-await py.runPythonAsync(code, { globals: ns, filename: "main.py" });`}</Code>
+preparePlotting(py);
+await py.runPythonAsync(code, { globals: ns, filename: runFile });
+emitFigures(py, id);   // post({ type: "figure", mime: "image/png", data })`}</Code>
           </Section>
 
           <Section id="input" kicker="Step 4 · the hard part" title="Making input() feel like a real terminal">
@@ -549,10 +553,10 @@ await py.runPythonAsync(code, { globals: ns, filename: "main.py" });`}</Code>
             </Note>
           </Section>
 
-          <Section id="files" kicker="Step 8" title="Folders, imports, rename, move, zip">
+          <Section id="files" kicker="Step 8" title="Folders, imports, data files, rename, move, zip">
             <p>
-              A single {mono("main.py")} is fine for Hello World. Real Python teaching needs packages. The explorer stores a workspace of{" "}
-              {mono("{ path, kind: file|folder, content }")} entries.
+              A single {mono("main.py")} is fine for Hello World. Real Python teaching needs packages — and data science needs CSVs. The explorer
+              stores a workspace of {mono("{ path, kind: file|folder, content }")} entries.
             </p>
             <ul className="list-disc space-y-1.5 pl-6">
               <li>
@@ -563,20 +567,27 @@ await py.runPythonAsync(code, { globals: ns, filename: "main.py" });`}</Code>
               </li>
               <li>
                 Before Run, the page mounts files into the worker’s virtual FS and sets the active filename so{" "}
-                {mono("from greetings.hello import hello")} resolves.
+                {mono("from greetings.hello import hello")} resolves — and so {mono('pandas.read_csv("data/sales.csv")')} finds uploaded data.
+              </li>
+              <li>
+                <b>File → Upload data (CSV…)</b> writes under {mono("data/")} (CSV, TSV, JSON, text, ~1.5 MB). The active .py stays open; data
+                files are for the FS, not the Monaco buffer.
               </li>
               <li>
                 <b>Rename / move</b> remap paths (including children under a folder). <b>Import/export zip</b> uses JSZip in the browser — no
                 upload of the zip to our servers.
               </li>
             </ul>
-            <Code title="demo package layout">{`greetings/
+            <Code title="demo package + data layout">{`greetings/
   __init__.py
-  hello.py          # def hello(name): ...
+  hello.py
 maths/
   __init__.py
-  score.py          # def average(marks): ...
-main.py             # from greetings.hello import hello`}</Code>
+  score.py
+data/
+  sales.csv         # File → Upload data
+main.py             # from greetings.hello import hello
+                    # pd.read_csv("data/sales.csv")`}</Code>
             <Note>
               Depth is capped (6), entry count (80), and per-file size so a shared school laptop can’t paste a giant dump into the workspace.
             </Note>
@@ -608,7 +619,58 @@ main.py             # from greetings.hello import hello`}</Code>
             </p>
           </Section>
 
-          <Section id="devices" kicker="Step 11" title="One compiler, two very different screens">
+          <Section id="figures" kicker="Step 11" title="Plots in Output — Colab-style figures">
+            <p>
+              Server playgrounds often skip charts. We wanted {mono("matplotlib")} (and seaborn-on-matplotlib) to feel like Google Colab: write{" "}
+              {mono("plt.show()")}, press Run, see the graph under stdout — still entirely on-device.
+            </p>
+            <Flow
+              steps={[
+                { who: "worker", what: "After packages load, force matplotlib Agg backend; patch plt.show() to a no-op." },
+                { who: "run", what: "Student code creates figures as usual (plot, bar, scatter, …)." },
+                { who: "worker", what: "After the script ends, walk plt.get_fignums(), savefig PNG (transparent), base64-encode." },
+                { who: "UI", what: "Protocol figure chunk → inline image in Output (theme blend, optional PNG download)." },
+              ]}
+            />
+            <Code title="public/py-worker.js (idea)">{`preparePlotting(py)   # matplotlib.use("Agg"); plt.show = lambda *a, **k: None
+# … runPythonAsync(code) …
+emitFigures(py, id)    # savefig → post({ type: "figure", mime: "image/png", data })`}</Code>
+            <Note>
+              Interactive Plotly widgets and GUI backends still don’t apply in Wasm. Static PNG figures do. Examples → <b>Matplotlib plot</b>,{" "}
+              <b>Pandas + bar chart</b>, and <b>sklearn Iris</b> ship runnable demos.
+            </Note>
+          </Section>
+
+          <Section id="power" kicker="Step 12" title="Power mode and the scientific stack">
+            <p>
+              Default compiler runs stop at <b>15 seconds</b> so a loop can’t freeze a phone. Data and tiny ML scripts need more headroom — without
+              opening a “train anything” door.
+            </p>
+            <ul className="list-disc space-y-1.5 pl-6">
+              <li>
+                <b>Power</b> toggle (sticky in {mono("localStorage")}): raises the run budget to <b>120 seconds</b> and the text output cap to
+                500k characters. Stop still aborts immediately.
+              </li>
+              <li>
+                <b>File → Load scientific stack</b> calls {mono("loadPackages")} on the worker for{" "}
+                {mono("numpy, pandas, matplotlib, scipy, scikit-learn")} so the first ML Example isn’t a surprise multi-minute mid-run download.
+              </li>
+              <li>
+                Protocol: {mono("load-packages")} / {mono("packages-done")} messages, separate from a normal Run, with the same status strip used
+                for “Installing numpy…”.
+              </li>
+            </ul>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Box icon={Timer} title="Fast mode" sub="15 s · everyday homework" />
+              <Box icon={Zap} title="Power mode" sub="120 s · EDA, sklearn, multi-plot scripts" />
+            </div>
+            <Note tone="warn">
+              Still no CUDA / large neural-net training in the browser. Power mode is for honest in-tab science on medium data — not a Colab GPU
+              replacement.
+            </Note>
+          </Section>
+
+          <Section id="devices" kicker="Step 13" title="One compiler, two very different screens">
             <p>
               Same component, same engine. Only the layout changes, using CSS breakpoints. No separate mobile app or mobile version.
             </p>
@@ -680,16 +742,17 @@ main.py             # from greetings.hello import hello`}</Code>
             </Note>
           </Section>
 
-          <Section id="saving" kicker="Step 12" title="Saving your work">
+          <Section id="saving" kicker="Step 14" title="Saving your work">
             <ul className="list-disc space-y-1.5 pl-6">
               <li>
-                Active buffer + stdin autosave to {mono("localStorage")} ({mono("mentr:pycompiler:v1:*")}) as you type.
+                Active buffer + stdin autosave to {mono("localStorage")} ({mono("mentr:pycompiler:v1:*")}) as you type. Power mode preference
+                saves under {mono("mentr:pycompiler:power")}.
               </li>
               <li>
-                Multi-file workspace autosaves locally for everyone; tutors/parents can sync to the account API.
+                Multi-file workspace (including {mono("data/")}) autosaves locally for everyone; tutors/parents can sync to the account API.
               </li>
               <li>
-                <b>File menu:</b> Open .py, Download .py, Copy, Import zip, Export zip — all client-side.
+                <b>File menu:</b> Open .py, Upload data, Download .py, Copy, Import zip, Export zip, Load scientific stack — all client-side.
               </li>
               <li>
                 <b>Share</b> is the cross-device path: send a link instead of clearing site data or switching phones.
@@ -698,21 +761,24 @@ main.py             # from greetings.hello import hello`}</Code>
             </ul>
           </Section>
 
-          <Section id="packages" kicker="Step 13" title="numpy and friends, on demand">
+          <Section id="packages" kicker="Step 15" title="numpy and friends, on demand">
             <p>
               The standard library ships with the runtime. For anything else, the compiler reads the program&apos;s {mono("import")} lines
               before running and asks Pyodide to install matching packages ({mono("loadPackagesFromImports")}). The Pyodide distribution we
-              use lists <b>357 packages</b>, including numpy. They download from jsDelivr only the first time a program imports them, then the
-              browser caches them.
+              use lists <b>357 packages</b>, including numpy, pandas, matplotlib, scipy, and scikit-learn. They download from jsDelivr only the
+              first time a program imports them, then the browser caches them.
             </p>
-            <p>Lesson exercises skip this step on purpose, so they start instantly.</p>
+            <p>
+              Power users can prefetch the scientific set without running code ({mono("File → Load scientific stack")}). Lesson exercises skip
+              auto-install on purpose, so they start instantly.
+            </p>
           </Section>
 
           <Section id="limits" kicker="Honesty" title="What it can't do (yet)">
             <ul className="list-disc space-y-1.5 pl-6">
               <li>
                 <b>First load is a real download</b> (about 6.3 MB compressed). On a slow connection the first Run takes a few seconds; after
-                that it&apos;s cached.
+                that it&apos;s cached. First matplotlib / sklearn import is another download.
               </li>
               <li>
                 <b>No desktop windows.</b> {mono("tkinter")} (and {mono("turtle")}, which is built on it) need a window system that doesn&apos;t
@@ -720,13 +786,13 @@ main.py             # from greetings.hello import hello`}</Code>
               </li>
               <li>
                 <b>Only packages Pyodide has built for WebAssembly.</b> If a library isn&apos;t in that list, you get {mono("ModuleNotFoundError")}{" "}
-                with an explanation.
+                with an explanation. No {mono("pip install")}.
               </li>
               <li>
                 <b>Interactive input() needs a modern browser</b> that supports cross-origin isolation; older ones get the Input box instead.
               </li>
               <li>
-                <b>Long jobs are cut off</b> at 15 seconds. This is a learning tool, not a place to train models.
+                <b>Long jobs:</b> 15 s by default, 120 s in Power mode. Stop always works. Not a place for CUDA or large neural-net training.
               </li>
               <li>
                 <b>Local files live on one device</b> until you Share or sync as a tutor/parent. Clearing site data starts a fresh local workspace.
@@ -735,7 +801,7 @@ main.py             # from greetings.hello import hello`}</Code>
                 <b>No full LSP / breakpoints yet.</b> Monaco gives IDE editing; Visualize is step-through, not a gdb-style debugger.
               </li>
               <li>
-                <b>Plots:</b> matplotlib can import, but canvases are not rendered in the output pane yet.
+                <b>Plots:</b> matplotlib / seaborn → static PNG in Output. Interactive Plotly widgets are not supported yet.
               </li>
             </ul>
           </Section>
@@ -747,17 +813,19 @@ main.py             # from greetings.hello import hello`}</Code>
                 ["Python version", "3.14.2 (Pyodide 314.0.7)"],
                 ["Runtime download (first visit)", "≈ 13.4 MB raw · ≈ 6.3 MB gzip"],
                 ["Repeat visits", "From browser cache (immutable, 1 year)"],
-                ["Run time limit", "15 s compiler · 6 s lessons (input wait not counted)"],
-                ["Output cap", "200,000 characters"],
+                ["Run time limit", "15 s default · 120 s Power · 6 s lessons (input wait not counted)"],
+                ["Output cap", "200k chars default · 500k in Power (figures are separate)"],
+                ["Figures", "matplotlib Agg → transparent PNG → Output (inline)"],
                 ["Max line for input()", "64 KB"],
-                ["Workspace", "≤ 80 entries · depth ≤ 6 · ~80 KB/file"],
+                ["Workspace", "≤ 80 entries · depth ≤ 6 · data upload ~1.5 MB"],
                 ["Optional packages available", "357 (loaded on first import)"],
+                ["Scientific prefetch", "numpy, pandas, matplotlib, scipy, scikit-learn"],
                 ["Editor", "Monaco (@monaco-editor/react)"],
                 ["Share", "Short id snapshot → /c/:id (read-only + fork)"],
               ]}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <Box icon={MonitorSmartphone} title="Stack" sub="Next.js + React + TypeScript · Monaco · Pyodide (CPython → WASM) · Web Worker · SharedArrayBuffer · JSZip" />
+              <Box icon={MonitorSmartphone} title="Stack" sub="Next.js + React + TypeScript · Monaco · Pyodide (CPython → WASM) · Web Worker · SharedArrayBuffer · JSZip · Agg figures" />
               <Box icon={Server} title="Server's job" sub="Static runtime + isolation headers + optional workspace/share APIs. Never executes student code." />
             </div>
           </Section>

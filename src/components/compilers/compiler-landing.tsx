@@ -1,5 +1,7 @@
+import { GALLERY_TEMPLATES } from "@/components/learn-python/compiler/templates";
 import { getBlogPost } from "@/lib/blog-posts";
 import type { CompilerDef } from "@/lib/compilers";
+import { PYTHON_ERROR_GUIDES, compilerDeepLink, pythonErrorPath } from "@/lib/compilers/python-errors";
 import { ArrowRight, ArrowUp, Check, Cpu, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -96,14 +98,65 @@ export function CompilerLanding({ def }: { def: CompilerDef }) {
             </Block>
           ))}
 
+          {def.id === "python" && (
+            <Block id="templates" kicker="Examples" title="Examples — including plots & ML (how to use)">
+              <p>
+                Open any starter in the IDE above. For graphs: pick <b>Matplotlib plot</b> or <b>Pandas + bar chart</b>, press Run —
+                figures show in Output. For longer sklearn fits, turn on <b>Power</b>, then Run. Upload CSVs via File → Upload data.
+              </p>
+              <ul className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
+                {GALLERY_TEMPLATES.map((t) => (
+                  <li key={t.id} className="bg-white px-5 py-4">
+                    <p className="text-[15.5px] font-bold">{t.label}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-muted">{t.blurb}</p>
+                    <a
+                      href={compilerDeepLink({ template: t.id })}
+                      className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#3d84c6] hover:underline"
+                    >
+                      Open in compiler <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          )}
+
+          {def.id === "python" && (
+            <Block id="errors" kicker="Errors" title="Stuck on a Python error? Fix it with a runnable example">
+              <p>
+                Short guides for the errors beginners hit most — each one has a broken and fixed program you can run in this
+                compiler.
+              </p>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {PYTHON_ERROR_GUIDES.map((g) => (
+                  <li key={g.slug}>
+                    <Link
+                      href={pythonErrorPath(g.slug)}
+                      className="block h-full border border-hairline bg-white px-5 py-4 transition hover:border-ink"
+                    >
+                      <p className="text-[15.5px] font-bold leading-snug">{g.name}</p>
+                      <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-muted">{g.summary}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={`${def.path}/errors`}
+                className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#3d84c6] hover:underline"
+              >
+                All error guides <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Block>
+          )}
+
           <section className="border border-[#2a3848] bg-[#15202c] px-6 py-7 text-white sm:px-8">
             <p className="flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#7eb6ea]">
               <Cpu className="h-4 w-4" /> Engineering
             </p>
             <h2 className="mt-2 text-[24px] font-extrabold leading-tight sm:text-[28px]">How this {def.language} compiler runs in your browser</h2>
             <p className="mt-3 text-[15.5px] leading-relaxed text-white/70">
-              {def.runtime.engine}, a background Web Worker, and a shared-memory trick that lets input() pause. We wrote up the whole
-              architecture, step by step, with diagrams and the real numbers.
+              {def.runtime.engine}, a background Web Worker, Colab-style figure capture, Power mode for ML, data/ on a virtual FS, and a
+              shared-memory trick that lets input() pause. We wrote up the whole architecture, step by step, with diagrams and the real numbers.
             </p>
             <Link
               href={def.howItWorksPath}

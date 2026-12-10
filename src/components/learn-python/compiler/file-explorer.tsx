@@ -194,8 +194,8 @@ export function PythonExplorer({
         className,
       )}
     >
-      <div className={cn("flex items-center gap-1 border-b px-2 py-1.5", light ? "border-hairline" : "border-white/10")}>
-        <p className="min-w-0 flex-1 truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#6b7c90]" title={email || undefined}>
+      <div className={cn("flex items-center gap-1 border-b px-3 py-2", light ? "border-hairline" : "border-white/10")}>
+        <p className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-[0.14em] text-[#6b7c90]" title={email || undefined}>
           Explorer
         </p>
         <IconButton label="New file" light={light} onClick={() => begin("file")}>
@@ -222,16 +222,16 @@ export function PythonExplorer({
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={cn(
-              "w-full border px-2 py-1 font-mono text-[12px] outline-none",
+              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           />
           {draftError && <p className="mt-1 text-[11px] text-[#c2410c]">{draftError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="bg-[#3d84c6] px-2 py-1 text-[11px] font-bold text-white">
+            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Create
             </button>
-            <button type="button" onClick={() => setDraft(null)} className={cn("px-2 py-1 text-[11px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setDraft(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -251,16 +251,16 @@ export function PythonExplorer({
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             className={cn(
-              "w-full border px-2 py-1 font-mono text-[12px] outline-none",
+              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           />
           {renameError && <p className="mt-1 text-[11px] text-[#c2410c]">{renameError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="bg-[#3d84c6] px-2 py-1 text-[11px] font-bold text-white">
+            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Save
             </button>
-            <button type="button" onClick={() => setRenamePath(null)} className={cn("px-2 py-1 text-[11px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setRenamePath(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -281,7 +281,7 @@ export function PythonExplorer({
             value={moveParent}
             onChange={(e) => setMoveParent(e.target.value)}
             className={cn(
-              "w-full border px-2 py-1 font-mono text-[12px] outline-none",
+              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           >
@@ -296,10 +296,10 @@ export function PythonExplorer({
           </select>
           {moveError && <p className="mt-1 text-[11px] text-[#c2410c]">{moveError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="bg-[#3d84c6] px-2 py-1 text-[11px] font-bold text-white">
+            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Move
             </button>
-            <button type="button" onClick={() => setMovePath(null)} className={cn("px-2 py-1 text-[11px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setMovePath(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -357,17 +357,17 @@ export function PythonExplorer({
       {pendingDelete && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="py-delete-title">
           <button type="button" className="absolute inset-0 bg-[#101820]/55" aria-label="Cancel delete" onClick={() => setPendingDelete(null)} />
-          <div className={cn("relative z-10 w-full max-w-sm border p-5 shadow-xl", light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#15202c] text-white")}>
+          <div className={cn("relative z-10 w-full max-w-sm rounded-xl border p-5 shadow-xl", light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#15202c] text-white")}>
             <h2 id="py-delete-title" className="text-[18px] font-extrabold leading-tight">
               Delete {pendingDelete.name}?
             </h2>
-            <p className={cn("mt-2 text-[13px] leading-relaxed", light ? "text-muted" : "text-white/60")}>
+            <p className={cn("mt-2 text-[13.5px] leading-relaxed", light ? "text-muted" : "text-white/60")}>
               {pendingDelete.kind === "folder"
                 ? "This folder and every file inside it are removed from your account."
                 : "This file is removed from your account."}
             </p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setPendingDelete(null)} className={cn("px-3 py-2 text-[13px] font-semibold", light ? "text-muted" : "text-white/70")}>
+              <button type="button" onClick={() => setPendingDelete(null)} className={cn("rounded-md px-4 py-2 text-[13.5px] font-semibold", light ? "text-muted" : "text-white/70")}>
                 Cancel
               </button>
               <button
@@ -376,7 +376,7 @@ export function PythonExplorer({
                   onRemove(pendingDelete.path);
                   setPendingDelete(null);
                 }}
-                className="bg-[#c2410c] px-3 py-2 text-[13px] font-bold text-white"
+                className="rounded-md bg-[#c2410c] px-4 py-2 text-[13.5px] font-semibold text-white"
               >
                 Delete
               </button>
@@ -423,14 +423,20 @@ function TreeRow({
     <div>
       <div
         className={cn(
-          "group flex items-center gap-1 pr-1",
-          selected ? (light ? "bg-white/80 shadow-[inset_0_0_0_1px_rgba(61,132,198,0.35)]" : "bg-white/10") : light ? "hover:bg-white/60" : "hover:bg-white/5",
+          "group mx-1 flex items-center gap-1 rounded-md pr-1.5",
+          selected
+            ? light
+              ? "bg-[#3d84c6]/12 shadow-[inset_3px_0_0_0_#3d84c6]"
+              : "bg-[#7eb6ea]/15 shadow-[inset_3px_0_0_0_#7eb6ea]"
+            : light
+              ? "hover:bg-white/60"
+              : "hover:bg-white/5",
         )}
         style={{ paddingLeft: 8 + depth * 12 }}
       >
         {node.kind === "folder" ? (
-          <button type="button" aria-label={open ? "Collapse folder" : "Expand folder"} onClick={() => onToggle(node.path)} className="p-0.5">
-            <ChevronRight className={cn("h-3 w-3 transition", open && "rotate-90", light ? "text-muted" : "text-white/50")} />
+          <button type="button" aria-label={open ? "Collapse folder" : "Expand folder"} onClick={() => onToggle(node.path)} className="rounded-sm p-0.5">
+            <ChevronRight className={cn("h-3.5 w-3.5 transition", open && "rotate-90", light ? "text-muted" : "text-white/50")} />
           </button>
         ) : (
           <span className="w-4" />
@@ -439,14 +445,14 @@ function TreeRow({
           type="button"
           onClick={() => (node.kind === "folder" ? onSelectFolder(node.path) : onOpen(node.path))}
           onDoubleClick={() => onAskRename(node.path)}
-          className="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-left"
+          className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 text-left"
         >
           {node.kind === "folder" ? (
-            open ? <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#c2410c]" /> : <Folder className="h-3.5 w-3.5 shrink-0 text-[#c2410c]" />
+            open ? <FolderOpen className="h-4 w-4 shrink-0 text-[#e07a3d]" /> : <Folder className="h-4 w-4 shrink-0 text-[#e07a3d]" />
           ) : (
-            <FileCode className="h-3.5 w-3.5 shrink-0 text-[#3d84c6]" />
+            <FileCode className="h-4 w-4 shrink-0 text-[#3d84c6]" />
           )}
-          <span className="truncate font-mono text-[12px]">{node.name}</span>
+          <span className="truncate font-mono text-[13px]">{node.name}</span>
         </button>
         {node.kind === "folder" && selected ? (
           <>
@@ -536,7 +542,10 @@ function IconButton({ label, light, onClick, children }: { label: string; light:
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cn("flex h-6 w-6 items-center justify-center", light ? "text-muted hover:bg-white hover:text-ink" : "text-white/55 hover:bg-white/10 hover:text-white")}
+      className={cn(
+        "flex h-7 w-7 items-center justify-center rounded-md transition",
+        light ? "text-muted hover:bg-white hover:text-ink" : "text-white/55 hover:bg-white/10 hover:text-white",
+      )}
     >
       {children}
     </button>

@@ -223,6 +223,92 @@ function waitForLine(id, sab) {
   return new TextDecoder().decode(new Uint8Array(sab, 8, len).slice());
 }
 
+/** Colab-style: non-interactive backend + no-op show(); figures are captured after Run. */
+function preparePlotting(py) {
+  try {
+    py.runPython(`
+try:
+    import matplotlib
+    matplotlib.use("Agg", force=True)
+    import matplotlib.pyplot as plt
+    def _mentr_show(*args, **kwargs):
+        return None
+    plt.show = _mentr_show
+except Exception:
+    pass
+`);
+  } catch {
+    // matplotlib not installed yet
+  }
+}
+
+/** Encode open matplotlib figures as PNG and post them to the page. */
+function emitFigures(py, id) {
+  try {
+    const proxy = py.runPython(`
+def _mentr_capture_figs():
+    out = []
+    try:
+        import io, base64
+        import matplotlib.pyplot as plt
+        for num in list(plt.get_fignums()):
+            fig = plt.figure(num)
+            buf = io.BytesIO()
+            # Transparent page — UI blends the plot into the Output pane (no paper card).
+            fig.savefig(
+                buf,
+                format="png",
+                dpi=160,
+                bbox_inches="tight",
+                facecolor="none",
+                edgecolor="none",
+                transparent=True,
+                pad_inches=0.08,
+            )
+            out.append(base64.b64encode(buf.getvalue()).decode("ascii"))
+        plt.close("all")
+    except Exception:
+        pass
+    return out
+_mentr_capture_figs()
+`);
+    const figs = proxy && typeof proxy.toJs === "function" ? proxy.toJs() : proxy;
+    if (proxy && typeof proxy.destroy === "function") proxy.destroy();
+    if (!Array.isArray(figs)) return;
+    for (const data of figs) {
+      if (typeof data === "string" && data.length > 0) {
+        post({ type: "figure", id, mime: "image/png", data });
+      }
+    }
+  } catch {
+    // No figures to capture.
+  }
+}
+
+async function loadNamedPackages(id, names) {
+  const py = pyodide;
+  const list = (Array.isArray(names) ? names : []).map((n) => String(n || "").trim()).filter(Boolean);
+  if (!list.length) {
+    post({ type: "packages-done", id, ok: true });
+    return;
+  }
+  try {
+    await py.loadPackage(list, {
+      messageCallback: (m) => post({ type: "status", id, message: m }),
+      errorCallback: (m) => post({ type: "status", id, message: m }),
+    });
+    preparePlotting(py);
+    post({ type: "packages-done", id, ok: true });
+  } catch (err) {
+    post({
+      type: "packages-done",
+      id,
+      ok: false,
+      error: String(err && err.message ? err.message : err),
+    });
+  }
+}
+
 async function run({ id, code, stdin, packages, maxOutput, inputBuffer, files, filename }) {
   const py = pyodide;
   let size = 0;
@@ -306,6 +392,7 @@ async function run({ id, code, stdin, packages, maxOutput, inputBuffer, files, f
         errorCallback: (m) => post({ type: "status", id, message: m }),
       });
     }
+    preparePlotting(py);
     let runFile = "main.py";
     if (linked) {
       mountWorkspace(py, files);
@@ -325,6 +412,15 @@ async function run({ id, code, stdin, packages, maxOutput, inputBuffer, files, f
   } catch (e) {
     result = { ok: false, error: parseError(e, linked ? `${WORK_ROOT}/${safeRel(entryName) || "main.py"}` : "main.py"), durationMs: 0 };
   } finally {
+    try {
+      py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()");
+    } catch {
+      // Streams already closed.
+    }
+    emit("stdout", out.decode());
+    emit("stderr", err.decode());
+    flush();
+    emitFigures(py, id);
     if (linked) {
       try {
         clearWorkspaceModules(py);
@@ -337,14 +433,6 @@ async function run({ id, code, stdin, packages, maxOutput, inputBuffer, files, f
         // Previous directory is gone.
       }
     }
-    try {
-      py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()");
-    } catch {
-      // Streams already closed.
-    }
-    emit("stdout", out.decode());
-    emit("stderr", err.decode());
-    flush();
     ns.destroy();
   }
   post({ type: "done", id, ok: result.ok, error: result.error, durationMs: result.durationMs || 0, truncated });
@@ -457,6 +545,15 @@ self.onmessage = async (e) => {
       return;
     }
     await run(msg);
+    return;
+  }
+  if (msg.type === "load-packages") {
+    await booting;
+    if (!pyodide) {
+      post({ type: "packages-done", id: msg.id, ok: false, error: "Python is not loaded" });
+      return;
+    }
+    await loadNamedPackages(msg.id, msg.names);
     return;
   }
   if (msg.type === "trace") {
