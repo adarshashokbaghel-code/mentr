@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
       "./.cache/**",
     ],
   },
-  transpilePackages: ["blockly", "worstcase"],
+  transpilePackages: ["blockly", "worstcase", "three", "@react-three/fiber", "@react-three/drei", "camera-controls"],
   turbopack: {
     // Parent ~/package-lock.json was being picked as the workspace root,
     // breaking PostCSS/Tailwind resolution and hanging page loads.
