@@ -81,11 +81,14 @@ export function HumanHands() {
     const fit = THREE.MathUtils.clamp(span / 0.2, 0.52, 0.64);
     const reach = Math.min(0.25, Math.max(0.05, span * 0.86));
     const lift = aspect < 1 ? -0.1 : -0.2;
+    const sweep = Math.sin(Math.min(1, Math.max(0, librarySession.pageTurn)) * Math.PI);
     if (left.current && right.current) {
       left.current.position.x = -reach;
-      right.current.position.x = reach;
+      right.current.position.x = reach - sweep * 0.16;
       left.current.position.y = lift;
-      right.current.position.y = lift;
+      right.current.position.y = lift + sweep * 0.05;
+      right.current.position.z = -0.4 - sweep * 0.14;
+      right.current.rotation.z = 2.24 - sweep * 0.7;
       left.current.scale.setScalar(fit);
       right.current.scale.setScalar(fit);
     }

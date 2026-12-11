@@ -71,7 +71,7 @@ function ShelfRail({
       (a, b) => b.score - a.score || a.index - b.index,
     );
     const live = q ? scored.filter((item) => item.score > 0) : [];
-    const placed = new Map<number, { x: number; y: number; s: number; fade: number }>();
+    const placed = new Map<number, { x: number; y: number; z: number; s: number; fade: number }>();
 
     if (!q) {
       const span = VOLUMES.length * 0.64;
@@ -81,18 +81,18 @@ function ShelfRail({
         x = ((x % span) + span) % span;
         x -= span / 2;
         const near = 1 - Math.min(1, Math.abs(x) / 1.05);
-        placed.set(index, { x, y: 0, s: 0.82 + near * 0.38, fade: 0.4 + near * 0.6 });
+        placed.set(index, { x, y: 0, z: 0, s: 0.82 + near * 0.38, fade: 0.4 + near * 0.6 });
       });
     } else {
       live.forEach((item, order) => {
         const x = order === 0 ? 0 : (order % 2 === 1 ? 1 : -1) * Math.ceil(order / 2) * 0.66;
-        placed.set(item.index, { x, y: 0, s: order === 0 ? 1.22 : 0.9, fade: 1 });
+        placed.set(item.index, { x, y: 0, z: 0, s: order === 0 ? 1.22 : 0.9, fade: 1 });
       });
       scored
         .filter((item) => item.score === 0)
         .forEach((item, index) => {
           const x = (index % 2 === 0 ? -1 : 1) * (2.1 + index * 0.15);
-          placed.set(item.index, { x, y: -0.55, s: 0.55, fade: 0.08 });
+          placed.set(item.index, { x, y: -0.55, z: 0, s: 0.55, fade: 0.08 });
         });
     }
 

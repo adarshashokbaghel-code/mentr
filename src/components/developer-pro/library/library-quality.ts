@@ -18,9 +18,9 @@ export function libraryQuality(): LibraryQuality {
   const lean = cores <= 4 || memory <= 4 || narrow;
   cached = {
     lean,
-    dpr: lean ? [1, 1] : [1, 1.5],
+    dpr: lean ? [1, 1.5] : [1, 2],
     shadows: !lean,
-    antialias: !lean,
+    antialias: true,
   };
   return cached;
 }
