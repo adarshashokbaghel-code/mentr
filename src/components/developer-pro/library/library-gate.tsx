@@ -1,7 +1,7 @@
 "use client";
 
 import { AptitudeCinemaShader } from "@/components/developer-pro/aptitude/aptitude-cinema-shader";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, Clapperboard, Code2, Folder, Search } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
@@ -17,8 +17,8 @@ gsap.registerPlugin(ScrollTrigger);
  *
  * The laptop geometry and the scroll variables (--lid, --lift, --tilt,
  * --scale, --open, --screen, --glow) follow that stage. The screen is the
- * library a reader would open: one book, open on the desk. The bed
- * is Loop's shader, not the red aurora.
+ * library a reader would open: a Mac desktop of covers, icons, and a dock.
+ * The bed is Loop's shader, not the red aurora.
  */
 const KEY_ROWS: number[][] = [
   [1.4, ...Array(12).fill(1), 1],
@@ -29,32 +29,111 @@ const KEY_ROWS: number[][] = [
   [1, 1, 1.2, 1.4, 5.6, 1.4, 1.2, 1, 1, 1],
 ];
 
-/** The page on the display: one open book, both pages filled. */
-function LibraryDesk() {
-  const reading = VOLUMES[0];
+const DESK_COVERS = ["cover-loop", "cover-oa", "cover-compiler"];
+
+const DOCK = [
+  { label: "Files", color: "#0a84ff", Icon: Folder },
+  { label: "Guides", color: "#ff9f0a", Icon: BookOpen },
+  { label: "Films", color: "#ff375f", Icon: Clapperboard },
+  { label: "Code", color: "#30d158", Icon: Code2 },
+  { label: "LinkedIn", color: "#0a66c2", Icon: InMark },
+] as const;
+
+function InMark({ className }: { className?: string; strokeWidth?: number }) {
   return (
-    <div className="flex h-full w-full flex-col bg-[#16130f] font-loop text-[#1c1916]">
-      <div className="flex items-center justify-between px-[1.5cqw] py-[0.55cqw]">
-        <span className="text-[1.05cqw] tracking-[-0.02em] text-white/70">Content library</span>
-        <span className="font-loop-mono text-[0.78cqw] font-medium uppercase tracking-[0.14em] text-[#fd9a4a]">
-          Free · lifetime
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path
+        fill="currentColor"
+        d="M4.7 9.2h3.1V20H4.7V9.2zM6.25 4c1 0 1.8.8 1.8 1.8S7.25 7.6 6.25 7.6 4.45 6.8 4.45 5.8 5.25 4 6.25 4zM10.2 9.2h3v1.48h.04c.42-.8 1.44-1.64 2.96-1.64 3.16 0 3.75 2.08 3.75 4.78V20h-3.1v-5.36c0-1.28-.02-2.92-1.78-2.92-1.78 0-2.05 1.4-2.05 2.84V20H10.2V9.2z"
+      />
+    </svg>
+  );
+}
+
+const SIDEBAR = [
+  { label: "Library", color: "#0a84ff", Icon: Folder, active: true },
+  { label: "Guides", color: "#ff9f0a", Icon: BookOpen, active: false },
+  { label: "Films", color: "#ff375f", Icon: Clapperboard, active: false },
+  { label: "Posts", color: "#0a66c2", Icon: InMark, active: false },
+];
+
+/** The Mac display: menu bar, a Finder window of real covers, and a dock. */
+function LibraryDesk() {
+  const shelf = DESK_COVERS.flatMap((name) => {
+    const volume = VOLUMES.find((item) => item.cover.includes(name));
+    return volume ? [volume] : [];
+  });
+  return (
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[linear-gradient(165deg,#6ea8ff_0%,#7b61ff_38%,#1b2448_78%,#12141c_100%)] font-loop text-white">
+      <div className="flex h-[7.2%] shrink-0 items-center gap-[1.15cqw] bg-black/25 px-[1.3cqw] text-[1.05cqw] backdrop-blur-md">
+        <span className="font-medium tracking-[-0.03em]">Library</span>
+        <span className="text-white/55">File</span>
+        <span className="text-white/55">Edit</span>
+        <span className="text-white/55">View</span>
+        <span className="ml-auto flex items-center gap-[0.9cqw] text-white/80">
+          <Search className="size-[1.15cqw]" strokeWidth={2.4} />
+          <span className="font-loop-mono text-[0.95cqw]">9:41</span>
         </span>
       </div>
-      <div className="flex min-h-0 flex-1 px-[1.15cqw] pb-[1.05cqw]">
-        <article className="flex min-w-0 flex-1 flex-col rounded-l-[0.45cqw] bg-[#f4efe6] px-[1.7cqw] py-[1.35cqw] shadow-[inset_-1px_0_0_rgb(28_25_22/0.08)]">
-          <p className="font-loop-mono text-[0.78cqw] font-medium uppercase tracking-[0.16em] text-[#8a5a32]">
-            {reading.kind}
-          </p>
-          <h3 className="mt-[0.45cqw] text-[2.15cqw] font-medium leading-[1.05] tracking-[-0.04em]">{reading.title}</h3>
-          <p className="mt-[1.05cqw] text-[1.18cqw] leading-[1.45] text-[#3c3832]">{reading.sheets[0]}</p>
-          <p className="mt-[0.75cqw] text-[1.18cqw] leading-[1.45] text-[#3c3832]">{reading.sheets[1]}</p>
-          <p className="mt-auto pt-[1cqw] font-loop-mono text-[0.75cqw] tracking-[0.14em] text-[#8c8378]">1</p>
-        </article>
-        <article className="flex min-w-0 flex-1 flex-col rounded-r-[0.45cqw] bg-[#fbf7f1] px-[1.7cqw] py-[1.35cqw]">
-          <p className="text-[1.18cqw] leading-[1.45] text-[#3c3832]">{reading.sheets[2]}</p>
-          <p className="mt-[0.75cqw] text-[1.18cqw] leading-[1.45] text-[#3c3832]">{reading.sheets[3]}</p>
-          <p className="mt-auto pt-[1cqw] text-right font-loop-mono text-[0.75cqw] tracking-[0.14em] text-[#8c8378]">2</p>
-        </article>
+
+      <div className="mx-[1.5cqw] mt-[1.15cqw] flex min-h-0 flex-1 overflow-hidden rounded-[0.85cqw] bg-[#f4f4f6] text-[#1d1d1f] shadow-[0_1.2cqw_2.4cqw_rgb(0_0_0/0.28)]">
+        <aside className="flex w-[23%] shrink-0 flex-col gap-[0.35cqw] bg-[#e7e7ea] px-[0.7cqw] py-[0.85cqw]">
+          <div className="mb-[0.55cqw] flex gap-[0.38cqw] px-[0.35cqw]">
+            <span className="size-[0.72cqw] rounded-full bg-[#ff5f57]" />
+            <span className="size-[0.72cqw] rounded-full bg-[#febc2e]" />
+            <span className="size-[0.72cqw] rounded-full bg-[#28c840]" />
+          </div>
+          {SIDEBAR.map((item) => (
+            <div
+              key={item.label}
+              className={`flex items-center gap-[0.55cqw] rounded-[0.45cqw] px-[0.4cqw] py-[0.42cqw] text-[1.15cqw] ${item.active ? "bg-white font-medium shadow-[0_1px_0_rgb(0_0_0/0.04)]" : "text-[#3a3a3c]"}`}
+            >
+              <span
+                className="grid size-[1.7cqw] shrink-0 place-items-center rounded-[0.38cqw] text-white"
+                style={{ background: item.color }}
+              >
+                <item.Icon className="size-[1.05cqw]" strokeWidth={2.4} aria-hidden />
+              </span>
+              {item.label}
+            </div>
+          ))}
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-center gap-[0.7cqw] border-b border-black/8 px-[1.1cqw] py-[0.7cqw]">
+            <span className="text-[1.15cqw] font-medium tracking-[-0.03em]">Library</span>
+            <span className="ml-auto flex items-center gap-[0.35cqw] rounded-full bg-[#e6e6ea] px-[0.7cqw] py-[0.22cqw] text-[0.9cqw] text-[#6e6e73]">
+              <Search className="size-[0.9cqw]" strokeWidth={2.4} />
+              Search
+            </span>
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-3 content-center gap-[1.15cqw] overflow-hidden px-[1.2cqw] py-[1cqw]">
+            {shelf.map((volume) => (
+              <figure key={volume.href} className="flex min-w-0 flex-col">
+                <img
+                  src={volume.cover}
+                  alt=""
+                  className="aspect-[3/4] w-full rounded-[0.5cqw] object-cover shadow-[0_0.4cqw_1cqw_rgb(0_0_0/0.2)]"
+                />
+                <figcaption className="mt-[0.55cqw] truncate text-center text-[1.15cqw] leading-tight tracking-[-0.02em] text-[#1d1d1f]">
+                  {volume.title}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto mb-[1.2cqw] mt-[0.85cqw] flex items-end gap-[0.85cqw] rounded-[1.35cqw] border border-white/30 bg-white/20 px-[1cqw] py-[0.6cqw] shadow-[0_0.7cqw_1.8cqw_rgb(0_0_0/0.25)] backdrop-blur-md">
+        {DOCK.map((app) => (
+          <span
+            key={app.label}
+            title={app.label}
+            className="grid size-[4.1cqw] place-items-center rounded-[0.95cqw] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_0.25cqw_0.5cqw_rgb(0_0_0/0.25)]"
+            style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${app.color} 78%, white), ${app.color})` }}
+          >
+            <app.Icon className="size-[2.15cqw]" strokeWidth={2.2} aria-hidden />
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -183,26 +262,6 @@ export function LibraryGate() {
                 <p className="mx-auto mt-3 max-w-[24rem] font-loop text-[16px] leading-7 text-white/68 min-[1025px]:mx-0 min-[1025px]:mt-5">
                   A hall you can walk. Open a volume when you choose to read.
                 </p>
-
-                <div className="mt-5 flex flex-wrap items-end justify-center gap-x-6 gap-y-2 min-[1025px]:justify-start">
-                  <p>
-                    <span className="block font-loop-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#fd9a4a]">
-                      Cut
-                    </span>
-                    <span className="relative mt-1 inline-block font-loop text-[22px] font-medium leading-none tracking-[-0.04em] text-white/60">
-                      <span className="sr-only">Was </span>
-                      ₹999
-                      <span
-                        className="absolute top-1/2 right-[-8%] left-[-4%] h-[1.5px] -translate-y-1/2 bg-[#fd882f]"
-                        aria-hidden
-                      />
-                    </span>
-                  </p>
-                  <p className="font-loop text-[40px] font-medium leading-none tracking-[-0.045em]">₹0</p>
-                  <p className="loop-blossom-text pb-0.5 font-loop text-[28px] font-medium leading-none tracking-[-0.03em]">
-                    Lifetime
-                  </p>
-                </div>
 
                 <Link
                   href="/library"
