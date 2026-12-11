@@ -74,10 +74,13 @@ export function HumanHands() {
     hold.position.set(sway.current, bob, nod);
     hold.rotation.z = THREE.MathUtils.damp(hold.rotation.z, -strafe * 0.06, 7, dt);
 
-    const span = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.38 * camera.aspect - 0.01;
+    const perspective = camera instanceof THREE.PerspectiveCamera ? camera : null;
+    const fov = perspective?.fov ?? 48;
+    const aspect = perspective?.aspect ?? 1.6;
+    const span = Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 0.38 * aspect - 0.01;
     const fit = THREE.MathUtils.clamp(span / 0.2, 0.52, 0.64);
     const reach = Math.min(0.25, Math.max(0.05, span * 0.86));
-    const lift = camera.aspect < 1 ? -0.1 : -0.2;
+    const lift = aspect < 1 ? -0.1 : -0.2;
     if (left.current && right.current) {
       left.current.position.x = -reach;
       right.current.position.x = reach;
