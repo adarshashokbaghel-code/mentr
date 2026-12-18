@@ -138,7 +138,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
         ? "Python compiler"
         : section === "loop"
           ? "Loop"
-          : section;
+          : (NAV.find((item) => item.id === section)?.label ?? "Admin");
 
   return (
     <div className="flex min-h-screen bg-[#e7efe6]">
@@ -322,7 +322,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               <LayoutDashboard className="h-4 w-4" />
             </button>
             <div>
-              <p className="text-sm font-bold capitalize text-ink">
+              <p className="text-sm font-bold text-ink">
                 {headerLabel}
               </p>
               {stats && (
