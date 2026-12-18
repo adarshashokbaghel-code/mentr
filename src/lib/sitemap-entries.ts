@@ -8,7 +8,6 @@ import {
 } from "@/lib/developer-pro";
 import { MONEY_LANDING_PAGES, landingPagePath } from "@/lib/seo-landing-pages";
 import { absoluteUrl } from "@/lib/seo";
-import { SNAP_GRADE_CLUSTERS, snapGradeClusterPath } from "@/lib/snap-grade-seo";
 import { TOOLS, TOOLS_HUB } from "@/lib/tools-catalog";
 import {
   EXAM_PREP_PAGES,
@@ -61,11 +60,6 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     entry("/", 1, "daily"),
     entry("/parents", 0.95, "weekly"),
     entry("/premiummentors", 0.95, "weekly"),
-    entry("/snapandgrade", 0.95, "weekly"),
-    entry("/snapandgrade/grade", 0.9, "weekly"),
-    ...SNAP_GRADE_CLUSTERS.map((p) =>
-      entry(snapGradeClusterPath(p.slug), 0.86, "weekly"),
-    ),
     entry("/learnpython", 0.95, "weekly"),
     entry(DEVELOPER_PRO_PATH, 0.95, "weekly"),
     entry(DEVELOPER_PRO_SHEET_PATH, 0.93, "weekly"),

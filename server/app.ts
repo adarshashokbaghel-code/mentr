@@ -22,6 +22,7 @@ import { sendParentProfileReminders } from "./services/parent-profile-reminder";
 import { getPublicTeacher, getPublicTeachers, getPublicFeaturedTeachers, getPublicPremiumTeachers, getPublicReelTeachers, getPublicTeacherStats } from "./public-teacher";
 import { getPublicTestimonialNames } from "./public-testimonial-names";
 import { ensureDb } from "./middleware/ensure-db";
+import { razorpayWebhook } from "./services/razorpay-webhook";
 
 const app = express();
 
@@ -77,10 +78,10 @@ app.use(
 
 /**
  * Razorpay webhook needs raw body for HMAC — before express.json.
- * One endpoint serves Snap & Grade + Premium Mentor (routed by order notes.purpose).
+ * Premium Mentor orders are applied from notes.purpose.
  */
 app.post(
-  ["/api/snap-grade/webhook/razorpay", "/api/payments/webhook/razorpay"],
+  "/api/payments/webhook/razorpay",
   express.raw({ type: "application/json" }),
   (req, _res, next) => {
     (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.isBuffer(
@@ -92,9 +93,7 @@ app.post(
   },
   ensureDb,
   (req, res, next) => {
-    void import("./routes/snap-grade")
-      .then((mod) => mod.snapGradeRazorpayWebhook(req, res))
-      .catch(next);
+    void razorpayWebhook(req, res).catch(next);
   },
 );
 
@@ -199,18 +198,6 @@ app.use("/api/loop", (req, res, next) => {
     .catch(next);
 });
 app.use("/api/python-compiler", pythonCompilerRoutes);
-// Lazy-load Snap & Grade (pulls sharp/tesseract) so other /api routes stay healthy on Vercel.
-app.use("/api/snap-grade", (req, res, next) => {
-  void import("./routes/snap-grade")
-    .then((mod) => mod.default(req, res, next))
-    .catch(next);
-});
-// Lazy-load NCERT PDF proxy — avoids Turbopack NFT-tracing process.cwd()/public into every /api lambda.
-app.use("/api/ncert", (req, res, next) => {
-  void import("./routes/ncert-pdfs")
-    .then((mod) => mod.default(req, res, next))
-    .catch(next);
-});
 app.use("/api/teachers", teacherRoutes);
 app.use("/api/premium-mentor", (req, res, next) => {
   void import("./routes/premium-mentor")

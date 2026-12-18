@@ -13,8 +13,8 @@ import type { Metadata } from "next";
 
 const TITLE = "Mentr in Numbers — Verified Tutors, Learn Python & Free Tools";
 const DESCRIPTION =
-  "Find verified home & online tutors free, or list as a tutor and keep 100% of fees. Plus Learn Python, Snap & Grade (CBSE step marking for Class 9–12) and free study tools.";
-const OG_IMAGE = "/snapandgrade/hero.png";
+  "Find verified home & online tutors free, or list as a tutor and keep 100% of fees. Plus Learn Python, Loop, and free study tools.";
+const OG_IMAGE = "/logo-1200.png";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,8 +29,6 @@ export const metadata: Metadata = {
     "tutor jobs no lead fees",
     "learn python free",
     "coding classes for class 3 4 5",
-    "CBSE step marking",
-    "check my answer CBSE",
     "free CGPA calculator",
     "free study timetable maker",
     "free PDF tools for students",

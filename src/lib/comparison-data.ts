@@ -127,7 +127,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   {
     label: "Extra free tools for students",
     cells: {
-      mentr: { tone: "good", text: "Snap & Grade CBSE marking, free Learn course" },
+      mentr: { tone: "good", text: "Loop OA practice, free Learn Python course" },
       urbanpro: { tone: "bad", text: "None" },
       superprof: { tone: "bad", text: "None" },
       vedantu: { tone: "mixed", text: "Free videos, paid courses" },
@@ -183,7 +183,7 @@ export const COMPETITOR_DEEP_DIVES: CompetitorDeepDive[] = [
       "On Mentr, tutors can reply to parent requests without buying leads, so replies come from people who want the student, not people who already paid for the lead. Your WhatsApp number is shared only after you and the tutor both agree to connect.",
     bestFor:
       "Parents in a city where Mentr has few tutors in their subject yet, or anyone looking for a niche skill.",
-    readMore: { label: "Full Mentr vs UrbanPro breakdown", href: "/blog/mentr-vs-urbanpro" },
+    readMore: { label: "How Mentr compares", href: "/comparison" },
   },
   {
     id: "superprof",

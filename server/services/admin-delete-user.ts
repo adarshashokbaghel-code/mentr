@@ -9,7 +9,6 @@ import { ParentContactReveal } from "../models/ParentContactReveal";
 import { PremiumCheckoutEvent } from "../models/PremiumCheckoutEvent";
 import { ProfileView } from "../models/ProfileView";
 import { Requirement } from "../models/Requirement";
-import { SnapGradeEvaluation, SnapGradeWallet } from "../models/SnapGrade";
 import { User } from "../models/User";
 import { UserInteraction } from "../models/UserInteraction";
 import { removeMentorProfileImage } from "./mentor-profile-image";
@@ -116,8 +115,6 @@ export async function deleteAdminUser(
     }),
     CouponUsage.deleteMany({ $or: [{ user: oid }, { email }] }),
     PremiumCheckoutEvent.deleteMany({ $or: [{ user: oid }, { email }] }),
-    SnapGradeEvaluation.deleteMany({ user: oid }),
-    SnapGradeWallet.deleteMany({ user: oid }),
     role === "parent"
       ? DemoRequest.deleteMany({ parent: oid })
       : DemoRequest.updateMany(

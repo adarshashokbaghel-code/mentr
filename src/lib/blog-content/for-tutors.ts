@@ -962,7 +962,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
       { label: "Get tutoring students for free", href: "/blog/get-tutoring-students-free" },
       { label: "Best free tutor platforms in India", href: "/blog/best-free-tutor-platforms-india" },
       { label: "How tutoring platforms make money", href: "/blog/how-tutoring-platforms-make-money" },
-      { label: "Mentr vs UrbanPro", href: "/blog/mentr-vs-urbanpro" },
+      { label: "How Mentr compares", href: "/comparison" },
     ],
   },
 
@@ -1103,7 +1103,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
     readTimeMinutes: 8,
     author: "Mentr Editorial Team",
     intro:
-      "Mentr Premium is an optional mentor plan for tutors who want more outbound reach: unlimited board pitches, a parent directory with daily contact unlocks, featured landing placement, Premium badges in search, and unlimited Snap & Grade. Free forever still covers core listing and inbound connects. This article walks through the product; plans and checkout live on /mentrpricing.",
+      "Mentr Premium is an optional mentor plan for tutors who want more outbound reach: unlimited board pitches, a parent directory with daily contact unlocks, featured landing placement, and Premium badges in search. Free forever still covers core listing and inbound connects. This article walks through the product; plans and checkout live on /mentrpricing.",
     sections: [
       {
         heading: "Why Premium exists",
@@ -1129,7 +1129,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
               "5 parent contact reveals per day (IST), shared by /parentslist and Reveal parent on the requirements board",
               "Premium badge next to Verified in search and on your public profile",
               "Priority placement in the landing Featured mentors strip",
-              "Unlimited Snap & Grade (no credit deduction for Premium faculty)",
+              "Featured placement on the landing page",
               "Human SPOC support for Premium mentors",
             ],
           },
@@ -1164,7 +1164,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
               "Unlimited pitches → /board (quota shows ∞ Premium)",
               "Search badge → parents toggle Regular/Premium on /search",
               "Reveal history → Dashboard → Pitch parents → Reveal history",
-              "Snap & Grade → /snapandgrade/grade (wallet shows ∞)",
+              "Dashboard → Premium tile shows the expiry date",
             ],
           },
         ],

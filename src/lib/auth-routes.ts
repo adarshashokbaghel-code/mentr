@@ -9,7 +9,7 @@ export function homeFor(user: AuthUser, next?: string | null): string {
   if (!next && pendingLearnPythonHandoff()) next = LEARN_PYTHON_LMS_PATH;
   if (user.role === "parent") {
     if (!user.profileCompleted) {
-      // Search / tutor profiles / Snap & Grade / Learn Python can continue — identity at connect.
+      // Search, tutor profiles, and Learn Python can continue — identity at connect.
       if (next && skipsProfiling(next)) return next;
       return next
         ? `/parent/profiling?next=${encodeURIComponent(next)}`

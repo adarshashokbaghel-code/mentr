@@ -92,11 +92,10 @@ export async function loadPublicTeachers(): Promise<Record<string, unknown>[]> {
 /** Public mentor count for landing stats — lightweight, cached. */
 let platformStatsCache: {
   subjects: number;
-  snapGradeQuestions: number;
   at: number;
 } | null = null;
 
-/** Distinct subjects across public tutor profiles + Snap & Grade question bank size. */
+/** Distinct subjects across public tutor profiles. */
 async function loadPlatformStats() {
   if (
     platformStatsCache &&
@@ -105,30 +104,25 @@ async function loadPlatformStats() {
     return platformStatsCache;
   }
   await connectDb();
-  const { SnapGradeQuestion } = await import("./models/SnapGrade");
-  const [subjectRows, snapGradeQuestions] = await Promise.all([
-    User.aggregate<{ n: number }>([
-      {
-        $match: {
-          role: { $ne: "parent" },
-          profileCompleted: true,
-          "profile.name": { $exists: true, $ne: "" },
-        },
+  const subjectRows = await User.aggregate<{ n: number }>([
+    {
+      $match: {
+        role: { $ne: "parent" },
+        profileCompleted: true,
+        "profile.name": { $exists: true, $ne: "" },
       },
-      { $unwind: "$profile.subjects" },
-      {
-        $group: {
-          _id: { $toLower: { $trim: { input: "$profile.subjects" } } },
-        },
+    },
+    { $unwind: "$profile.subjects" },
+    {
+      $group: {
+        _id: { $toLower: { $trim: { input: "$profile.subjects" } } },
       },
-      { $match: { _id: { $ne: "" } } },
-      { $count: "n" },
-    ]),
-    SnapGradeQuestion.estimatedDocumentCount(),
+    },
+    { $match: { _id: { $ne: "" } } },
+    { $count: "n" },
   ]);
   platformStatsCache = {
     subjects: subjectRows[0]?.n ?? 0,
-    snapGradeQuestions,
     at: Date.now(),
   };
   return platformStatsCache;
@@ -148,7 +142,6 @@ export async function getPublicTeacherStats(res: Response): Promise<void> {
       count,
       mentors: count,
       subjects: platform?.subjects ?? null,
-      snapGradeQuestions: platform?.snapGradeQuestions ?? null,
     });
   } catch (error) {
     console.error("public teacher stats error:", error);

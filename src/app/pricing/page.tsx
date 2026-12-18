@@ -11,7 +11,7 @@ const CANONICAL = absoluteUrl(CANONICAL_PATH);
 export const metadata: Metadata = {
   title: "Mentr Pricing — Free Forever & Premium for Mentors",
   description:
-    "Mentr pricing: ₹0 for parents and free mentors. Optional Premium is about $5/month (₹449) — unlimited pitches, 5 shared parent-contact reveals a day, the parent directory, featured listing, and Snap & Grade. Full guide to what is included and how to upgrade.",
+    "Mentr pricing: ₹0 for parents and free mentors. Optional Premium is about $5/month (₹449) — unlimited pitches, 5 shared parent-contact reveals a day, the parent directory, and featured listing. Full guide to what is included and how to upgrade.",
   keywords: [
     "Mentr pricing",
     "Mentr Premium price",
@@ -50,7 +50,7 @@ const FAQS = [
   {
     question: "What is Mentr Premium?",
     answer:
-      "Mentr Premium is an optional mentor plan at about $5/month (≈ ₹449). Premium adds unlimited board pitches, 5 parent-contact reveals per day shared by the parent directory and Reveal parent on the requirements board, featured landing placement, Premium badges in search, unlimited Snap & Grade, and priority support (SPOC).",
+      "Mentr Premium is an optional mentor plan at about $5/month (≈ ₹449). Premium adds unlimited board pitches, 5 parent-contact reveals per day shared by the parent directory and Reveal parent on the requirements board, featured landing placement, Premium badges in search, and priority support (SPOC).",
   },
   {
     question: "Do parents pay for Premium?",
