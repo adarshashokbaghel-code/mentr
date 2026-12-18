@@ -19,7 +19,6 @@ import {
   BadgeCheck,
   Bell,
   BookOpen,
-  Camera,
   ChevronDown,
   Code2,
   GraduationCap,
@@ -27,10 +26,8 @@ import {
   Headphones,
   MessageCircle,
   PlayCircle,
-  ScanLine,
   Search,
   Send,
-  Sparkles,
   Star,
   Unlock,
   Users,
@@ -264,15 +261,6 @@ function StatsHero() {
       icon: Wrench,
       tint: "bg-[#e0f2fe]",
       bar: "bg-[#38bdf8]",
-    },
-    {
-      to: floorForDisplay(stats?.snapGradeQuestions ?? 4000),
-      suffix: "+",
-      label: "Snap & Grade questions",
-      sub: "AI checks handwritten answers",
-      icon: ScanLine,
-      tint: "bg-butter",
-      bar: "bg-ink",
     },
   ];
 
@@ -580,7 +568,7 @@ function HowItWorks() {
   );
 }
 
-/* ── Product showcase (Learn · Snap & Grade · Tools) ────────────── */
+/* ── Product showcase (Learn · Loop · Tools) ────────────── */
 
 function ProductBlock({
   eyebrow,
@@ -759,8 +747,8 @@ function ProductShowcase() {
             Free learning for every student, <span className="text-coral">built in.</span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Learn Python for beginners, Snap &amp; Grade for board-exam
-            practice, and free study tools — alongside verified tutors.
+            Learn Python for beginners, Loop for company OA practice, and free
+            study tools — alongside verified tutors.
           </p>
         </Reveal>
 
@@ -784,19 +772,19 @@ function ProductShowcase() {
 
         <ProductBlock
           reverse
-          eyebrow="Snap & Grade · CBSE Class 9–12"
-          eyebrowIcon={Camera}
-          title="Snap your answer."
-          accent="Get CBSE step marks."
-          description="Photograph a handwritten answer to an NCERT or board practice question and see marks per step — so students stop losing marks on presentation."
+          eyebrow="Loop · Free company OA practice"
+          eyebrowIcon={Code2}
+          title="Sit the OA."
+          accent="Timed Python, in the browser."
+          description="Company packs, edutorials, and a timed Python round — campus or off-campus, with nothing to install."
           points={[
-            { icon: ScanLine, text: "4,000+ Maths & Science practice questions" },
-            { icon: BadgeCheck, text: "Step-wise marks and feedback as per CBSE marking" },
-            { icon: Sparkles, text: "Free credits to start — no subscription" },
+            { icon: PlayCircle, text: "Company DSA packs with a timed round" },
+            { icon: BadgeCheck, text: "Edutorial first, then the same question under a clock" },
+            { icon: Star, text: "Free. No card." },
           ]}
-          image="/snapandgrade/hero.png"
-          imageAlt="Student photographing a handwritten algebra solution for Snap & Grade"
-          primary={{ label: "Try Snap & Grade", href: "/snapandgrade" }}
+          image="/blog/blog-online-python-ide.jpg"
+          imageAlt="Python running in the Mentr browser compiler"
+          primary={{ label: "Open Loop", href: "/loop" }}
           tint="bg-butter"
         />
 

@@ -117,7 +117,7 @@ const jsonLd = [
       "Free parent account and demo booking",
       "Tutor listings with no commission",
       "Learn Python free",
-      "Snap & Grade for CBSE answer photos",
+      "Loop company OA practice",
     ],
     publisher: {
       "@type": "Organization",
@@ -146,8 +146,8 @@ const jsonLd = [
       {
         "@type": "SiteNavigationElement",
         position: 3,
-        name: "Snap & Grade",
-        url: absoluteUrl("/snapandgrade"),
+        name: "Loop",
+        url: absoluteUrl("/loop"),
       },
       {
         "@type": "SiteNavigationElement",

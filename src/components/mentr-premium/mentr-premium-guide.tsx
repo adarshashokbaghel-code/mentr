@@ -84,12 +84,6 @@ const COMPARE_ROWS: {
     premiumWin: true,
   },
   {
-    label: "Snap & Grade credits",
-    free: "Wallet balance",
-    premium: "Unlimited",
-    premiumWin: true,
-  },
-  {
     label: "Human SPOC",
     free: "—",
     premium: "Included",
@@ -124,7 +118,7 @@ const STEPS = [
   {
     n: "04",
     title: "Use Premium tools",
-    body: "Dashboard shows a Premium badge. Open /parentslist, pitch without a daily cap on the board, and grade on Snap & Grade without credits.",
+    body: "Dashboard shows a Premium badge. Open /parentslist and pitch without a daily cap on the board.",
     href: "/parentslist",
     cta: "Open parent list",
   },
@@ -181,17 +175,6 @@ const FEATURES: {
     where: ["Homepage → Featured mentors section", "Admin can still curate extras"],
     mockUrl: "mentr.in /",
     mock: <MockFeatured />,
-  },
-  {
-    id: "snap",
-    title: "Unlimited Snap & Grade",
-    why: "Premium mentors grade NCERT answers without spending wallet credits. The wallet shows ∞ instead of a credit balance.",
-    where: [
-      "URL: /snapandgrade/grade",
-      "Account chip shows ∞ / Prem when Premium",
-    ],
-    mockUrl: "mentr.in / snapandgrade/grade",
-    mock: <MockSnapGrade />,
   },
   {
     id: "history",
@@ -288,7 +271,7 @@ export function MentrPremiumGuide() {
                 {[
                   { label: "Pitches", value: "∞" },
                   { label: "Parent list", value: "Open" },
-                  { label: "Snap & Grade", value: "∞" },
+                  { label: "Reveals", value: "5 / day" },
                   { label: "Featured", value: "First" },
                 ].map((x) => (
                   <div
@@ -307,7 +290,7 @@ export function MentrPremiumGuide() {
                 <ol className="mt-2 space-y-1.5 text-[11px] text-muted">
                   <li>1. Open /parentslist → reveal 1–3 fits</li>
                   <li>2. Pitch matching board posts (unlimited)</li>
-                  <li>3. Grade homework on Snap & Grade free</li>
+                  <li>3. Follow up on WhatsApp the same day</li>
                 </ol>
               </div>
             </div>
@@ -390,8 +373,7 @@ export function MentrPremiumGuide() {
           </div>
           <div className="mt-6 rounded-2xl border border-hairline bg-sage-wash/40 px-5 py-4 text-sm text-ink">
             <strong>Who should upgrade:</strong> mentors pitching daily, chasing
-            local parents outside the board, or grading lots of Snap & Grade
-            submissions. Stay Free if inbound requests already fill your slots.
+            local parents outside the board. Stay Free if inbound requests already fill your slots.
           </div>
         </section>
 
@@ -581,11 +563,11 @@ export function MentrPremiumGuide() {
                 icon: MessageCircle,
               },
               {
-                title: "Teaching day",
+                title: "Follow-up day",
                 steps: [
-                  "Open Snap & Grade",
-                  "Grade without credits",
-                  "Share feedback with parents",
+                  "Open Inbox",
+                  "Reply to accepted demos",
+                  "Confirm the first class",
                   "Keep Free inbound flowing",
                 ],
                 icon: InfinityIcon,
@@ -855,28 +837,6 @@ function MockFeatured() {
       <p className="mt-2 text-center text-[10px] text-muted">
         Premium mentors sort first
       </p>
-    </div>
-  );
-}
-
-function MockSnapGrade() {
-  return (
-    <div className="bg-cream p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-bold text-ink">Grade now</p>
-        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-2.5 py-1 text-[11px] font-extrabold text-ink">
-          ∞ <span className="text-[9px] font-bold uppercase text-muted">prem</span>
-        </span>
-      </div>
-      <div className="rounded-xl border border-hairline bg-white p-3">
-        <p className="text-[10px] text-muted">Class 10 · Maths · Ch 3</p>
-        <p className="mt-1 text-xs font-semibold text-ink">
-          Premium mentor · unlimited grading
-        </p>
-        <div className="mt-3 h-8 rounded-lg bg-sage text-center text-[11px] font-bold leading-8 text-white">
-          Confirm & grade · 0 cr
-        </div>
-      </div>
     </div>
   );
 }

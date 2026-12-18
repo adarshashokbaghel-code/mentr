@@ -660,7 +660,7 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
     ],
     relatedLinks: [
       { label: "Mentr open source page", href: "/open-source" },
-      { label: "Mentr vs UrbanPro comparison", href: "/blog/mentr-vs-urbanpro" },
+      { label: "How Mentr compares", href: "/comparison" },
       { label: "Best free tutor platforms in India", href: "/blog/best-free-tutor-platforms-india" },
       { label: "Find online tutors free", href: "/find-online-tutors" },
       { label: "Become a tutor on Mentr", href: "/for-faculty" },

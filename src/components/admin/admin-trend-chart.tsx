@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCount } from "@/lib/format-count";
 import { useId, useMemo, useState } from "react";
 
 export type AdminTrendSegment = {
@@ -130,7 +131,7 @@ export function AdminTrendChart({
   const yMax = niceMax(rawMax);
   const hasData = rawMax > 0;
 
-  const pad = { top: 12, right: 8, bottom: 22, left: 32 };
+  const pad = { top: 12, right: 8, bottom: 22, left: 44 };
   const w = 640;
   const h = Math.max(height, 120);
   const plotW = w - pad.left - pad.right;
@@ -144,7 +145,7 @@ export function AdminTrendChart({
 
   const gridYs = [0, 0.25, 0.5, 0.75, 1].map((t) => ({
     y: pad.top + plotH * (1 - t),
-    label: Math.round(yMax * t),
+    label: formatCount(yMax * t),
   }));
 
   const hoverPoint = hover != null ? points[hover] : null;
@@ -185,7 +186,7 @@ export function AdminTrendChart({
                 y2={g.y}
                 stroke="#e8dfd4"
                 strokeWidth="1"
-                strokeDasharray={g.label === 0 ? undefined : "3 4"}
+                strokeDasharray={g.label === "0" ? undefined : "3 4"}
               />
               <text
                 x={pad.left - 6}
@@ -295,7 +296,7 @@ export function AdminTrendChart({
 
         {hoverPoint && hover != null && (
           <div
-            className="pointer-events-none absolute z-10 rounded-lg border border-hairline bg-white px-2.5 py-1.5 text-[11px] shadow-md"
+            className="pointer-events-none absolute z-10 border border-ink/15 bg-white px-2.5 py-1.5 text-[11px]"
             style={{
               left: `clamp(8px, ${(xAt(hover) / w) * 100}%, calc(100% - 140px))`,
               top: 4,
@@ -313,7 +314,7 @@ export function AdminTrendChart({
                 />
                 {s.label}:{" "}
                 <span className="font-semibold tabular-nums text-ink">
-                  {s.values[hover] ?? 0}
+                  {formatCount(s.values[hover] ?? 0)}
                 </span>
               </p>
             ))}

@@ -245,14 +245,10 @@ What you get
 - 5 parent-contact reveals a day (midnight IST), shared by the parent directory and Reveal parent on the board. Unused reveals do not roll over. A revealed contact stays open for 2 hours, then locks again.
 - Premium badge in search, and featured placement on the Mentr landing page.
 - A human SPOC for Premium support.
-- Unlimited Snap & Grade while Premium is active.
 
 Privacy
 A parent's phone or email is shown only after you use a reveal, and only so you can contact that parent about tutoring. Do not resell, publish, or pass those details on. How we handle personal data is in our Privacy Policy: ${privacy}
 Terms: ${terms}
-
-Snap & Grade is not a 100% correction service
-Snap & Grade is an assistive marking aid. It can miss a step, misread handwriting, or mark a right answer wrong. It is not a certified examiner and not a guarantee that any grade or comment is complete or correct. Review every result yourself before you share it with a student or a parent. Mentr does not warrant error-free correction.
 
 Refunds
 Premium is a tool for reach. It is not a promise of students, a minimum number of leads, or income. There are only two ways a Premium payment can be returned, and both go back to the same account that was charged. We do not pay refunds as cash, wallet balance, or extra credits. Sending a request does not approve it — we check it against these rules.
@@ -262,7 +258,7 @@ Premium is a tool for reach. It is not a promise of students, a minimum number o
 2. No genuine lead closed. If your paid Premium period ends and you did not close a lead, you may ask for 50% of that payment back — but only where the leads made available to you were not genuine. A parent who did not reply, a pitch you did not send, or a demo that did not convert is not a non-genuine lead and is not a ground for this refund.
 
 Credits
-There is no refund of Snap & Grade credits, and used credits are not re-added. Daily reveal credits that expire at midnight IST are not restored. Outside the two cases above, Premium fees are not refundable.
+Daily reveal credits that expire at midnight IST are not restored. Outside the two cases above, Premium fees are not refundable.
 
 Parent directory: ${SITE}/parentslist
 Requirements board: ${SITE}/board
@@ -294,7 +290,6 @@ function premiumActiveHtml(v: MessengerTemplateVars) {
             "Unused reveals do not roll over. A revealed contact stays open for 2 hours, then locks",
             "Premium badge in search, and featured placement on the landing page",
             "A human SPOC for Premium support",
-            "Unlimited Snap &amp; Grade while Premium is active",
           ])}
         </td>
       </tr>
@@ -305,19 +300,6 @@ function premiumActiveHtml(v: MessengerTemplateVars) {
       Read our <a href="${privacy}" style="color:#2f9e6e;font-weight:600;">Privacy Policy</a>
       and <a href="${terms}" style="color:#2f9e6e;font-weight:600;">Terms</a>.
     </p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 14px;">
-      <tr>
-        <td style="padding:12px 14px;background:#fff1e4;border-left:3px solid #ff9a4d;">
-          ${sectionLabel("Snap &amp; Grade is not 100% correction")}
-          <p style="margin:0;font-size:12px;line-height:1.55;color:#525252;">
-            Snap &amp; Grade is an assistive marking aid. It can miss a step, misread handwriting, or mark a right answer wrong.
-            It is not a certified examiner, and it is not a guarantee that any grade or comment is complete or correct.
-            Review every result yourself before you share it with a student or a parent.
-            Mentr does not warrant error-free correction.
-          </p>
-        </td>
-      </tr>
-    </table>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 14px;">
       <tr>
         <td style="padding:12px 14px;background:#fffaf5;border:1px solid #e8dfd4;">
@@ -341,7 +323,6 @@ function premiumActiveHtml(v: MessengerTemplateVars) {
           </p>
           <p style="margin:0;font-size:12px;line-height:1.55;color:#525252;">
             <strong style="color:#1a231c;">Credits.</strong>
-            There is no refund of Snap &amp; Grade credits, and used credits are not re-added.
             Daily reveal credits that expire at midnight IST are not restored.
             Outside the two cases above, Premium fees are not refundable.
           </p>
@@ -520,7 +501,7 @@ export const MESSENGER_TEMPLATES: Record<MessengerTemplateId, MessengerTemplate>
     id: "mentor-premium-active",
     label: "Mentor · Premium is active",
     description:
-      "Congrats for active Premium tutors — features, privacy, Snap & Grade limits, and the refund rules.",
+      "Congrats for active Premium tutors — features, privacy, and the refund rules.",
     audience: "faculty",
     subject: (v) => `${v.name}, your Mentr Premium is active`,
     text: (v) => premiumActiveText(v),
@@ -820,7 +801,7 @@ function diwaliHtml(v: MessengerTemplateVars) {
                 </tr>
               </table>
               <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#44403c;">
-                Use it when you upgrade to Premium — more reach with parents, a Premium badge, and Snap &amp; Grade without the daily cap.
+                Use it when you upgrade to Premium — more reach with parents, and a Premium badge in search.
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0">
                 <tr>

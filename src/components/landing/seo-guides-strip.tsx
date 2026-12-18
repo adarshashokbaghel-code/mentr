@@ -3,24 +3,24 @@ import { Button } from "@/components/ui/button";
 
 const GUIDES = [
   {
-    label: "Find tutors online for kids",
-    href: "/blog/how-to-find-tutors-online-for-my-kids",
-    desc: "Parent guide — what to ask, red flags, fees",
+    label: "Find a tutor in Bengaluru",
+    href: "/blog/how-to-find-a-tutor-in-bengaluru",
+    desc: "Subject, board, home vs online, and fees",
   },
   {
-    label: "What online tutors charge",
-    href: "/blog/how-much-do-online-tutors-charge-in-india",
+    label: "What a private tutor costs",
+    href: "/blog/how-much-does-a-private-tutor-cost",
     desc: "2026 ₹/hour ranges by class",
   },
   {
-    label: "What is Snap & Grade?",
-    href: "/blog/what-is-snap-and-grade",
-    desc: "CBSE photo marking for Class 9–12 — 100 free credits",
+    label: "What is Loop?",
+    href: "/blog/what-is-loop-by-mentr",
+    desc: "Free company OA practice in the browser",
   },
   {
-    label: "Snap & Grade hub",
-    href: "/snapandgrade",
-    desc: "Photograph your notebook. See CBSE step marks.",
+    label: "Free Python compiler",
+    href: "/blog/online-python-ide",
+    desc: "Run Python in the browser, nothing to install",
   },
   {
     label: "Create free parent account",

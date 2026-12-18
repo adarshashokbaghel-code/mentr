@@ -79,21 +79,6 @@ export function getPublicNavGroups(): PublicNavGroup[] {
       label: "Tools",
       href: "/tools",
       links: [
-        {
-          label: "Snap & Grade",
-          href: "/snapandgrade",
-          description: "CBSE Class 9–12 NCERT photo marking",
-        },
-        {
-          label: "Class 10 Maths marking",
-          href: "/snapandgrade/class-10-maths",
-          description: "Photo your working — CBSE step marks",
-        },
-        {
-          label: "What is Snap & Grade?",
-          href: "/blog/what-is-snap-and-grade",
-          description: "How the paid CBSE grader works",
-        },
         ...COMPILER_LINKS,
         {
           label: "All tools",
@@ -196,9 +181,6 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
       { label: "LeetCode Arena", href: "/playleetcode" },
     ],
     Tools: [
-      { label: "Snap & Grade", href: "/snapandgrade" },
-      { label: "Class 10 Maths marking", href: "/snapandgrade/class-10-maths" },
-      { label: "CBSE marking scheme", href: "/snapandgrade/cbse-marking-scheme" },
       ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
       { label: "All free tools", href: "/tools" },
       { label: "Study timetable", href: "/tools/study-timetable" },
@@ -208,7 +190,6 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
     ],
     Resources: [
       { label: "Blog & guides", href: "/blog" },
-      { label: "What is Snap & Grade?", href: "/blog/what-is-snap-and-grade" },
       { label: "FAQ", href: "/faq" },
       { label: "Online tutor jobs", href: "/online-tutor-jobs" },
       { label: "For faculty", href: "/for-faculty" },

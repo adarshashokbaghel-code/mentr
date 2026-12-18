@@ -26,15 +26,9 @@ export const FAQS: FaqItem[] = [
   },
   {
     category: "general",
-    question: "What is Snap & Grade?",
-    answer:
-      "Snap & Grade is Mentr’s CBSE Class 9–12 practice tool. You pick an NCERT or board-style question, photograph the answer you already wrote, and get step marks plus a short tip on how to write it. Start at mentr.in/snapandgrade — 100 free credits once, then from ₹1. It is not a tutor and not ChatGPT with a PDF. The marking key is already on the question.",
-  },
-  {
-    category: "general",
     question: "Is Mentr really 100% free?",
     answer:
-      "The tutor marketplace is free for both sides, forever — search, profiles, booking a demo, and pitches, with no coins or commission. Learn Python is also free. Snap & Grade is a separate CBSE practice tool: 100 free credits once, then optional recharge from ₹1. Listing and contacting tutors is never paywalled.",
+      "The tutor marketplace is free for both sides, forever — search, profiles, booking a demo, and pitches, with no coins or commission. Learn Python and Loop are also free. Listing and contacting tutors is never paywalled.",
   },
   {
     category: "general",
@@ -64,7 +58,7 @@ export const FAQS: FaqItem[] = [
     category: "fees",
     question: "Does Mentr charge parents or faculty?",
     answer:
-      "Listing and contact are free — ₹0 platform fee, no cut from sessions. Later, teachers who want to appear first can optionally boost their profile, but contact stays free. Snap & Grade (exam practice marking) is a separate paid product with 100 free credits, then recharge from ₹1.",
+      "Listing and contact are free — ₹0 platform fee, no cut from sessions. Later, teachers who want to appear first can optionally boost their profile, but contact stays free.",
   },
   {
     category: "parents",
@@ -100,7 +94,7 @@ export const FAQS: FaqItem[] = [
     category: "general",
     question: "What free tools does Mentr offer?",
     answer:
-      "Mentr Tools includes free utilities for teachers and students (study timetable, CGPA calculator, name tags) and PDF helpers (merge, compress, organize, extract text, images to PDF). Most tools run in the browser without signup. Snap & Grade is a separate CBSE Class 9–12 photo grader at mentr.in/snapandgrade — 100 free credits, then from ₹1.",
+      "Mentr Tools includes free utilities for teachers and students (study timetable, CGPA calculator, name tags) and PDF helpers (merge, compress, organize, extract text, images to PDF). Most tools run in the browser without signup.",
   },
   {
     category: "parents",

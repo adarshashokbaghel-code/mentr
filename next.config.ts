@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "path";
 import dotenv from "dotenv";
 import { COMPILER_PATHS } from "./src/lib/compilers/paths";
+import { RETIRED_BLOG_PATHS } from "./src/lib/retired-blog-paths";
 
 dotenv.config({
   path: path.resolve(/* turbopackIgnore: true */ process.cwd(), ".env"),
@@ -10,9 +11,8 @@ dotenv.config({
 const backendPort = process.env.BACKEND_PORT || "5000";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["mongoose", "sharp", "onnxruntime-node", "tesseract.js"],
-  // Keep Snap & Grade / NCERT filesystem reads out of the /api serverless NFT.
-  // Without this, path.join(process.cwd(), ...) can trace ~1GB into pages/api.
+  serverExternalPackages: ["mongoose", "onnxruntime-node"],
+  // Keep large local assets out of the /api serverless file trace.
   outputFileTracingExcludes: {
     "/api/**": [
       "./public/ncert/**",
@@ -251,6 +251,21 @@ const nextConfig: NextConfig = {
         destination: "/learnpython",
         permanent: true,
       },
+      {
+        source: "/snapandgrade",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/snapandgrade/:path*",
+        destination: "/",
+        permanent: true,
+      },
+      ...RETIRED_BLOG_PATHS.map((source) => ({
+        source,
+        destination: "/blog",
+        permanent: true,
+      })),
       {
         source: "/instant-connect",
         destination: "/search?tier=regular",

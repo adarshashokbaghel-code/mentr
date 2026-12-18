@@ -16,10 +16,10 @@ export const STATS_PRODUCTS = [
       "Free beginner and intermediate Python lessons with practice questions, certificates, and a browser compiler — ₹0, no card required.",
   },
   {
-    name: "Snap & Grade",
-    path: "/snapandgrade",
+    name: "Loop",
+    path: "/loop",
     description:
-      "Photograph a handwritten answer and get it graded as per CBSE step marking for Class 9–12 NCERT practice questions in Maths and Science.",
+      "Free company OA practice: timed Python in the browser, company packs, and edutorials for campus and off-campus rounds.",
   },
   {
     name: "Free study tools",
@@ -51,9 +51,9 @@ export const STATS_FAQS = [
       "Learn Python is a free beginner and intermediate course with interactive lessons, practice, certificates, and a browser compiler at mentr.in/learnpython.",
   },
   {
-    question: "What is Snap & Grade?",
+    question: "What is Loop?",
     answer:
-      "Snap & Grade lets Class 9–12 students photograph a handwritten answer to an NCERT or board practice question and get it graded as per CBSE step marking, so they learn where marks are lost. It has 4,000+ practice questions and new users get free credits.",
+      "Loop is free company OA practice on Mentr. Pick a company pack, read the edutorial, and sit a timed Python round in the browser.",
   },
   {
     question: "Which free study tools does Mentr offer?",

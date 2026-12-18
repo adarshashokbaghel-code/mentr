@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 export type PlatformStats = {
   mentors: number;
   subjects: number | null;
-  snapGradeQuestions: number | null;
 };
 
 let memoryStats: { stats: PlatformStats; at: number } | null = null;
@@ -36,17 +35,12 @@ export async function fetchPlatformStats(): Promise<PlatformStats | null> {
           count?: number;
           mentors?: number;
           subjects?: number | null;
-          snapGradeQuestions?: number | null;
         };
         const n = Number(data.count ?? data.mentors ?? 0);
         if (!Number.isFinite(n) || n <= 0) return null;
         const stats: PlatformStats = {
           mentors: n,
           subjects: Number(data.subjects) > 0 ? Number(data.subjects) : null,
-          snapGradeQuestions:
-            Number(data.snapGradeQuestions) > 0
-              ? Number(data.snapGradeQuestions)
-              : null,
         };
         memoryStats = { stats, at: Date.now() };
         return stats;

@@ -37,7 +37,7 @@ const sections = [
       "Account: email address (verified with a one-time password / OTP), role, and login activity.",
       "Profile you provide: name, mobile/WhatsApp number, country, city, and area.",
       "Hiring activity: tutoring requirements you post, demo bookings you send, pitches you receive or accept, shortlists, and dashboard actions.",
-      "Optional products: Learn Python progress and certificates if you use that course; Snap & Grade usage and credits if you use that tool.",
+      "Optional products: Learn Python progress and certificates if you use that course, and Loop practice if you use that.",
       "If you send a requirement without logging in (guest form), we collect the name, email, phone, and message you submit so we can notify matching mentors and show the lead in product inboxes.",
       "Parent interest records may also come from multiple lawful sources beyond a Mentr login — for example when a parent or student has enquired about tutoring, mentoring, coaching, or related education services on other websites or partners, and that enquiry is shared with us (including as a paid or partner lead where the enquiry is marked high-intent). We do not publicly name those source portals in this policy. Fields typically include name, phone, email, location signals, and enquiry context needed to offer connectivity.",
     ],

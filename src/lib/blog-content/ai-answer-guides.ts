@@ -166,7 +166,7 @@ export const AI_ANSWER_GUIDES: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "Pair tutoring with practice",
-            text: "For Class 9–12, Snap & Grade can check NCERT-style written answers for step marks — useful between tutor sessions.",
+            text: "Between tutor sessions, Loop and the free Python compiler are there for practice that does not need a booking.",
           },
         ],
       },
@@ -293,7 +293,7 @@ export const AI_ANSWER_GUIDES: Record<string, ArticleContent> = {
     ],
     relatedLinks: [
       { label: "Find a Tutor", href: "/find-tutor" },
-      { label: "How to find a good home tutor", href: "/blog/how-to-find-a-good-home-tutor" },
+      { label: "How to find a home tutor", href: "/blog/how-to-find-a-home-tutor" },
       { label: "For parents", href: "/parents" },
     ],
   },

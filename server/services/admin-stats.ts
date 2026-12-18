@@ -86,10 +86,6 @@ export type AdminStats = {
     teachersViewed: number;
     otpSessions24h: number;
   };
-  supply: {
-    facultyByCity: { city: string; count: number }[];
-    topSubjects: { subject: string; count: number }[];
-  };
 };
 
 export async function getAdminStats(): Promise<AdminStats> {
@@ -120,8 +116,6 @@ export async function getAdminStats(): Promise<AdminStats> {
     otp24h,
     interestAgg,
     reqSubjects,
-    facultyCities,
-    facultySubjects,
     recentUsers,
   ] = await Promise.all([
     User.countDocuments(excludeDemoUsersFilter),
@@ -163,32 +157,6 @@ export async function getAdminStats(): Promise<AdminStats> {
       { $group: { _id: "$subject", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 5 },
-    ]),
-    User.aggregate<{ _id: string; count: number }>([
-      {
-        $match: {
-          ...excludeDemoUsersFilter,
-          role: "faculty",
-          profileCompleted: true,
-          "profile.city": { $exists: true, $ne: "" },
-        },
-      },
-      { $group: { _id: "$profile.city", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 6 },
-    ]),
-    User.aggregate<{ _id: string; count: number }>([
-      {
-        $match: {
-          ...excludeDemoUsersFilter,
-          role: "faculty",
-          "profile.subjects.0": { $exists: true },
-        },
-      },
-      { $unwind: "$profile.subjects" },
-      { $group: { _id: "$profile.subjects", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 6 },
     ]),
     User.find({
       ...excludeDemoUsersFilter,
@@ -328,16 +296,6 @@ export async function getAdminStats(): Promise<AdminStats> {
       profileViews: profileViews[0]?.total ?? 0,
       teachersViewed,
       otpSessions24h: otp24h,
-    },
-    supply: {
-      facultyByCity: facultyCities.map((c) => ({
-        city: c._id,
-        count: c.count,
-      })),
-      topSubjects: facultySubjects.map((s) => ({
-        subject: s._id,
-        count: s.count,
-      })),
     },
   };
 }

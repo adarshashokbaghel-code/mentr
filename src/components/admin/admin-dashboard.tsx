@@ -6,6 +6,7 @@ import {
   AdminStatCard,
   AdminTrendChart,
 } from "@/components/admin/admin-ui";
+import { formatCount } from "@/lib/format-count";
 import { AdminCoupons } from "@/components/admin/admin-coupons";
 import { AdminEngagementTables } from "@/components/admin/admin-engagement-tables";
 import { AdminInteractions } from "@/components/admin/admin-interactions";
@@ -20,16 +21,13 @@ import { AdminFeaturedTutors } from "@/components/admin/admin-featured-tutors";
 import { AdminPremiumMentors } from "@/components/admin/admin-premium-mentors";
 import { AdminPremiumCheckoutLeads } from "@/components/admin/admin-premium-checkout-leads";
 import { AdminPremiumReveals } from "@/components/admin/admin-premium-reveals";
-import { AdminSnapGrade } from "@/components/admin/admin-snap-grade";
 import { AdminUsersTable } from "@/components/admin/admin-users-table";
 import { fetchAdminStats, type AdminStats } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
 import {
   Activity,
-  BarChart3,
   BookOpen,
   CalendarDays,
-  Camera,
   ChevronDown,
   Crown,
   Eye,
@@ -50,19 +48,17 @@ import { useCallback, useEffect, useState } from "react";
 
 const NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "users", label: "User management", icon: Users },
-  { id: "featured", label: "Featured tutors", icon: Star },
-  { id: "premium", label: "Premium mentors", icon: Crown },
-  { id: "premium-reveals", label: "Premium reveals", icon: Eye },
-  { id: "coupons", label: "Coupon codes", icon: Ticket },
-  { id: "requirements", label: "Board posts", icon: Megaphone },
-  { id: "demo-requests", label: "Demo requests", icon: CalendarDays },
-  { id: "snap-grade", label: "Snap & Grade", icon: Camera },
+  { id: "users", label: "Users", icon: Users },
+  { id: "featured", label: "Featured", icon: Star },
+  { id: "premium", label: "Premium", icon: Crown },
+  { id: "premium-reveals", label: "Reveals", icon: Eye },
+  { id: "coupons", label: "Coupons", icon: Ticket },
+  { id: "requirements", label: "Board", icon: Megaphone },
+  { id: "demo-requests", label: "Demos", icon: CalendarDays },
   { id: "messenger", label: "Messenger", icon: Mail },
   { id: "engagement", label: "Engagement", icon: Activity },
   { id: "marketing", label: "Marketing", icon: Target },
-  { id: "interactions", label: "User interaction", icon: MessageSquareText },
-  { id: "supply", label: "Supply", icon: BarChart3 },
+  { id: "interactions", label: "Interactions", icon: MessageSquareText },
 ] as const;
 
 type SectionId =
@@ -70,6 +66,25 @@ type SectionId =
   | "learn-python"
   | "python-compiler"
   | "loop";
+
+function signupPoints(stats: AdminStats) {
+  return (stats.registrations?.timeseries ?? []).map((p) => ({
+    key: p.date,
+    total: p.total,
+    title: `${p.date}: ${formatCount(p.total)} (${formatCount(p.parents)} parents · ${formatCount(p.faculty)} tutors)`,
+    segments: [
+      { value: p.parents, className: "bg-coral" },
+      { value: p.faculty, className: "bg-sage" },
+    ],
+  }));
+}
+
+function windowTotal(stats: AdminStats, endOffset: number, days: number) {
+  const series = stats.registrations?.timeseries ?? [];
+  const end = series.length - endOffset;
+  const start = Math.max(0, end - days);
+  return series.slice(start, end).reduce((sum, p) => sum + p.total, 0);
+}
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
@@ -126,7 +141,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           : section;
 
   return (
-    <div className="flex min-h-screen bg-cream">
+    <div className="flex min-h-screen bg-[#e7efe6]">
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex w-[220px] flex-col border-r border-white/10 bg-ink text-white transition-transform lg:static lg:translate-x-0",
@@ -147,7 +162,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               type="button"
               onClick={() => pick(id)}
               className={cn(
-                "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium touch-manipulation transition",
+                "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 section === id
                   ? "bg-white/10 text-butter"
                   : "text-white/70 hover:bg-white/5 hover:text-white",
@@ -163,7 +178,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               type="button"
               onClick={() => setLearnOpen((o) => !o)}
               className={cn(
-                "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium touch-manipulation transition",
+                "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 learnActive
                   ? "bg-white/10 text-butter"
                   : "text-white/70 hover:bg-white/5 hover:text-white",
@@ -184,7 +199,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   type="button"
                   onClick={() => pick("learn-python")}
                   className={cn(
-                    "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
+                    "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "learn-python"
                       ? "bg-white/10 text-butter"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
@@ -201,7 +216,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               type="button"
               onClick={() => setLoopOpen((o) => !o)}
               className={cn(
-                "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium touch-manipulation transition",
+                "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 loopActive
                   ? "bg-white/10 text-butter"
                   : "text-white/70 hover:bg-white/5 hover:text-white",
@@ -222,7 +237,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   type="button"
                   onClick={() => pick("loop")}
                   className={cn(
-                    "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
+                    "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "loop"
                       ? "bg-white/10 text-butter"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
@@ -239,7 +254,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               type="button"
               onClick={() => setCompilerOpen((o) => !o)}
               className={cn(
-                "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium touch-manipulation transition",
+                "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 compilerActive
                   ? "bg-white/10 text-butter"
                   : "text-white/70 hover:bg-white/5 hover:text-white",
@@ -260,7 +275,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   type="button"
                   onClick={() => pick("python-compiler")}
                   className={cn(
-                    "flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
+                    "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "python-compiler"
                       ? "bg-white/10 text-butter"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
@@ -278,7 +293,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/15 text-xs font-semibold text-white/80 touch-manipulation hover:bg-white/5 disabled:opacity-50"
+            className="flex min-h-10 w-full items-center justify-center gap-2 border border-white/15 text-xs font-semibold text-white/80 touch-manipulation hover:bg-white/5 disabled:opacity-50"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
             Refresh
@@ -296,11 +311,11 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-hairline bg-white/95 px-4 py-3 backdrop-blur sm:px-5">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-ink/15 bg-white px-4 py-3 sm:px-5">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-hairline lg:hidden"
+              className="flex h-10 w-10 items-center justify-center border border-hairline lg:hidden"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
             >
@@ -326,7 +341,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           )}
         >
           {error && section !== "messenger" && !learnActive && !compilerActive && (
-            <div className="mb-4 rounded-xl border-2 border-ink bg-butter/50 px-4 py-3 text-sm text-ink">
+            <div className="mb-4 border-2 border-ink bg-butter/50 px-4 py-3 text-sm text-ink">
               {error}
             </div>
           )}
@@ -336,25 +351,31 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           )}
 
           {stats && section === "overview" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <AdminStatCard
-                  label="Total users"
+                  label="Users"
                   value={stats.users.total}
+                  sub={`${formatCount(stats.users.newLast7Days)} joined this week`}
                   accent="coral"
                   icon={Users}
+                  onClick={() => pick("users")}
+                  delta={{
+                    current: windowTotal(stats, 0, 7),
+                    previous: windowTotal(stats, 7, 7),
+                  }}
                 />
                 <AdminStatCard
                   label="Live tutors"
                   value={stats.users.facultyLive}
-                  sub={`${stats.users.faculty} registered`}
+                  sub={`${formatCount(stats.users.faculty)} registered`}
                   accent="sage"
                   icon={GraduationCap}
                 />
                 <AdminStatCard
-                  label="Premium mentors"
+                  label="Premium"
                   value={stats.users.premiumActive ?? 0}
-                  sub={`${stats.users.premiumEver ?? 0} ever upgraded`}
+                  sub={`${formatCount(stats.users.premiumEver ?? 0)} have paid`}
                   accent="premium"
                   icon={Crown}
                   onClick={() => pick("premium")}
@@ -362,23 +383,105 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <AdminStatCard
                   label="Parents"
                   value={stats.users.parents}
+                  sub={`${formatCount(stats.users.parentsComplete)} profiles complete`}
                   icon={Heart}
                 />
+              </div>
+
+              <div className="grid gap-3 lg:grid-cols-5">
+                <div className="border border-ink/15 bg-white p-4 lg:col-span-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                    Signups · 30 days
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-ink">
+                    {formatCount(windowTotal(stats, 0, 30))} new accounts
+                  </p>
+                  <div className="mt-3">
+                    <AdminTrendChart
+                      height={220}
+                      emptyLabel="No signups in the last 30 days"
+                      points={signupPoints(stats)}
+                      legend={[
+                        { label: "Parents", className: "bg-coral" },
+                        { label: "Tutors", className: "bg-sage" },
+                      ]}
+                    />
+                  </div>
+                </div>
+                <div className="border border-ink/15 bg-white p-4 lg:col-span-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                    Where they came from
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-ink">Last 30 days</p>
+                  <div className="mt-3">
+                    <AdminBarList
+                      items={(stats.registrations?.bySource ?? [])
+                        .slice(0, 8)
+                        .map((s) => ({ label: s.label, value: s.total }))}
+                      emptyLabel="No source data yet"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <AdminStatCard
-                  label="Board posts"
-                  value={stats.requirements.total}
-                  accent="coral"
+                  label="Active in 30 days"
+                  value={stats.users.activeLast30Days}
+                  accent="butter"
+                  icon={Activity}
+                  onClick={() => pick("users")}
+                />
+                <AdminStatCard
+                  label="Open board posts"
+                  value={stats.requirements.open}
+                  sub={`${formatCount(stats.requirements.total)} posted`}
                   icon={Megaphone}
+                  onClick={() => pick("requirements")}
+                />
+                <AdminStatCard
+                  label="Board interests"
+                  value={stats.requirements.totalInterests}
+                  sub={`${stats.requirements.avgInterestsPerPost} per post`}
+                  accent="coral"
+                />
+                <AdminStatCard
+                  label="Profile views"
+                  value={stats.engagement.profileViews}
+                  sub={`${formatCount(stats.engagement.teachersViewed)} tutors seen`}
+                  icon={Eye}
+                  onClick={() => pick("engagement")}
                 />
               </div>
-              <div className="rounded-xl border border-hairline bg-white p-4">
-                <p className="text-xs font-bold text-ink">Marketplace pulse</p>
-                <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  <AdminStatCard label="Open posts" value={stats.requirements.open} />
-                  <AdminStatCard label="Board interests" value={stats.requirements.totalInterests} />
-                  <AdminStatCard label="Profile views" value={stats.engagement.profileViews} />
-                  <AdminStatCard label="New users (7d)" value={stats.users.newLast7Days} accent="coral" />
-                </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => pick("loop")}
+                  className="border border-ink bg-[#1c241f] px-4 py-4 text-left text-white"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Library</p>
+                  <p className="mt-1 text-base font-bold">Loop</p>
+                  <p className="mt-1 text-xs text-white/70">Company OA practice, packs, and runs.</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pick("python-compiler")}
+                  className="border border-[#1f6b45] bg-[#1f6b45] px-4 py-4 text-left text-white"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">Library</p>
+                  <p className="mt-1 text-base font-bold">Python compiler</p>
+                  <p className="mt-1 text-xs text-white/75">Runs, errors, and shares.</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pick("learn-python")}
+                  className="border border-[#e6b325] bg-[#e6b325] px-4 py-4 text-left text-ink"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Library</p>
+                  <p className="mt-1 text-base font-bold">Learn Python</p>
+                  <p className="mt-1 text-xs text-ink/70">Lessons, certificates, and progress.</p>
+                </button>
               </div>
             </div>
           )}
@@ -388,8 +491,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           {stats && section === "users" && (
             <AdminSection
               id="users"
-              title="User management"
-              description="Registered users — parents and tutors (demo accounts excluded)"
+              title="Users"
+              description="Parents and tutors. Demo accounts are excluded."
             >
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <AdminStatCard label="Total" value={stats.users.total} />
@@ -403,7 +506,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               </div>
 
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-hairline bg-white p-4 lg:col-span-2">
+                <div className="border border-hairline bg-white p-4 lg:col-span-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                     Registration trend · last 30 days
                   </p>
@@ -414,17 +517,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                     <AdminTrendChart
                       height={200}
                       emptyLabel="No registrations in the last 30 days"
-                      points={(stats.registrations?.timeseries ?? []).map(
-                        (p) => ({
-                          key: p.date,
-                          total: p.total,
-                          title: `${p.date}: ${p.total} (${p.parents} parents · ${p.faculty} tutors)`,
-                          segments: [
-                            { value: p.parents, className: "bg-coral" },
-                            { value: p.faculty, className: "bg-sage" },
-                          ],
-                        }),
-                      )}
+                      points={signupPoints(stats)}
                       legend={[
                         { label: "Parents", className: "bg-coral" },
                         { label: "Tutors", className: "bg-sage" },
@@ -433,7 +526,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-hairline bg-white p-4">
+                <div className="border border-hairline bg-white p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                     Signups by source · 30 days
                   </p>
@@ -453,7 +546,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-hairline bg-white p-4">
+                <div className="border border-hairline bg-white p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                     Source breakdown
                   </p>
@@ -461,7 +554,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                     {(stats.registrations?.bySource ?? []).slice(0, 10).map((s) => (
                       <li
                         key={s.key}
-                        className="rounded-lg border border-hairline bg-cream/50 px-3 py-2"
+                        className="border border-hairline bg-cream/50 px-3 py-2"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-xs font-medium text-ink">
@@ -507,15 +600,11 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
 
           {section === "coupons" && <AdminCoupons adminKey={adminKey} />}
 
-          {section === "snap-grade" && (
-            <AdminSnapGrade adminKey={adminKey} />
-          )}
-
           {stats && section === "requirements" && (
             <AdminSection
               id="requirements"
-              title="Board posts"
-              description="Requirement threads posted by parents on the tutor board"
+              title="Board"
+              description="Parent requirement posts and the interests they drew."
             >
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                 <AdminStatCard label="Total posted" value={stats.requirements.total} />
@@ -525,7 +614,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <AdminStatCard label="Total interests" value={stats.requirements.totalInterests} accent="coral" />
                 <AdminStatCard label="Avg interests / post" value={stats.requirements.avgInterestsPerPost} />
               </div>
-              <div className="mt-4 rounded-xl border border-hairline bg-white p-4">
+              <div className="mt-4 border border-hairline bg-white p-4">
                 <p className="text-xs font-bold text-ink">Top subjects on board</p>
                 <div className="mt-3">
                   <AdminBarList
@@ -543,8 +632,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           {section === "demo-requests" && (
             <AdminSection
               id="demo-requests"
-              title="Demo requests"
-              description="Online demos parents booked with a tutor. The parent's phone is shared when the form is sent."
+              title="Demos"
+              description="Demos parents booked. The parent's phone is shared when the form is sent."
             >
               <AdminDemoRequestsTable adminKey={adminKey} />
             </AdminSection>
@@ -560,7 +649,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
             <AdminSection
               id="engagement"
               title="Engagement"
-              description="Profile views, tutor discovery, and auth activity — full detail"
+              description="Profile views, tutors opened, and sign-in codes in the last day."
             >
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                 <AdminStatCard label="Profile views (total)" value={stats.engagement.profileViews} accent="coral" />
@@ -568,37 +657,6 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <AdminStatCard label="OTP sessions (24h)" value={stats.engagement.otpSessions24h} accent="butter" />
               </div>
               <AdminEngagementTables adminKey={adminKey} />
-            </AdminSection>
-          )}
-
-          {stats && section === "supply" && (
-            <AdminSection id="supply" title="Tutor supply" description="Where tutors are and what they teach">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-hairline bg-white p-4">
-                  <p className="text-xs font-bold text-ink">Tutors by city</p>
-                  <div className="mt-3">
-                    <AdminBarList
-                      items={stats.supply.facultyByCity.map((c) => ({
-                        label: c.city,
-                        value: c.count,
-                      }))}
-                      emptyLabel="No live tutors yet"
-                    />
-                  </div>
-                </div>
-                <div className="rounded-xl border border-hairline bg-white p-4">
-                  <p className="text-xs font-bold text-ink">Top tutor subjects</p>
-                  <div className="mt-3">
-                    <AdminBarList
-                      items={stats.supply.topSubjects.map((s) => ({
-                        label: s.subject,
-                        value: s.count,
-                      }))}
-                      emptyLabel="No subjects listed"
-                    />
-                  </div>
-                </div>
-              </div>
             </AdminSection>
           )}
 

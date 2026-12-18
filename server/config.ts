@@ -84,22 +84,9 @@ export const config = {
   adminSecretKey: process.env.ADMIN_SECRET_KEY || "",
   /** Password required for admin write actions (delete, send mail, etc.) */
   adminPass: process.env.ADMIN_PASS || "",
-  /** Prefer gpt-4o for Snap & Grade vision marking; tutor match can stay on mini */
   openaiApiKey: process.env.OPENAI_API_KEY || "",
   openaiIcModel: process.env.OPENAI_IC_MODEL || "gpt-4o-mini",
-  /**
-   * Snap & Grade low-cost defaults: local Tesseract OCR + mini for
-   * vision fallback / marking. Override with env if you need gpt-4o.
-   */
-  openaiSnapGradeModel: process.env.OPENAI_SNAP_GRADE_MODEL || "gpt-4o-mini",
-  openaiSnapGradeOcrModel:
-    process.env.OPENAI_SNAP_GRADE_OCR_MODEL ||
-    process.env.OPENAI_SNAP_GRADE_MODEL ||
-    "gpt-4o-mini",
-  /**
-   * Snap & Grade Razorpay (live). Prefer RAZORPAY_LIVE_* ;
-   * webhook secret from Razorpay Dashboard → Webhooks.
-   */
+  /** Razorpay live keys. Webhook secret from Razorpay Dashboard → Webhooks. */
   razorpay: {
     keyId:
       process.env.RAZORPAY_LIVE_KEY_ID ||
@@ -112,11 +99,6 @@ export const config = {
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
     /** Set only after Razorpay approves International Payments + USD (MCC). */
     internationalEnabled: process.env.RAZORPAY_INTERNATIONAL_ENABLED === "true",
-    /** Paise per credit (default ₹1 = 100). */
-    creditPaise: Math.max(
-      1,
-      parseInt(process.env.SNAP_GRADE_CREDIT_PAISE || "100", 10) || 100,
-    ),
   },
 };
 
