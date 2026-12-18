@@ -16,9 +16,9 @@ export type AdminTrendPoint = {
 };
 
 const SERIES_COLORS: Record<string, string> = {
-  "bg-coral": "#ef7a28",
-  "bg-sage": "#2f9e6e",
-  "bg-butter": "#e6c200",
+  "bg-coral": "#9a4e32",
+  "bg-sage": "#3d5c4a",
+  "bg-butter": "#8a8172",
   "bg-ink/25": "rgba(26, 35, 28, 0.35)",
   "bg-ink": "#1a231c",
 };
@@ -94,7 +94,7 @@ export function AdminTrendChart({
       return legend.map((item, i) => ({
         key: item.label,
         label: item.label,
-        color: colorFromClass(item.className, i === 0 ? "#ef7a28" : "#2f9e6e"),
+        color: colorFromClass(item.className, i === 0 ? "#9a4e32" : "#3d5c4a"),
         values: points.map((p) => p.segments?.[i]?.value ?? 0),
       }));
     }
@@ -107,7 +107,7 @@ export function AdminTrendChart({
           label: `Series ${i + 1}`,
           color: colorFromClass(
             sample?.className || "bg-coral",
-            i === 0 ? "#ef7a28" : "#2f9e6e",
+            i === 0 ? "#9a4e32" : "#3d5c4a",
           ),
           values: points.map((p) => p.segments?.[i]?.value ?? 0),
         };
@@ -117,7 +117,7 @@ export function AdminTrendChart({
       {
         key: "total",
         label: legend?.[0]?.label || "Total",
-        color: colorFromClass(legend?.[0]?.className || "bg-coral", "#ef7a28"),
+        color: colorFromClass(legend?.[0]?.className || "bg-coral", "#9a4e32"),
         values: points.map((p) => p.total),
       },
     ];
@@ -296,7 +296,7 @@ export function AdminTrendChart({
 
         {hoverPoint && hover != null && (
           <div
-            className="pointer-events-none absolute z-10 border border-ink/15 bg-white px-2.5 py-1.5 text-[11px]"
+            className="pointer-events-none absolute z-10 rounded-[2px] border border-ink/10 bg-white px-2.5 py-1.5 text-[11px]"
             style={{
               left: `clamp(8px, ${(xAt(hover) / w) * 100}%, calc(100% - 140px))`,
               top: 4,
@@ -309,7 +309,7 @@ export function AdminTrendChart({
                 className="mt-0.5 flex items-center gap-1.5 text-muted"
               >
                 <span
-                  className="inline-block h-1.5 w-3 rounded-full"
+                  className="inline-block h-1.5 w-3 rounded-[2px]"
                   style={{ background: s.color }}
                 />
                 {s.label}:{" "}
@@ -333,13 +333,13 @@ export function AdminTrendChart({
                 label: item.label,
                 color:
                   series[i]?.color ||
-                  colorFromClass(item.className, "#ef7a28"),
+                  colorFromClass(item.className, "#9a4e32"),
               }))
             : series.map((s) => ({ label: s.label, color: s.color }))
           ).map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-0.5 w-4 rounded-full"
+                className="inline-block h-0.5 w-4 rounded-[2px]"
                 style={{ background: item.color }}
               />
               {item.label}

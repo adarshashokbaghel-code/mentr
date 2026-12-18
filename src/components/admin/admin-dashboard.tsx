@@ -141,7 +141,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           : (NAV.find((item) => item.id === section)?.label ?? "Admin");
 
   return (
-    <div className="flex min-h-screen bg-[#e7efe6]">
+    <div className="flex min-h-screen bg-[#f3f4f2]">
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex w-[220px] flex-col border-r border-white/10 bg-ink text-white transition-transform lg:static lg:translate-x-0",
@@ -164,8 +164,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               className={cn(
                 "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 section === id
-                  ? "bg-white/10 text-butter"
-                  : "text-white/70 hover:bg-white/5 hover:text-white",
+                  ? "rounded-[2px] bg-white/10 text-white"
+                  : "rounded-[2px] text-white/70 hover:bg-white/5 hover:text-white",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -180,8 +180,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               className={cn(
                 "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 learnActive
-                  ? "bg-white/10 text-butter"
-                  : "text-white/70 hover:bg-white/5 hover:text-white",
+                  ? "rounded-[2px] bg-white/10 text-white"
+                  : "rounded-[2px] text-white/70 hover:bg-white/5 hover:text-white",
               )}
             >
               <BookOpen className="h-4 w-4 shrink-0" />
@@ -201,7 +201,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   className={cn(
                     "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "learn-python"
-                      ? "bg-white/10 text-butter"
+                      ? "rounded-[2px] bg-white/10 text-white"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
                   )}
                 >
@@ -218,7 +218,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               className={cn(
                 "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 loopActive
-                  ? "bg-white/10 text-butter"
+                  ? "rounded-[2px] bg-white/10 text-white"
                   : "text-white/70 hover:bg-white/5 hover:text-white",
               )}
             >
@@ -239,7 +239,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   className={cn(
                     "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "loop"
-                      ? "bg-white/10 text-butter"
+                      ? "rounded-[2px] bg-white/10 text-white"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
                   )}
                 >
@@ -256,8 +256,8 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
               className={cn(
                 "flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm font-medium touch-manipulation transition",
                 compilerActive
-                  ? "bg-white/10 text-butter"
-                  : "text-white/70 hover:bg-white/5 hover:text-white",
+                  ? "rounded-[2px] bg-white/10 text-white"
+                  : "rounded-[2px] text-white/70 hover:bg-white/5 hover:text-white",
               )}
             >
               <Terminal className="h-4 w-4 shrink-0" />
@@ -277,7 +277,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                   className={cn(
                     "flex min-h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] font-medium touch-manipulation transition",
                     section === "python-compiler"
-                      ? "bg-white/10 text-butter"
+                      ? "rounded-[2px] bg-white/10 text-white"
                       : "text-white/60 hover:bg-white/5 hover:text-white",
                   )}
                 >
@@ -293,7 +293,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="flex min-h-10 w-full items-center justify-center gap-2 border border-white/15 text-xs font-semibold text-white/80 touch-manipulation hover:bg-white/5 disabled:opacity-50"
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-[2px] border border-white/15 text-xs font-semibold text-white/80 touch-manipulation hover:bg-white/5 disabled:opacity-50"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
             Refresh
@@ -315,7 +315,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center border border-hairline lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-[2px] border border-ink/10 lg:hidden"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
             >
@@ -341,7 +341,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
           )}
         >
           {error && section !== "messenger" && !learnActive && !compilerActive && (
-            <div className="mb-4 border-2 border-ink bg-butter/50 px-4 py-3 text-sm text-ink">
+            <div className="mb-4 rounded-[2px] border border-ink/15 bg-white px-4 py-3 text-sm text-ink">
               {error}
             </div>
           )}
@@ -368,14 +368,12 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <AdminStatCard
                   label="Live tutors"
                   value={stats.users.facultyLive}
-                  sub={`${formatCount(stats.users.faculty)} registered`}
                   accent="sage"
                   icon={GraduationCap}
                 />
                 <AdminStatCard
                   label="Premium"
                   value={stats.users.premiumActive ?? 0}
-                  sub={`${formatCount(stats.users.premiumEver ?? 0)} have paid`}
                   accent="premium"
                   icon={Crown}
                   onClick={() => pick("premium")}
@@ -383,13 +381,12 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <AdminStatCard
                   label="Parents"
                   value={stats.users.parents}
-                  sub={`${formatCount(stats.users.parentsComplete)} profiles complete`}
                   icon={Heart}
                 />
               </div>
 
               <div className="grid gap-3 lg:grid-cols-5">
-                <div className="border border-ink/15 bg-white p-4 lg:col-span-3">
+                <div className="rounded-[2px] border border-ink/10 bg-white p-4 lg:col-span-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
                     Signups · 30 days
                   </p>
@@ -408,7 +405,7 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                     />
                   </div>
                 </div>
-                <div className="border border-ink/15 bg-white p-4 lg:col-span-2">
+                <div className="rounded-[2px] border border-ink/10 bg-white p-4 lg:col-span-2">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
                     Where they came from
                   </p>
@@ -458,29 +455,29 @@ export function AdminDashboard({ adminKey }: { adminKey: string }) {
                 <button
                   type="button"
                   onClick={() => pick("loop")}
-                  className="border border-ink bg-[#1c241f] px-4 py-4 text-left text-white"
+                  className="rounded-[2px] border border-ink/10 bg-white px-4 py-4 text-left text-ink"
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Library</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Library</p>
                   <p className="mt-1 text-base font-bold">Loop</p>
-                  <p className="mt-1 text-xs text-white/70">Company OA practice, packs, and runs.</p>
+                  <p className="mt-1 text-xs text-muted">Company OA practice, packs, and runs.</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => pick("python-compiler")}
-                  className="border border-[#1f6b45] bg-[#1f6b45] px-4 py-4 text-left text-white"
+                  className="rounded-[2px] border border-ink/10 bg-white px-4 py-4 text-left text-ink"
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">Library</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Library</p>
                   <p className="mt-1 text-base font-bold">Python compiler</p>
-                  <p className="mt-1 text-xs text-white/75">Runs, errors, and shares.</p>
+                  <p className="mt-1 text-xs text-muted">Runs, errors, and shares.</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => pick("learn-python")}
-                  className="border border-[#e6b325] bg-[#e6b325] px-4 py-4 text-left text-ink"
+                  className="rounded-[2px] border border-ink/10 bg-white px-4 py-4 text-left text-ink"
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">Library</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Library</p>
                   <p className="mt-1 text-base font-bold">Learn Python</p>
-                  <p className="mt-1 text-xs text-ink/70">Lessons, certificates, and progress.</p>
+                  <p className="mt-1 text-xs text-muted">Lessons, certificates, and progress.</p>
                 </button>
               </div>
             </div>

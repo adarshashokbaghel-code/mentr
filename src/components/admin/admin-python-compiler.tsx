@@ -3,6 +3,7 @@
 import { AdminSection, AdminStatCard } from "@/components/admin/admin-ui";
 import { AdminTrendChart } from "@/components/admin/admin-trend-chart";
 import { fetchAdminPythonCompiler, type AdminPythonCompilerResponse } from "@/lib/admin-api";
+import { formatCount } from "@/lib/format-count";
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -17,10 +18,6 @@ function formatWhen(iso: string) {
 
 function formatDay(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-}
-
-function formatCount(n: number) {
-  return n.toLocaleString("en-IN");
 }
 
 const SURFACE: Record<string, string> = {

@@ -23,82 +23,69 @@ export function AdminStatCard({
   /** Last 7 days against the 7 days before. Shown only on the card. */
   delta?: { current: number; previous: number };
 }) {
-  const filled = accent !== "default";
-  const accents = {
-    default: "bg-white text-ink border-ink/15",
-    coral: "bg-[#e85d04] text-white border-[#e85d04]",
-    sage: "bg-[#1f6b45] text-white border-[#1f6b45]",
-    butter: "bg-[#e6b325] text-ink border-[#e6b325]",
-    premium: "bg-[#1c241f] text-[#f6e27a] border-[#1c241f]",
-  };
-  const iconTone = {
-    default: "bg-ink text-white",
-    coral: "bg-white/20 text-white",
-    sage: "bg-white/20 text-white",
-    butter: "bg-ink/10 text-ink",
-    premium: "bg-white/10 text-[#f6e27a]",
+  const rails = {
+    default: "bg-ink/20",
+    coral: "bg-[#9a4e32]",
+    sage: "bg-[#3d5c4a]",
+    butter: "bg-[#8a8172]",
+    premium: "bg-ink",
   };
   const shown = typeof value === "number" ? formatCount(value) : value;
 
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <p
-          className={cn(
-            "text-[10px] font-bold uppercase tracking-[0.14em]",
-            filled ? "text-current/80" : "text-muted",
-          )}
-        >
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
           {label}
         </p>
         {Icon ? (
           <span
-            className={cn(
-              "flex h-7 w-7 shrink-0 items-center justify-center",
-              iconTone[accent],
-            )}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] bg-ink/[0.05] text-ink"
             aria-hidden
           >
             <Icon className="h-3.5 w-3.5" />
           </span>
         ) : null}
       </div>
-      <p className="mt-2 text-[1.65rem] font-bold leading-none tabular-nums">{shown}</p>
-      {delta ? <WeekDelta current={delta.current} previous={delta.previous} ink={filled} /> : null}
-      {sub && (
-        <p className={cn("mt-1.5 text-[11px]", filled ? "text-current/75" : "text-muted")}>
-          {sub}
-        </p>
-      )}
+      <p className="mt-2 text-[1.65rem] font-bold leading-none tabular-nums text-ink">{shown}</p>
+      {delta ? <WeekDelta current={delta.current} previous={delta.previous} /> : null}
+      {sub && <p className="mt-1.5 text-[11px] text-muted">{sub}</p>}
     </>
   );
 
-  const className = cn("border px-4 py-3 text-left", accents[accent]);
+  const className = cn(
+    "relative overflow-hidden rounded-[2px] border border-ink/10 bg-white px-4 py-3 text-left",
+  );
+  const rail = <span className={cn("absolute inset-y-0 left-0 w-0.5", rails[accent])} aria-hidden />;
 
   if (onClick) {
     return (
       <button type="button" onClick={onClick} className={cn(className, "w-full")}>
+        {rail}
         {body}
       </button>
     );
   }
 
-  return <div className={className}>{body}</div>;
+  return (
+    <div className={className}>
+      {rail}
+      {body}
+    </div>
+  );
 }
 
 function WeekDelta({
   current,
   previous,
-  ink,
 }: {
   current: number;
   previous: number;
-  ink?: boolean;
 }) {
   const diff = current - previous;
   if (diff === 0) {
     return (
-      <p className={cn("mt-1 text-[11px] font-semibold", ink ? "text-current/70" : "text-muted")}>
+      <p className="mt-1 text-[11px] font-semibold text-muted">
         Flat vs the prior 7 days
       </p>
     );
@@ -111,7 +98,7 @@ function WeekDelta({
     <p
       className={cn(
         "mt-1 flex items-center gap-1 text-[11px] font-semibold",
-        ink ? "text-current" : up ? "text-[#1f7a4d]" : "text-[#c2410c]",
+        up ? "text-[#2f5d45]" : "text-[#9a4030]",
       )}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -174,9 +161,9 @@ export function AdminBarList({
             <span className="truncate font-medium text-ink">{item.label}</span>
             <span className="shrink-0 tabular-nums text-muted">{formatCount(item.value)}</span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden bg-ink/10">
+          <div className="mt-1 h-1.5 overflow-hidden rounded-[2px] bg-ink/10">
             <div
-              className="h-full bg-ink"
+              className="h-full rounded-[2px] bg-ink"
               style={{ width: `${(item.value / max) * 100}%` }}
             />
           </div>
