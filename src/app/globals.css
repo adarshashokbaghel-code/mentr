@@ -150,6 +150,7 @@ html.lenis.lenis-stopped {
     radial-gradient(ellipse 40% 32% at 100% 12%, rgba(253, 136, 47, 0.18), transparent 72%),
     radial-gradient(ellipse 55% 42% at 78% 100%, rgba(255, 214, 180, 0.38), transparent 70%),
     linear-gradient(165deg, #f3f7fd 0%, #fbfcfe 46%, #fff6ef 100%);
+  color: var(--loop-type);
 }
 
 /* Short laptop / landscape viewports — height is the bottleneck, not width */

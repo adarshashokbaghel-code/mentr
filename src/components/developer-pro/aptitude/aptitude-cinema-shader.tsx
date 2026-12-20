@@ -3,7 +3,7 @@
 import { MeshGradient } from "@paper-design/shaders-react";
 import { cn } from "@/lib/utils";
 
-type AptitudeCinemaShaderTone = "cinema" | "light" | "library";
+type AptitudeCinemaShaderTone = "cinema" | "light";
 
 const SHADER = {
   cinema: {
@@ -24,23 +24,12 @@ const SHADER = {
     grainOverlay: 0.14,
     scale: 1.08,
   },
-  /** Warm hall: wood, cloth, and the Loop blossom, kept dark enough to sit under type. */
-  library: {
-    colors: ["#140e0c", "#3a2214", "#1a62c4", "#c45a12", "#5c3d8a", "#e8d6b0", "#102033"],
-    speed: 0.38,
-    distortion: 0.7,
-    swirl: 0.42,
-    grainMixer: 0.4,
-    grainOverlay: 0.26,
-    scale: 1.18,
-  },
 } as const;
 
 /**
  * Paper MeshGradient bed.
  * `cinema` — film plate behind the typed line.
  * `light` — soft wash for the Aptitude stage (replaces hardcoded aurora blobs).
- * `library` — dark wood and blossom glow behind the library gate.
  */
 export function AptitudeCinemaShader({
   className,

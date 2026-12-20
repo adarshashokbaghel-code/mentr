@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
       "./.cache/**",
     ],
   },
-  transpilePackages: ["blockly", "worstcase", "three", "@react-three/fiber", "@react-three/drei", "camera-controls"],
+  transpilePackages: ["blockly", "worstcase"],
   turbopack: {
     // Parent ~/package-lock.json was being picked as the workspace root,
     // breaking PostCSS/Tailwind resolution and hanging page loads.
@@ -290,6 +290,16 @@ const nextConfig: NextConfig = {
       {
         source: "/online-python-compiler",
         destination: "/openpythoncompiler",
+        permanent: true,
+      },
+      {
+        source: "/library",
+        destination: "/loop",
+        permanent: true,
+      },
+      {
+        source: "/library/:path*",
+        destination: "/loop",
         permanent: true,
       },
       {

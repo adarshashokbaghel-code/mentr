@@ -9,7 +9,52 @@
   isolation: isolate;
   overflow: hidden;
   border-bottom: 1px solid rgba(20, 19, 17, 0.08);
-  background: #f6f7f9;
+  background: #f7f6f3;
+}
+
+/* Sheet light mode: warm paper matching Loop chrome. Brand washes stay pastel so navy marks do not turn the header gray. */
+html:not([data-loop-theme="dark"]) .loop-ground:has(.pack-hero) {
+  background-color: #f7f6f3;
+  background-image: none;
+  color: var(--loop-type);
+}
+
+html:not([data-loop-theme="dark"]) .pack-hero-aurora::before {
+  opacity: 0.5;
+  background: radial-gradient(
+    circle at 30% 40%,
+    oklch(from var(--pack-c1) 0.96 calc(c * 0.7) h),
+    transparent 68%
+  );
+}
+
+html:not([data-loop-theme="dark"]) .pack-hero-aurora::after {
+  opacity: 0.42;
+  background: radial-gradient(
+    circle at 60% 50%,
+    oklch(from var(--pack-c2) 0.965 calc(c * 0.65) h),
+    transparent 70%
+  );
+}
+
+html:not([data-loop-theme="dark"]) .pack-hero-blob {
+  opacity: 0.34;
+}
+
+html:not([data-loop-theme="dark"]) .pack-hero-blob--c3 {
+  background: radial-gradient(
+    circle,
+    oklch(from var(--pack-c3) 0.965 calc(c * 0.65) h),
+    transparent 70%
+  );
+}
+
+html:not([data-loop-theme="dark"]) .pack-hero-blob--c4 {
+  background: radial-gradient(
+    circle,
+    oklch(from var(--pack-c4) 0.97 calc(c * 0.6) h),
+    transparent 72%
+  );
 }
 
 .pack-hero-aurora,
@@ -752,17 +797,17 @@
   gap: 0.4rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: transparent;
+  background: #efece6;
   padding: 0.3rem 0.55rem 0.3rem 0.65rem;
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   font-size: 13px;
-  color: #5c6570;
+  color: #3a3834;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
 }
 
 .sheet-topic-pill:hover {
-  background: #f3f5f8;
+  background: #e6e1d8;
   color: #141311;
 }
 
@@ -777,7 +822,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #e8ecf1;
+  background: #e6e1d8;
   padding: 0.1rem 0.4rem;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 11px;
@@ -831,6 +876,7 @@ html[data-loop-theme="dark"] .pack-hero p {
 }
 
 html[data-loop-theme="dark"] .sheet-topic-pill {
+  background: transparent;
   color: #c4bdb3;
 }
 

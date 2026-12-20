@@ -1,6 +1,6 @@
 import type { SheetProblem } from "@/lib/developer-pro/sheet";
 import { cn } from "@/lib/utils";
-import { FileText, Flame, Play } from "lucide-react";
+import { Flame, Play } from "lucide-react";
 import Link from "next/link";
 
 export function SheetRow({ problem }: { problem: SheetProblem }) {
@@ -41,8 +41,12 @@ export function SheetRow({ problem }: { problem: SheetProblem }) {
           ) : null}
           <div className="mt-2.5 flex max-w-full flex-wrap gap-1.5 sm:hidden max-[390px]:gap-1">
             <Link href={problem.editorialHref} className={cn(readBtn, mobileActionBtn)}>
-              <FileText className="h-4 w-4 max-[390px]:h-3.5 max-[390px]:w-3.5" strokeWidth={2} />
-              Read
+              <Play
+                className="h-3.5 w-3.5 max-[390px]:h-3 max-[390px]:w-3"
+                fill="currentColor"
+                strokeWidth={0}
+              />
+              Watch
             </Link>
             <Link href={problem.solveHref} className={cn(solveBtn, mobileActionBtn)}>
               <Play
@@ -78,8 +82,8 @@ export function SheetRow({ problem }: { problem: SheetProblem }) {
 
         <div className="hidden items-center gap-2 sm:flex">
           <Link href={problem.editorialHref} className={readBtn}>
-            <FileText className="h-4 w-4" strokeWidth={2} />
-            Read
+            <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
+            Watch
           </Link>
           <Link href={problem.solveHref} className={solveBtn}>
             <Play className="h-3.5 w-3.5 text-white" fill="currentColor" strokeWidth={0} />
