@@ -43,9 +43,11 @@ const highlights = [
 export function PlatformProof({
   className,
   id = "platform-proof",
+  embedded = false,
 }: {
   className?: string;
   id?: string;
+  embedded?: boolean;
 }) {
   const mentorCount = useMentorCount();
   const tutorLabel = formatMentorCount(mentorCount);
@@ -84,11 +86,15 @@ export function PlatformProof({
 
   const subjectLinks = BENGALURU_SEO_SUBJECTS.slice(0, 8);
 
+  const Shell = embedded ? "div" : "section";
+
   return (
-    <section
-      id={id}
+    <Shell
+      id={embedded ? undefined : id}
       className={cn(
-        "border-y border-hairline bg-cream py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8",
+        embedded
+          ? "bg-cream py-6 sm:py-8"
+          : "border-y border-hairline bg-cream py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8",
         className,
       )}
     >
@@ -202,7 +208,7 @@ export function PlatformProof({
           </div>
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }
 

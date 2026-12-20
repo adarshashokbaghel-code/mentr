@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { BookDemoButton } from "@/components/demo/book-demo-button";
 import { MentorPhoto } from "@/components/ui/mentor-photo";
-import { MentorStatusBadges, PremiumMentorBadge } from "@/components/ui/mentor-status-badges";
+import {
+  MentorStatusBadges,
+  PremiumMentorBadge,
+} from "@/components/ui/mentor-status-badges";
 import { formatHourlyRate, modeLabels, type Teacher } from "@/lib/teachers";
 import { cn } from "@/lib/utils";
 import {
@@ -13,9 +15,9 @@ import {
   GraduationCap,
   Home,
   MapPin,
-  Sparkles,
   Megaphone,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** 5 per row on desktop, fewer on smaller screens (gap is 1rem / 1.25rem). */
@@ -56,7 +58,6 @@ function headline(teacher: Teacher): string {
   );
 }
 
-/** Large equal-width spotlight — premium mentors get stronger visual weight. */
 function SpotlightCard({ teacher }: { teacher: Teacher }) {
   const rate = formatHourlyRate(teacher.hourlyRate);
   const modes = modeLabels(teacher);
@@ -68,15 +69,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
   const premium = Boolean(teacher.premium);
 
   return (
-    <article
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition duration-300",
-        "hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(28,26,23,0.08)]",
-        premium
-          ? "border-[#e8c84a]/55 shadow-[0_4px_0_0_rgba(232,200,74,0.35)] ring-1 ring-[#e8c84a]/25"
-          : "border-hairline hover:border-ink/15",
-      )}
-    >
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink/10 bg-white transition duration-200 hover:border-ink/25">
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-band">
         <Link href={profileHref} className="absolute inset-0 block">
           <MentorPhoto
@@ -85,14 +78,13 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
             kind={teacher.kind}
             imageUrl={teacher.imageUrl}
             size="fill"
-            showInitials={false}
+            showInitials
             rounded="xl"
-            className="!absolute !inset-0 !h-full !w-full !rounded-none !border-0 transition duration-500 group-hover:scale-[1.03]"
+            className="!absolute !inset-0 !h-full !w-full !rounded-none !border-0 object-cover object-top transition duration-500 group-hover:scale-[1.03]"
             alt=""
           />
-          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/55 to-transparent" />
           {rate ? (
-            <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-1.5 py-0.5 text-[12px] font-bold tabular-nums text-ink shadow-sm">
+            <span className="absolute bottom-2 right-2 z-10 rounded-md bg-white/95 px-1.5 py-0.5 text-[12px] font-bold tabular-nums text-ink">
               {rate}
             </span>
           ) : null}
@@ -100,7 +92,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
 
         {premium ? (
           <span className="absolute left-2 top-2 z-10">
-            <PremiumMentorBadge size="sm" />
+            <PremiumMentorBadge size="sm" label="Premium" />
           </span>
         ) : teacher.verified ? (
           <span className="absolute left-2 top-2 z-10">
@@ -111,12 +103,17 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
 
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="min-w-0">
-          <Link
-            href={profileHref}
-            className="block truncate text-[15px] font-bold tracking-tight text-ink hover:text-coral"
-          >
-            {name}
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link
+              href={profileHref}
+              className="min-w-0 truncate text-[15px] font-bold tracking-tight text-ink hover:text-coral"
+            >
+              {name}
+            </Link>
+            {teacher.verified ? (
+              <MentorStatusBadges verified size="sm" />
+            ) : null}
+          </div>
           <p className="mt-0.5 truncate text-[12px] font-semibold text-coral">
             {subject}
             {teacher.experienceYears > 0
@@ -125,7 +122,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
           </p>
           {cred ? (
             <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink/65">
-              <GraduationCap className="h-3 w-3 shrink-0 text-coral" />
+              <GraduationCap className="h-3 w-3 shrink-0 text-muted" />
               <span className="truncate">{cred}</span>
             </p>
           ) : null}
@@ -133,15 +130,15 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-muted">
           <span className="inline-flex min-w-0 items-center gap-1">
-            <MapPin className="h-3 w-3 shrink-0 text-coral" />
+            <MapPin className="h-3 w-3 shrink-0 text-muted" />
             <span className="truncate capitalize">{place}</span>
           </span>
           {modes.slice(0, 2).map((m) => (
             <span key={m} className="inline-flex items-center gap-1">
               {m === "Online" ? (
-                <Globe2 className="h-3 w-3 text-coral" />
+                <Globe2 className="h-3 w-3 text-muted" />
               ) : (
-                <Home className="h-3 w-3 text-coral" />
+                <Home className="h-3 w-3 text-muted" />
               )}
               {m}
             </span>
@@ -154,29 +151,21 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
           </p>
         ) : null}
 
-        <div className="mt-auto flex gap-1.5 pt-1">
-          <Link href={profileHref} className="flex-1">
-            <Button
-              size="sm"
-              variant="secondary"
-              className="h-8 w-full rounded-lg px-2 text-[11px] font-semibold"
-            >
-              Profile
-            </Button>
-          </Link>
+        <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1">
+          <BookDemoButton
+            teacher={{
+              id: teacher.id,
+              name: teacher.name,
+              subjects: teacher.subjects,
+            }}
+            label="Book demo"
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg bg-coral px-2 text-[11px] font-bold text-white hover:bg-coral-dark"
+          />
           <Link
-            href={`/parent/signup?next=${encodeURIComponent(profileHref)}`}
-            className="flex-1"
+            href={profileHref}
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border-2 border-ink/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
           >
-            <Button
-              size="sm"
-              className={cn(
-                "h-8 w-full rounded-lg px-2 text-[11px] font-semibold",
-                premium && "shadow-[2px_2px_0_0_rgba(28,26,23,0.2)]",
-              )}
-            >
-              Connect
-            </Button>
+            Profile
           </Link>
         </div>
       </div>
@@ -184,7 +173,6 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
   );
 }
 
-/** One strip of large spotlight cards — arrows + swipe. */
 function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -238,8 +226,8 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             disabled={!canPrev}
             onClick={() => scrollByDir(-1)}
             className={cn(
-              "absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-[2px_2px_0_0_#1a231c] transition sm:flex",
-              "hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
+              "absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink transition sm:flex",
+              "hover:border-ink/25 hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
               "-translate-x-1 lg:-translate-x-3",
             )}
           >
@@ -251,8 +239,8 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             disabled={!canNext}
             onClick={() => scrollByDir(1)}
             className={cn(
-              "absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-[2px_2px_0_0_#1a231c] transition sm:flex",
-              "hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
+              "absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink transition sm:flex",
+              "hover:border-ink/25 hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
               "translate-x-1 lg:translate-x-3",
             )}
           >
@@ -281,7 +269,6 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
         ))}
       </div>
 
-      {/* Mobile: compact arrow row */}
       {showArrows ? (
         <div className="mt-3 flex items-center justify-center gap-3 sm:hidden">
           <button
@@ -289,7 +276,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             aria-label="Previous mentors"
             disabled={!canPrev}
             onClick={() => scrollByDir(-1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-[2px_2px_0_0_#1a231c] disabled:opacity-30"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
           </button>
@@ -298,7 +285,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             aria-label="Next mentors"
             disabled={!canNext}
             onClick={() => scrollByDir(1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-[2px_2px_0_0_#1a231c] disabled:opacity-30"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
           </button>
@@ -315,7 +302,7 @@ function FeaturedSkeleton() {
         <div
           key={i}
           className={cn(
-            "shrink-0 overflow-hidden rounded-2xl border border-hairline bg-white",
+            "shrink-0 overflow-hidden rounded-2xl border-2 border-ink/10 bg-white",
             CARD_WIDTH,
           )}
         >
@@ -334,8 +321,10 @@ function FeaturedSkeleton() {
 
 export function FeaturedMentors({
   className,
+  embedded = false,
 }: {
   className?: string;
+  embedded?: boolean;
 }) {
   const [teachers, setTeachers] = useState<Teacher[] | null>(null);
 
@@ -380,45 +369,61 @@ export function FeaturedMentors({
 
   if (teachers && teachers.length === 0) return null;
 
+  const Shell = embedded ? "div" : "section";
+
   return (
-    <section
-      id="featured-tutors"
+    <Shell
+      id={embedded ? undefined : "featured-tutors"}
       className={cn(
-        "border-b border-hairline bg-white py-8 short:py-5 shorter:py-4 sm:py-12 short:sm:py-7",
+        embedded
+          ? "bg-white py-5 sm:py-6"
+          : "border-b border-hairline bg-white py-8 short:py-5 shorter:py-4 sm:py-12 short:sm:py-7",
         className,
       )}
     >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
-            <p className="inline-flex items-center gap-1 text-xs font-semibold text-coral">
-              <Sparkles className="h-3 w-3" />
-              Featured for parents
-            </p>
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-              Premium mentors parents{" "}
-              <span className="text-coral">hire first</span>
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            {embedded ? (
+              <h2 id="featured-mentors-heading" className="sr-only">
+                Premium mentors parents hire first
+              </h2>
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-coral">
+                  Featured for parents
+                </p>
+                <h2
+                  id="featured-mentors-heading"
+                  className="mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl"
+                >
+                  Premium mentors parents hire first
+                </h2>
+              </>
+            )}
+            <p
+              className={cn(
+                "text-sm leading-relaxed text-muted",
+                embedded ? "mt-0" : "mt-1.5",
+              )}
+            >
               Hand-picked, ID-verified tutors. Swipe or use the arrows to see
               more — connecting is free.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/premiummentors">
-              <Button
-                size="sm"
-                variant="secondary"
-                className="h-9 rounded-lg text-xs"
-              >
-                Browse Premium
-              </Button>
+            <Link
+              href="/premiummentors"
+              className="inline-flex h-9 items-center rounded-lg border-2 border-ink/10 bg-cream px-3 text-xs font-bold text-ink hover:border-ink/25"
+            >
+              Browse Premium
             </Link>
-            <Link href="/parent/signup?next=%2Fparent%2Fdashboard%3Fpost%3D1">
-              <Button size="sm" className="h-9 gap-1 rounded-lg text-xs">
-                <Megaphone className="h-3.5 w-3.5" />
-                Post a requirement
-              </Button>
+            <Link
+              href="/parent/signup?next=%2Fparent%2Fdashboard%3Fpost%3D1"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-coral px-3 text-xs font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+            >
+              <Megaphone className="h-3.5 w-3.5" />
+              Post a requirement
             </Link>
           </div>
         </div>
@@ -431,6 +436,6 @@ export function FeaturedMentors({
           )}
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }

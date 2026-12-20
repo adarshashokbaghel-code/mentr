@@ -32,11 +32,6 @@ export function getPublicNavGroups(): PublicNavGroup[] {
         description: "Free Python course — Beginner is live",
       },
       ...COMPILER_LINKS,
-      {
-        label: "LeetCode Arena",
-        href: "/playleetcode",
-        description: "Live pair grind with video & screen share",
-      },
     ],
   };
 
@@ -74,34 +69,6 @@ export function getPublicNavGroups(): PublicNavGroup[] {
       ],
     },
     learn,
-    {
-      id: "tools",
-      label: "Tools",
-      href: "/tools",
-      links: [
-        ...COMPILER_LINKS,
-        {
-          label: "All tools",
-          href: "/tools",
-          description: "Teacher, student, and PDF utilities",
-        },
-        {
-          label: "Teacher tools",
-          href: "/tools#teachers",
-          description: "Name tags, PDF helpers for class",
-        },
-        {
-          label: "Student tools",
-          href: "/tools#students",
-          description: "Timetables, CGPA, study helpers",
-        },
-        {
-          label: "PDF tools",
-          href: "/tools#pdf",
-          description: "Merge, compress, organize — in browser",
-        },
-      ],
-    },
     {
       id: "resources",
       label: "Resources",
@@ -178,15 +145,6 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
     Learn: [
       { label: "Learn Python", href: "/learnpython" },
       ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
-      { label: "LeetCode Arena", href: "/playleetcode" },
-    ],
-    Tools: [
-      ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
-      { label: "All free tools", href: "/tools" },
-      { label: "Study timetable", href: "/tools/study-timetable" },
-      { label: "CGPA calculator", href: "/tools/cgpa-calculator" },
-      { label: "Merge PDF", href: "/tools/pdf-merge" },
-      { label: "Compress PDF", href: "/tools/pdf-compress" },
     ],
     Resources: [
       { label: "Blog & guides", href: "/blog" },

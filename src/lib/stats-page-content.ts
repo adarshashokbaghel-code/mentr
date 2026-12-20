@@ -21,12 +21,6 @@ export const STATS_PRODUCTS = [
     description:
       "Free company OA practice: timed Python in the browser, company packs, and edutorials for campus and off-campus rounds.",
   },
-  {
-    name: "Free study tools",
-    path: "/tools",
-    description:
-      "Free browser tools for students and parents: CGPA to percentage calculator, study timetable maker, PDF merge, compress, split, images to PDF, background remover and more.",
-  },
 ] as const;
 
 export const STATS_FAQS = [
@@ -54,11 +48,6 @@ export const STATS_FAQS = [
     question: "What is Loop?",
     answer:
       "Loop is free company OA practice on Mentr. Pick a company pack, read the edutorial, and sit a timed Python round in the browser.",
-  },
-  {
-    question: "Which free study tools does Mentr offer?",
-    answer:
-      "Mentr offers free browser-based tools including a CGPA to percentage calculator, study timetable PDF maker, PDF merge, compress, split and organise, images to PDF, PDF text extraction, background remover, name tags and a word counter. Files are processed in your browser.",
   },
   {
     question: "Can I find online tutors outside India on Mentr?",

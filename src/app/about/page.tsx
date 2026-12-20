@@ -101,7 +101,7 @@ export default function AboutPage() {
               </li>
               <li className="flex gap-2">
                 <span className="font-bold text-coral">→</span>
-                Free classroom and study tools (timetables, PDFs, calculators)
+                Free Learn Python lessons and a browser compiler
               </li>
               <li className="flex gap-2">
                 <span className="font-bold text-coral">→</span>
@@ -151,10 +151,6 @@ export default function AboutPage() {
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Beyond the marketplace, Mentr publishes free{" "}
-              <Link href="/tools" className="font-semibold text-coral hover:underline">
-                education tools
-              </Link>{" "}
-              and{" "}
               <Link href="/blog" className="font-semibold text-coral hover:underline">
                 educational guides
               </Link>

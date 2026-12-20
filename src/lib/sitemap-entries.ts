@@ -8,7 +8,6 @@ import {
 } from "@/lib/developer-pro";
 import { MONEY_LANDING_PAGES, landingPagePath } from "@/lib/seo-landing-pages";
 import { absoluteUrl } from "@/lib/seo";
-import { TOOLS, TOOLS_HUB } from "@/lib/tools-catalog";
 import {
   EXAM_PREP_PAGES,
   VS_PAGES,
@@ -64,7 +63,6 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     entry(DEVELOPER_PRO_PATH, 0.95, "weekly"),
     entry(DEVELOPER_PRO_SHEET_PATH, 0.93, "weekly"),
     ...EDITORIAL_PROBLEMS.map((p) => entry(edutorialPath(p.slug), 0.86, "weekly")),
-    entry("/playleetcode", 0.85, "weekly"),
     entry("/for-faculty", 0.9, "weekly"),
     entry("/online-tutor-jobs", 0.9, "weekly"),
     ...MONEY_LANDING_PAGES.filter((p) => p.basePath !== "/online-tutor-jobs").map(
@@ -77,10 +75,6 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     entry("/faq", 0.85, "weekly"),
     entry("/blog", 0.85, "weekly"),
     ...compilerSitemapEntries(BUILD_DATE),
-    entry(TOOLS_HUB.path, 0.95, "weekly"),
-    ...TOOLS.map((t) => entry(`/tools/${t.slug}`, 0.9, "weekly")),
-    entry("/playleetcode", 0.9, "weekly"),
-    entry("/technical/bgremover", 0.75, "monthly"),
     entry("/llms.txt", 0.4, "monthly"),
     entry("/search", 0.9, "daily"),
     ...BLOG_PILLARS.map((p) =>

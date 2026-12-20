@@ -11,35 +11,24 @@ dotenv.config({
 const backendPort = process.env.BACKEND_PORT || "5000";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["mongoose", "onnxruntime-node"],
+  serverExternalPackages: ["mongoose"],
   // Keep large local assets out of the /api serverless file trace.
   outputFileTracingExcludes: {
     "/api/**": [
-      "./public/ncert/**",
-      "./public/models/**",
-      "./public/ort/**",
       "./public/pyodide/**",
       "./videos/**",
       "./.cache/**",
       "./docs/**",
       "./scripts/**",
-      "./eng.traineddata",
     ],
     "/api/[[...all]]": [
       "./public/pyodide/**",
-      "./public/ncert/**",
-      "./public/models/**",
-      "./public/ort/**",
       "./videos/**",
       "./.cache/**",
       "./docs/**",
       "./scripts/**",
-      "./eng.traineddata",
     ],
     "/api/teachers/public/**": [
-      "./public/ncert/**",
-      "./public/models/**",
-      "./public/ort/**",
       "./videos/**",
       "./.cache/**",
     ],
@@ -49,15 +38,6 @@ const nextConfig: NextConfig = {
     // Parent ~/package-lock.json was being picked as the workspace root,
     // breaking PostCSS/Tailwind resolution and hanging page loads.
     root: path.resolve(/* turbopackIgnore: true */ process.cwd()),
-  },
-  // Transformers.js / ORT Web — ignore Node-only bindings in the browser bundle.
-  webpack: (config) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      sharp$: false,
-      "onnxruntime-node$": false,
-    };
-    return config;
   },
   images: {
     remotePatterns: [
@@ -216,16 +196,22 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `http://localhost:${backendPort}/api/:path*`,
       },
-      {
-        source: "/ws/:path*",
-        destination: `http://localhost:${backendPort}/ws/:path*`,
-      },
     ];
   },
   async redirects() {
     // Do NOT redirect www ↔ apex here. Vercel Domains already owns that
     // (primary host). App-level redirects fighting Vercel cause ERR_TOO_MANY_REDIRECTS.
     return [
+      {
+        source: "/playleetcode",
+        destination: "/learnpython",
+        permanent: true,
+      },
+      {
+        source: "/leetcode-arena",
+        destination: "/learnpython",
+        permanent: true,
+      },
       {
         source: "/learn",
         destination: "/learnpython",
@@ -476,25 +462,19 @@ const nextConfig: NextConfig = {
         destination: "/sitemap.xml",
         permanent: true,
       },
-      // Retired incomplete classroom generators → tools hub
       {
-        source: "/tools/worksheet-generator",
-        destination: "/tools",
+        source: "/tools",
+        destination: "/blog",
         permanent: true,
       },
       {
-        source: "/tools/question-paper-generator",
-        destination: "/tools",
+        source: "/tools/:path*",
+        destination: "/blog",
         permanent: true,
       },
       {
-        source: "/tools/answer-key-generator",
-        destination: "/tools",
-        permanent: true,
-      },
-      {
-        source: "/tools/lesson-plan-generator",
-        destination: "/tools",
+        source: "/technical/bgremover",
+        destination: "/blog",
         permanent: true,
       },
     ];

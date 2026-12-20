@@ -2,7 +2,12 @@ import { FacultyLanding } from "@/components/landing/lp/faculty-page";
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
 import { PageMarketing } from "@/components/marketing/page-marketing";
-import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
+import {
+  JsonLd,
+  breadcrumbJsonLd,
+  faqJsonLd,
+} from "@/components/seo/json-ld";
+import { FAQS } from "@/lib/faqs";
 import {
   absoluteUrl,
   GLOBAL_REACH_LINE,
@@ -10,6 +15,17 @@ import {
   SITE_BRAND,
 } from "@/lib/seo";
 import type { Metadata } from "next";
+
+const PAGE_FAQS = FAQS.filter((item) =>
+  [
+    "How do faculty register and get contacted?",
+    "Do I have to pay for leads or coins on Mentr?",
+    "What is the requirements board?",
+    "Does Mentr charge parents or faculty?",
+    "How can tutors join Mentr?",
+    "Does Reveal parent on the pitch board count toward my daily limit?",
+  ].includes(item.question),
+);
 
 export const metadata: Metadata = {
   title: "Become a Tutor or Mentor — List Free, Keep 100% | Worldwide",
@@ -36,6 +52,12 @@ export const metadata: Metadata = {
       "List free worldwide. Get verified, receive parent requests, pitch on the board. Keep 100% of tuition fees.",
     url: absoluteUrl("/for-faculty"),
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Become a Tutor or Mentor — Free on Mentr",
+    description:
+      "List free worldwide. Get verified, receive parent requests, pitch on the board. Keep 100% of tuition fees.",
   },
 };
 
@@ -69,6 +91,7 @@ export default function ForFacultyPage() {
             { name: "For faculty", path: "/for-faculty" },
           ]),
           webPageJsonLd,
+          faqJsonLd(PAGE_FAQS),
         ]}
       />
       <PageMarketing slug="for-faculty" path="/for-faculty" />

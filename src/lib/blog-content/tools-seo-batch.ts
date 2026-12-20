@@ -1,6 +1,6 @@
 import type { ArticleContent } from "./types";
 
-/** Tool-keyword SEO posts that link into /tools (Sep 2026 growth). */
+/** Tool-keyword SEO posts that link into /blog (Sep 2026 growth). */
 export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
   "merge-pdf-online-free": {
     slug: "merge-pdf-online-free",
@@ -9,7 +9,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Tutors and parents merge PDFs every week — homework packets, notes, worksheets, report cards. Most “free” merge sites upload your files to a server. This guide shows a private, browser-only way to combine PDFs, when merging helps teaching, and how to do it on Mentr Tools without signup.",
+      "Tutors and parents merge PDFs every week — homework packets, notes, worksheets, report cards. Most “free” merge sites upload your files to a server. This guide shows a private, browser-only way to combine PDFs, when merging helps teaching, and how to do it in the browser without signup.",
     sections: [
       {
         heading: "Why merge PDF for tuition and school",
@@ -36,7 +36,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Mentr Merge PDF — no account needed.",
+              "Use a browser PDF merger that keeps files on your device.",
               "Drop two or more PDF files (order them with the arrows).",
               "Click Merge & download. Processing stays in your browser.",
               "Share the single PDF on WhatsApp or print it.",
@@ -45,7 +45,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "Privacy tip",
-            text: "If a tool asks you to upload files to “the cloud” for merging, skip it for student documents. Mentr Tools run merge, split, and compress on your device.",
+            text: "If a tool asks you to upload files to “the cloud” for merging, skip it for student documents. A browser-only workflow can merge, split, and compress on your device.",
           },
         ],
       },
@@ -54,7 +54,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Tools stay free forever. When you need human help, find a verified tutor on Mentr search, or start free Learn Python at /learnpython.",
+            text: "When you need human help, find a verified tutor on Mentr search, or start free Learn Python at /learnpython.",
           },
           {
             type: "list",
@@ -69,14 +69,14 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     ],
     faqs: [
       {
-        question: "Is merge PDF online free on Mentr?",
+        question: "Is merge PDF online free?",
         answer:
-          "Yes. No signup and no paywall. Files are processed in your browser.",
+          "Yes. A private merge can run in the browser with no signup.",
       },
       {
         question: "Do you store my PDFs?",
         answer:
-          "No. Merge runs locally. We do not upload or keep your documents.",
+          "A local merge does not upload or keep your documents.",
       },
       {
         question: "How many PDFs can I combine?",
@@ -85,9 +85,9 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Merge PDF tool", href: "/tools/pdf-merge" },
-      { label: "Compress PDF tool", href: "/tools/pdf-compress" },
-      { label: "All free tools", href: "/tools" },
+      { label: "Merge PDF guide", href: "/blog/merge-pdf-online-free" },
+      { label: "Compress PDF guide", href: "/blog/compress-pdf-for-whatsapp" },
+      { label: "All guides", href: "/blog" },
       { label: "Find a tutor", href: "/search" },
     ],
   },
@@ -99,7 +99,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 5,
     author: "Mentr Editorial Team",
     intro:
-      "WhatsApp rejects large homework PDFs — a daily pain for tutors and parents in India. Compressing a PDF for WhatsApp should not mean uploading exam papers to a random website. Here is how to shrink files in the browser, what “light” vs “strong” compression means, and the free Mentr tool that does it privately.",
+      "WhatsApp rejects large homework PDFs — a daily pain for tutors and parents in India. Compressing a PDF for WhatsApp should not mean uploading exam papers to a random website. Here is how to shrink files in the browser, what “light” vs “strong” compression means, and how to do it privately in the browser.",
     sections: [
       {
         heading: "Why WhatsApp needs a smaller PDF",
@@ -126,7 +126,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Mentr Compress PDF.",
+              "Open the PDF in a browser compressor that works offline.",
               "Choose your file. Pick Light first; use Strong if it is still too big.",
               "Download the smaller PDF and send on WhatsApp.",
               "If needed, also try Split PDF to send only the pages that matter.",
@@ -135,7 +135,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "Private by design",
-            text: "Compression rebuilds the PDF in your browser. Student work never hits Mentr servers.",
+            text: "A private compressor rebuilds the PDF in the browser, so student work stays on the device.",
           },
         ],
       },
@@ -162,13 +162,13 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       {
         question: "Is this free in India?",
         answer:
-          "Yes. Mentr Tools are free worldwide, including India, with no signup.",
+          "Yes. This approach is free worldwide, including India, with no signup.",
       },
     ],
     relatedLinks: [
-      { label: "Compress PDF tool", href: "/tools/pdf-compress" },
-      { label: "Images to PDF", href: "/tools/images-to-pdf" },
-      { label: "Split PDF", href: "/tools/pdf-split" },
+      { label: "Compress PDF guide", href: "/blog/compress-pdf-for-whatsapp" },
+      { label: "Images to PDF", href: "/blog/images-to-pdf-homework" },
+      { label: "Split PDF", href: "/blog/split-pdf-online-free" },
       { label: "Learn Python free", href: "/learnpython" },
     ],
   },
@@ -180,7 +180,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Indian tutors and parents still need simple printables for the first day of a batch and for weekly planning — not a full Canva account. This guide covers free Mentr classroom helpers (name tags, study timetables, private PDF tools) and how they fit Class 1–8 homework routines.",
+      "Indian tutors and parents still need simple printables for the first day of a batch and for weekly planning — not a full Canva account. This guide covers name tags, study timetables, and private PDF steps, and how they fit Class 1–8 homework routines.",
     sections: [
       {
         heading: "What classroom printables should do",
@@ -201,13 +201,13 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         ],
       },
       {
-        heading: "Make free classroom PDFs on Mentr",
+        heading: "Make classroom PDFs without an upload",
         blocks: [
           {
             type: "list",
             ordered: true,
             items: [
-              "Open Mentr Tools (no signup).",
+              "Do this in the browser, with no upload.",
               "Use Name tags for the class list, or Study timetable for the week.",
               "For photo homework, convert Images to PDF, then Merge or Compress as needed.",
               "Download and print or share on WhatsApp.",
@@ -232,20 +232,20 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     ],
     faqs: [
       {
-        question: "Are Mentr classroom tools free in India?",
+        question: "Are these classroom printables free in India?",
         answer:
-          "Yes. Download printable PDFs with no signup on Mentr Tools.",
+          "Yes. Download printable PDFs with no signup in the browser.",
       },
       {
         question: "Is there still a lined worksheet generator?",
         answer:
-          "That tool is retired while we rebuild it. Use name tags, study timetable, and PDF helpers on /tools in the meantime.",
+          "Mentr does not offer a lined worksheet generator. The guides here cover name tags, study timetables, and PDF steps.",
       },
     ],
     relatedLinks: [
-      { label: "All free tools", href: "/tools" },
-      { label: "Name tags printable", href: "/tools/name-tags" },
-      { label: "Study timetable PDF", href: "/tools/study-timetable" },
+      { label: "All guides", href: "/blog" },
+      { label: "Name tags printable", href: "/blog/name-tag-generator-classroom" },
+      { label: "Study timetable PDF", href: "/blog/study-timetable-pdf-students" },
       { label: "Search tutors", href: "/search" },
     ],
   },
@@ -284,7 +284,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Mentr Study Timetable.",
+              "Lay out the week on a simple grid.",
               "Name the week (e.g. “Board revision — Week 3”).",
               "Fill Morning / Afternoon / Evening cells for each day.",
               "Download the landscape A4 PDF and print it.",
@@ -293,7 +293,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "Word count for essays",
-            text: "Writing homework? Use the free word counter & reading-time tool before you submit.",
+            text: "Writing homework? Count words and reading time before you submit.",
           },
         ],
       },
@@ -309,7 +309,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     ],
     faqs: [
       {
-        question: "Is the timetable tool free?",
+        question: "Is the timetable guide free?",
         answer:
           "Yes. Create and download a weekly study plan PDF with no login.",
       },
@@ -320,8 +320,8 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Study timetable tool", href: "/tools/study-timetable" },
-      { label: "Word counter", href: "/tools/word-counter" },
+      { label: "Study timetable guide", href: "/blog/study-timetable-pdf-students" },
+      { label: "Word counter", href: "/blog/word-counter-reading-time-students" },
       { label: "CBSE Class 10 study plan", href: "/blog/cbse-class-10-study-plan" },
       { label: "Find a tutor", href: "/search" },
     ],
@@ -334,7 +334,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 5,
     author: "Mentr Editorial Team",
     intro:
-      "Parents photograph homework page by page — then tutors ask for “one PDF please.” Converting JPG or PNG images to PDF should be free, private, and reorderable. This guide covers the homework photo workflow and the Mentr Images → PDF tool.",
+      "Parents photograph homework page by page — then tutors ask for “one PDF please.” Converting JPG or PNG images to PDF should be free, private, and reorderable. This guide covers the homework photo workflow for turning those shots into one PDF.",
     sections: [
       {
         heading: "Homework photos → one PDF",
@@ -347,7 +347,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Images to PDF on Mentr Tools.",
+              "Convert the photos in the browser.",
               "Add JPG/PNG/WebP pages and reorder with arrows.",
               "Create PDF, then optionally Compress PDF for WhatsApp.",
               "Send one file instead of a gallery dump.",
@@ -381,16 +381,16 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         answer: "JPG, JPEG, PNG, and WebP.",
       },
       {
-        question: "Do files upload to Mentr?",
+        question: "Do the photos need to be uploaded?",
         answer:
-          "No. Conversion runs in your browser. Nothing is stored on our servers.",
+          "A private conversion runs in the browser and does not store the photos on a server.",
       },
     ],
     relatedLinks: [
-      { label: "Images to PDF tool", href: "/tools/images-to-pdf" },
-      { label: "Compress PDF", href: "/tools/pdf-compress" },
-      { label: "Merge PDF", href: "/tools/pdf-merge" },
-      { label: "All tools", href: "/tools" },
+      { label: "Images to PDF guide", href: "/blog/images-to-pdf-homework" },
+      { label: "Compress PDF", href: "/blog/compress-pdf-for-whatsapp" },
+      { label: "Merge PDF", href: "/blog/merge-pdf-online-free" },
+      { label: "All guides", href: "/blog" },
     ],
   },
 
@@ -401,7 +401,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Long PDFs are hard to share on WhatsApp and harder for kids to focus on. Splitting a PDF into page ranges — or one file per page — helps tutors send only tonight’s worksheet and helps parents avoid downloading a 40-page scan. This guide shows a private, free way to split PDFs in the browser with Mentr Tools.",
+      "Long PDFs are hard to share on WhatsApp and harder for kids to focus on. Splitting a PDF into page ranges — or one file per page — helps tutors send only tonight’s worksheet and helps parents avoid downloading a 40-page scan. This guide shows a private, free way to split PDFs in the browser.",
     sections: [
       {
         heading: "When splitting a PDF helps tuition",
@@ -428,7 +428,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Mentr Split PDF — no account needed.",
+              "Use a browser splitter that keeps the file on your device.",
               "Upload the PDF and confirm the page count.",
               "Enter ranges like 1-3,5 or choose every page.",
               "Download one PDF or a ZIP of pages — processing stays on your device.",
@@ -446,15 +446,15 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "File tools solve logistics. Learning still needs a person. When doubts pile up, search verified tutors on Mentr or start free Learn Python — soft CTAs, never a gate on the splitter.",
+            text: "File tools solve logistics. Learning still needs a person. When doubts pile up, search verified tutors on Mentr or start free Learn Python — soft CTAs, never a gate on the guide.",
           },
         ],
       },
     ],
     faqs: [
       {
-        question: "Is split PDF free on Mentr?",
-        answer: "Yes. No signup and no upload to our servers.",
+        question: "Is splitting a PDF free?",
+        answer: "Yes. A browser splitter can do this with no signup and no upload.",
       },
       {
         question: "Can I extract non-contiguous pages?",
@@ -462,9 +462,9 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Split PDF tool", href: "/tools/pdf-split" },
-      { label: "Merge PDF", href: "/tools/pdf-merge" },
-      { label: "Compress PDF", href: "/tools/pdf-compress" },
+      { label: "Split PDF guide", href: "/blog/split-pdf-online-free" },
+      { label: "Merge PDF", href: "/blog/merge-pdf-online-free" },
+      { label: "Compress PDF", href: "/blog/compress-pdf-for-whatsapp" },
       { label: "Find a tutor", href: "/search" },
     ],
   },
@@ -489,7 +489,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Organize PDF on Mentr Tools.",
+              "Reorder the pages in the browser.",
               "Move pages up or down; delete blanks.",
               "Download the clean PDF.",
               "Merge or compress if you still need a smaller shareable file.",
@@ -503,7 +503,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           {
             type: "callout",
             title: "No cloud required",
-            text: "Page edits run locally. Report cards and answer keys never hit Mentr servers.",
+            text: "Page edits can run locally, so report cards and answer keys stay on the device.",
           },
           {
             type: "paragraph",
@@ -520,10 +520,10 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Organize PDF tool", href: "/tools/pdf-organize" },
-      { label: "Split PDF", href: "/tools/pdf-split" },
-      { label: "Images to PDF", href: "/tools/images-to-pdf" },
-      { label: "All tools", href: "/tools" },
+      { label: "Organize PDF guide", href: "/blog/organize-pdf-pages-free" },
+      { label: "Split PDF", href: "/blog/split-pdf-online-free" },
+      { label: "Images to PDF", href: "/blog/images-to-pdf-homework" },
+      { label: "All guides", href: "/blog" },
     ],
   },
 
@@ -534,14 +534,14 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Tutors rebuild quizzes from typed worksheets. Students paste notes into Docs. Extracting text from a PDF should not require uploading the file to a third-party OCR farm when the PDF already contains selectable text. This guide covers Mentr’s browser extract tool and when you still need OCR.",
+      "Tutors rebuild quizzes from typed worksheets. Students paste notes into Docs. Extracting text from a PDF should not require uploading the file to a third-party OCR farm when the PDF already contains selectable text. This guide covers browser text extraction and when you still need OCR.",
     sections: [
       {
         heading: "Text-based PDF vs scanned photos",
         blocks: [
           {
             type: "paragraph",
-            text: "If you can select and copy text inside a PDF reader, extraction will work well. If every page is a photograph of paper, you need OCR first — this tool is not a scanner replacement.",
+            text: "If you can select and copy text inside a PDF reader, extraction will work well. If every page is a photograph of paper, you need OCR first — text extraction is not a scanner replacement.",
           },
           {
             type: "list",
@@ -561,7 +561,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Extract text from PDF on Mentr Tools.",
+              "Extract the text in the browser.",
               "Choose a typed PDF.",
               "Copy all text when extraction finishes.",
               "Paste into Docs, Notion, or your quiz builder.",
@@ -583,14 +583,14 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       {
         question: "Why is my scan empty?",
         answer:
-          "Image-only scans have no text layer. Use a dedicated OCR app, then come back if you need other PDF tools.",
+          "Image-only scans have no text layer. Use a dedicated OCR app, then use the other PDF guides if you need them.",
       },
     ],
     relatedLinks: [
-      { label: "Extract text tool", href: "/tools/pdf-extract-text" },
-      { label: "Word counter", href: "/tools/word-counter" },
+      { label: "Extract text guide", href: "/blog/extract-text-from-pdf-free" },
+      { label: "Word counter", href: "/blog/word-counter-reading-time-students" },
       { label: "Find a tutor", href: "/search" },
-      { label: "All tools", href: "/tools" },
+      { label: "All guides", href: "/blog" },
     ],
   },
 
@@ -601,7 +601,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 5,
     author: "Mentr Editorial Team",
     intro:
-      "First day of a tuition batch, summer camp, or workshop goes smoother when every desk has a name. A free name-tag generator that exports printable A4 sheets saves tutors from hand-lettering twenty cards. Here is how to make desk labels with Mentr Tools.",
+      "First day of a tuition batch, summer camp, or workshop goes smoother when every desk has a name. A free name-tag generator that exports printable A4 sheets saves tutors from hand-lettering twenty cards. Here is how to make desk labels for print.",
     sections: [
       {
         heading: "Classroom and camp use cases",
@@ -619,7 +619,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "Open Name tags on Mentr Tools.",
+              "Lay the names out for printing.",
               "Paste names, one per line.",
               "Choose 4, 6, or 8 tags per page.",
               "Download, print, and cut — laminate for a full term if you like.",
@@ -649,10 +649,10 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Name tags tool", href: "/tools/name-tags" },
-      { label: "Study timetable", href: "/tools/study-timetable" },
+      { label: "Name tags guide", href: "/blog/name-tag-generator-classroom" },
+      { label: "Study timetable", href: "/blog/study-timetable-pdf-students" },
       { label: "Create tutor profile", href: "/faculty/signup" },
-      { label: "All tools", href: "/tools" },
+      { label: "All guides", href: "/blog" },
     ],
   },
 
@@ -663,7 +663,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
     readTimeMinutes: 5,
     author: "Mentr Editorial Team",
     intro:
-      "School essays have word limits. Blog drafts need a reading-time gut check. A free word counter with character count and ≈200 wpm reading time helps students and tutors without pasting homework into a random AI box. Mentr’s counter stays in your tab.",
+      "School essays have word limits. Blog drafts need a reading-time gut check. A free word counter with character count and ≈200 wpm reading time helps students and tutors without pasting homework into a random AI box. Counting in the browser keeps the draft on your device.",
     sections: [
       {
         heading: "What the counter shows",
@@ -679,7 +679,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
           },
           {
             type: "paragraph",
-            text: "Paste your draft, check the limit, then revise. For weekly planning around writing homework, pair this with the study timetable PDF tool.",
+            text: "Paste your draft, check the limit, then revise. For weekly planning around writing homework, pair this with the study timetable guide.",
           },
         ],
       },
@@ -706,10 +706,10 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
       },
     ],
     relatedLinks: [
-      { label: "Word counter tool", href: "/tools/word-counter" },
-      { label: "Study timetable", href: "/tools/study-timetable" },
+      { label: "Word counter guide", href: "/blog/word-counter-reading-time-students" },
+      { label: "Study timetable", href: "/blog/study-timetable-pdf-students" },
       { label: "Find a tutor", href: "/search" },
-      { label: "All tools", href: "/tools" },
+      { label: "All guides", href: "/blog" },
     ],
   },
 };

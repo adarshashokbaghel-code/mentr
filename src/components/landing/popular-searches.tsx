@@ -105,14 +105,19 @@ const QUICK = [
 
 export function PopularSearches({
   className,
+  embedded = false,
 }: {
   className?: string;
+  embedded?: boolean;
 }) {
+  const Shell = embedded ? "div" : "section";
   return (
-    <section
-      id="popular-searches"
+    <Shell
+      id={embedded ? undefined : "popular-searches"}
       className={cn(
-        "border-b border-hairline bg-cream py-8 short:py-5 shorter:py-4 sm:py-12 short:sm:py-7",
+        embedded
+          ? "bg-cream py-6 sm:py-8"
+          : "border-b border-hairline bg-cream py-8 short:py-5 shorter:py-4 sm:py-12 short:sm:py-7",
         className,
       )}
     >
@@ -210,6 +215,6 @@ export function PopularSearches({
           ))}
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }

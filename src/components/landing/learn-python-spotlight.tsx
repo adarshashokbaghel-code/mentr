@@ -30,12 +30,21 @@ const highlights = [
   },
 ];
 
-export function LearnPythonSpotlight() {
+export function LearnPythonSpotlight({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
+  const Shell = embedded ? "div" : "section";
   return (
-    <section
-      id="learn-python"
+    <Shell
+      id={embedded ? undefined : "learn-python"}
       aria-labelledby="learn-python-heading"
-      className="bg-cream py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10"
+      className={
+        embedded
+          ? "bg-cream py-6 sm:py-8"
+          : "bg-cream py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10"
+      }
     >
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -160,6 +169,6 @@ export function LearnPythonSpotlight() {
           </div>
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }

@@ -1,25 +1,20 @@
 import { ParentNeedFinder } from "@/components/parent/parent-need-finder";
 import { CTA } from "@/components/landing/cta";
 import { FAQ } from "@/components/landing/faq";
-import { FacultyShowcase } from "@/components/landing/faculty-showcase";
-import { FeaturedMentors } from "@/components/landing/featured-mentors";
 import { Footer } from "@/components/landing/footer";
-import { GlobalReachMap } from "@/components/landing/global-reach-map";
 import { Hero } from "@/components/landing/hero";
+import { HomeAnswer } from "@/components/landing/home-answer";
+import { HomeExplore } from "@/components/landing/home-explore";
+import { HomeJumpNav } from "@/components/landing/home-jump-nav";
 import { HomeMentorStatsBand } from "@/components/landing/home-mentor-stats-band";
+import { HomeMentors } from "@/components/landing/home-mentors";
+import { HomePaths } from "@/components/landing/home-paths";
 import { HomePremiumPopup } from "@/components/landing/home-premium-popup";
-import { HowItWorks } from "@/components/landing/how-it-works";
-import { MentrFlow } from "@/components/landing/mentr-flow";
+import { HomeWhy } from "@/components/landing/home-why";
 import { Navbar } from "@/components/landing/navbar";
-import { PopularSearches } from "@/components/landing/popular-searches";
-import { PremiumMentorsBrowse } from "@/components/landing/premium-mentors-browse";
-import { PublicPlatformSections } from "@/components/landing/public-platform-sections";
-import { SeoGuidesStrip } from "@/components/landing/seo-guides-strip";
-import { SubjectGallery } from "@/components/landing/subject-gallery";
-import { LearnPythonSpotlight } from "@/components/landing/learn-python-spotlight";
 import { Testimonials } from "@/components/landing/testimonials";
-import { WaveSeparator } from "@/components/landing/wave-separator";
-import { ZeroFees } from "@/components/landing/zero-fees";
+import { faqJsonLd } from "@/components/seo/json-ld";
+import { FAQS } from "@/lib/faqs";
 import {
   ORGANIZATION_LOGO_JSON_LD,
   PARENT_ORG_JSON_LD,
@@ -163,6 +158,58 @@ const jsonLd = [
       },
     ],
   },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Find Verified Tutors & Mentors Free · Mentr",
+    description: SITE_DESCRIPTION,
+    url: absoluteUrl("/"),
+    inLanguage: "en-IN",
+    isPartOf: { "@type": "WebSite", name: SITE_BRAND, url: SITE_URL },
+    about: {
+      "@type": "Thing",
+      name: "Free tutor and mentor search",
+    },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["#home-answer", "h1"],
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How to find a tutor on Mentr",
+    description:
+      "Search verified tutors or post a requirement, book a demo, and agree fees directly. Free for parents and faculty.",
+    totalTime: "PT10M",
+    step: [
+      {
+        "@type": "HowToStep",
+        position: 1,
+        name: "Search or post",
+        text: "Search by subject and area — nearby or online worldwide. Or post your need — subject, class, area, budget.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 2,
+        name: "Compare tutors",
+        text: "Browse verified profiles, slots, and intro videos, or review tutor pitches.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 3,
+        name: "Book a demo or accept a pitch",
+        text: "Book a demo — subject, class, and a time. Or accept the pitch that fits.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 4,
+        name: "Continue directly",
+        text: "The tutor confirms. You agree fees, timing, and mode directly after the demo. Mentr takes no cut.",
+      },
+    ],
+  },
+  faqJsonLd(FAQS),
 ];
 
 export default function Home() {
@@ -173,27 +220,21 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Navbar />
-      <main className="w-full max-w-full overflow-x-clip">
+      <main className="w-full max-w-full">
         <Hero />
-        <HomeMentorStatsBand />
-        <ParentNeedFinder />
-        <GlobalReachMap />
-        <PremiumMentorsBrowse />
-        <FeaturedMentors />
-        <MentrFlow />
-        <HowItWorks />
-        <LearnPythonSpotlight />
-        <WaveSeparator flip />
-        <FacultyShowcase />
-        <WaveSeparator className="bg-white" />
-        <SubjectGallery />
-        <ZeroFees />
-        <Testimonials />
-        <SeoGuidesStrip />
-        <PublicPlatformSections />
-        <PopularSearches />
-        <FAQ />
-        <CTA />
+        <HomeJumpNav />
+        <div className="w-full max-w-full overflow-x-clip">
+          <HomeMentorStatsBand />
+          <HomeAnswer />
+          <ParentNeedFinder className="scroll-mt-28" />
+          <HomeMentors />
+          <HomePaths />
+          <HomeExplore />
+          <HomeWhy />
+          <Testimonials />
+          <FAQ />
+          <CTA />
+        </div>
       </main>
       <Footer />
       <HomePremiumPopup />
