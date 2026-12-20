@@ -588,10 +588,10 @@ export const BLOG_POSTS: BlogPost[] = [
     funnel: "top",
     pillar: "for-tutors",
     description:
-      "Combine PDFs free without uploading files. Merge homework packs in your browser with Mentr Tools — no signup.",
+      "Combine PDFs free without uploading files. A private way to merge homework packs in the browser.",
     publishWeek: 38,
-    cta: "Merge PDF free",
-    ctaHref: "/tools/pdf-merge",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "compress-pdf-for-whatsapp",
@@ -603,8 +603,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Shrink PDFs for WhatsApp without uploading. Free browser compress for tutors and parents in India.",
     publishWeek: 38,
-    cta: "Compress PDF free",
-    ctaHref: "/tools/pdf-compress",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "worksheet-generator-india",
@@ -614,10 +614,10 @@ export const BLOG_POSTS: BlogPost[] = [
     funnel: "top",
     pillar: "for-tutors",
     description:
-      "Free printable classroom helpers for tutors in India — name tags, study timetables, and private PDF tools. No signup.",
+      "Printable classroom helpers for tutors in India — name tags, study timetables, and private PDF steps.",
     publishWeek: 38,
-    cta: "Browse free tools",
-    ctaHref: "/tools",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "study-timetable-pdf-students",
@@ -629,8 +629,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Build a weekly study plan and download a printable PDF. Free for Class 6–12 and board revision.",
     publishWeek: 38,
-    cta: "Make a timetable",
-    ctaHref: "/tools/study-timetable",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "images-to-pdf-homework",
@@ -642,8 +642,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Convert JPG/PNG homework photos to one PDF in your browser. Free, private, reorder pages — then share on WhatsApp.",
     publishWeek: 38,
-    cta: "Images to PDF",
-    ctaHref: "/tools/images-to-pdf",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "split-pdf-online-free",
@@ -653,10 +653,10 @@ export const BLOG_POSTS: BlogPost[] = [
     funnel: "top",
     pillar: "for-tutors",
     description:
-      "Split PDFs into page ranges or one file per page. Free browser tool for tutors and parents — no upload.",
+      "Split PDFs into page ranges or one file per page. A private browser method for tutors and parents — no upload.",
     publishWeek: 38,
-    cta: "Split PDF free",
-    ctaHref: "/tools/pdf-split",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "organize-pdf-pages-free",
@@ -668,8 +668,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Fix out-of-order scans: reorder or delete PDF pages free. Private, no signup — built for tutors and parents.",
     publishWeek: 38,
-    cta: "Organize PDF",
-    ctaHref: "/tools/pdf-organize",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "extract-text-from-pdf-free",
@@ -681,8 +681,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Pull text out of typed PDFs for quizzes and notes. Free, browser-only — best for text-based files.",
     publishWeek: 38,
-    cta: "Extract text",
-    ctaHref: "/tools/pdf-extract-text",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "name-tag-generator-classroom",
@@ -694,8 +694,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Printable desk labels and name tags as PDF. Free for tutors, camps, and workshops — no signup.",
     publishWeek: 38,
-    cta: "Make name tags",
-    ctaHref: "/tools/name-tags",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "word-counter-reading-time-students",
@@ -707,8 +707,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Count words, characters, and reading time for essays and homework. Free — text stays in your browser.",
     publishWeek: 38,
-    cta: "Open word counter",
-    ctaHref: "/tools/word-counter",
+    cta: "More guides",
+    ctaHref: "/blog",
   },
   {
     slug: "book-a-demo-class-with-a-tutor-india",

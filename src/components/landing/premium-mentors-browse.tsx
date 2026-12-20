@@ -1,7 +1,6 @@
 "use client";
 
 import { BookDemoButton } from "@/components/demo/book-demo-button";
-import { Button } from "@/components/ui/button";
 import { MentorPhoto } from "@/components/ui/mentor-photo";
 import {
   MentorStatusBadges,
@@ -16,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
-  Crown,
+  BadgeCheck,
   Globe2,
   Home,
   MapPin,
@@ -27,8 +26,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 const PREVIEW_LIMIT = 12;
-/** ~3 cards visible on desktop in the 1400px rail */
-const CARD_WIDTH = "w-[200px] sm:w-[260px] lg:w-[300px]";
+const CARD_WIDTH = "w-[220px] sm:w-[240px] lg:w-[260px]";
 
 function displayName(name: string): string {
   const cleaned = name.replace(/\s+/g, " ").trim();
@@ -58,15 +56,8 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
   const profileHref = `/teachers/${teacher.id}`;
 
   return (
-    <article
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl bg-white",
-        "border border-white/60 shadow-[0_12px_32px_rgba(20,28,60,0.16)]",
-        "ring-1 ring-[#c4a574]/30 transition duration-300",
-        "hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(20,28,60,0.2)]",
-      )}
-    >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#eef1ff]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink/10 bg-white">
+      <div className="relative aspect-[4/3] overflow-hidden bg-cream-band">
         <Link href={profileHref} className="absolute inset-0 block">
           <MentorPhoto
             name={name}
@@ -76,10 +67,9 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
             size="fill"
             showInitials
             rounded="xl"
-            className="!absolute !inset-0 !h-full !w-full !rounded-none !border-0 object-cover transition duration-500 group-hover:scale-[1.04]"
+            className="!absolute !inset-0 !h-full !w-full !rounded-none !border-0 object-cover object-top"
             alt=""
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#14182a]/65 via-transparent to-transparent" />
         </Link>
 
         <div className="absolute left-2 top-2 z-10">
@@ -87,7 +77,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
         </div>
 
         {rate ? (
-          <span className="absolute bottom-2 right-2 z-10 rounded-md bg-white/95 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-ink shadow-sm">
+          <span className="absolute bottom-2 right-2 z-10 rounded-md bg-white/95 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-ink">
             {rate}
           </span>
         ) : null}
@@ -98,7 +88,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
           <div className="flex items-center gap-1">
             <Link
               href={profileHref}
-              className="min-w-0 truncate text-[13px] font-bold tracking-tight text-ink transition hover:text-[#5b7cfa]"
+              className="min-w-0 truncate text-[13px] font-bold tracking-tight text-ink transition hover:text-coral"
             >
               {name}
             </Link>
@@ -106,7 +96,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
               <MentorStatusBadges verified size="sm" />
             ) : null}
           </div>
-          <p className="mt-0.5 truncate text-[11px] font-semibold text-[#6b87f5]">
+          <p className="mt-0.5 truncate text-[11px] font-semibold text-coral">
             {subject}
             {teacher.experienceYears > 0
               ? ` · ${teacher.experienceYears} yrs`
@@ -116,7 +106,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-muted">
           <span className="inline-flex max-w-full items-center gap-0.5 truncate">
-            <MapPin className="h-2.5 w-2.5 shrink-0 text-[#c4a574]" />
+            <MapPin className="h-2.5 w-2.5 shrink-0 text-muted" />
             <span className="truncate">
               {teacher.locality || teacher.area || "Online"}
             </span>
@@ -124,39 +114,34 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
           {modes.slice(0, 1).map((m) => (
             <span
               key={m}
-              className="inline-flex items-center gap-0.5 rounded-full border border-hairline bg-cream/80 px-1.5 py-px font-semibold text-ink"
+              className="inline-flex items-center gap-0.5 rounded-lg bg-cream px-1.5 py-px font-semibold text-ink"
             >
               {m === "Online" ? (
-                <Globe2 className="h-2.5 w-2.5 text-[#6b87f5]" />
+                <Globe2 className="h-2.5 w-2.5 text-muted" />
               ) : (
-                <Home className="h-2.5 w-2.5 text-[#c4a574]" />
+                <Home className="h-2.5 w-2.5 text-muted" />
               )}
               {m}
             </span>
           ))}
         </div>
 
-        <div className="mt-auto flex flex-col gap-1.5 pt-0.5">
+        <div className="mt-auto grid grid-cols-2 gap-1.5 pt-0.5">
           <BookDemoButton
             teacher={{
               id: teacher.id,
               name: teacher.name,
               subjects: teacher.subjects,
             }}
-            label="Book a demo"
-            className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-ink text-[11px] font-bold text-white"
+            label="Book demo"
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg bg-coral px-2 text-[11px] font-bold text-white hover:bg-coral-dark"
           />
-          <div className="flex gap-1.5">
-          <Link href={profileHref} className="flex-1">
-            <Button
-              size="sm"
-              variant="secondary"
-              className="h-8 w-full rounded-lg px-2 text-[11px] font-semibold"
-            >
-              Profile
-            </Button>
+          <Link
+            href={profileHref}
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border-2 border-ink/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
+          >
+            Profile
           </Link>
-          </div>
         </div>
       </div>
     </article>
@@ -166,7 +151,6 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
 function PremiumCarousel({ mentors }: { mentors: Teacher[] }) {
   const loop = useMemo(() => {
     if (mentors.length === 0) return [];
-    // Enough copies for seamless -50% marquee on wide screens
     const copies = mentors.length >= 6 ? 2 : mentors.length >= 3 ? 3 : 4;
     return Array.from({ length: copies }, () => mentors).flat();
   }, [mentors]);
@@ -176,9 +160,9 @@ function PremiumCarousel({ mentors }: { mentors: Teacher[] }) {
   const durationSec = Math.max(24, mentors.length * 5);
 
   return (
-    <div className="relative mt-8 sm:mt-10">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#3a4688] to-transparent sm:w-14" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#5a5240] to-transparent sm:w-14" />
+    <div className="relative mt-6 sm:mt-8">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-white to-transparent sm:w-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-white to-transparent sm:w-10" />
 
       <div className="overflow-hidden">
         <div
@@ -186,10 +170,7 @@ function PremiumCarousel({ mentors }: { mentors: Teacher[] }) {
           style={{ animationDuration: `${durationSec}s` }}
         >
           {loop.map((t, i) => (
-            <div
-              key={`${t.id}-${i}`}
-              className={cn("shrink-0", CARD_WIDTH)}
-            >
+            <div key={`${t.id}-${i}`} className={cn("shrink-0", CARD_WIDTH)}>
               <PremiumBrowseCard teacher={t} />
             </div>
           ))}
@@ -200,9 +181,13 @@ function PremiumCarousel({ mentors }: { mentors: Teacher[] }) {
 }
 
 /**
- * Homepage Premium strip — compact 3-up auto-scroll carousel.
+ * Homepage Premium strip — compact auto-scroll carousel.
  */
-export function PremiumMentorsBrowse() {
+export function PremiumMentorsBrowse({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   const [mentors, setMentors] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -218,71 +203,70 @@ export function PremiumMentorsBrowse() {
     };
   }, []);
 
+  const Shell = embedded ? "div" : "section";
+
   return (
-    <section
-      className="relative overflow-hidden"
+    <Shell
+      className="relative overflow-hidden bg-white"
       aria-labelledby="premium-browse-heading"
     >
       <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-br from-[#2f3d7a] via-[#4556a0] to-[#6a5740]"
-      />
-      <div
-        aria-hidden
-        className="absolute -left-24 -top-10 h-72 w-72 rounded-full bg-[#9eb4ff]/30 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="absolute -bottom-28 -right-16 h-80 w-80 rounded-full bg-[#c4a574]/28 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 home-premium-glass-shine opacity-40"
-      />
-
-      <div className="relative mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        className={
+          embedded
+            ? "relative mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+            : "relative mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
+        }
+      >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#e8d5b5] sm:text-[11px]">
-              <Crown className="h-3.5 w-3.5" />
-              Premium mentors
-            </p>
-            <h2
-              id="premium-browse-heading"
-              className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:mt-2 sm:text-4xl"
+            {embedded ? (
+              <h2 id="premium-browse-heading" className="sr-only">
+                100% verified tutors, ready to connect
+              </h2>
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-coral">Premium mentors</p>
+                <h2
+                  id="premium-browse-heading"
+                  className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+                >
+                  100% verified tutors, ready to connect
+                </h2>
+              </>
+            )}
+            <p
+              className={cn(
+                "max-w-[52ch] text-sm leading-relaxed text-muted",
+                embedded ? "mt-0" : "mt-2",
+              )}
             >
-              100% verified tutors, ready to connect
-            </h2>
-            <p className="mt-2 max-w-[52ch] text-[13px] leading-relaxed text-white/75 sm:mt-3 sm:text-base">
               Hand-checked Premium mentors with complete profiles. Browse free,
               connect with or without login — no agency fee.
             </p>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] font-semibold text-white/85 sm:mt-4 sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold text-ink/80">
               <li className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#9eb4ff] sm:h-4 sm:w-4" />
+                <ShieldCheck className="h-3.5 w-3.5 text-sage" />
                 Identity verified
               </li>
               <li className="inline-flex items-center gap-1.5">
-                <Crown className="h-3.5 w-3.5 text-[#c4a574] sm:h-4 sm:w-4" />
+                <BadgeCheck className="h-3.5 w-3.5 text-sage" />
                 Premium badge
               </li>
               <li className="inline-flex items-center gap-1.5">
-                <Zap className="h-3.5 w-3.5 text-[#e8d5b5] sm:h-4 sm:w-4" />
+                <Zap className="h-3.5 w-3.5 text-coral" />
                 Fast response
               </li>
             </ul>
           </div>
-
-         
         </div>
 
         {loading && mentors.length === 0 ? (
-          <div className="mt-6 flex gap-3 overflow-hidden sm:mt-10 sm:gap-4">
+          <div className="mt-6 flex gap-3 overflow-hidden sm:gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
                 className={cn(
-                  "aspect-[3/4] shrink-0 animate-pulse rounded-xl bg-white/10",
+                  "aspect-[3/4] shrink-0 animate-pulse rounded-2xl bg-cream-band",
                   CARD_WIDTH,
                 )}
               />
@@ -291,11 +275,11 @@ export function PremiumMentorsBrowse() {
         ) : mentors.length > 0 ? (
           <PremiumCarousel mentors={mentors} />
         ) : (
-          <div className="mt-6 rounded-2xl border border-white/20 bg-white/10 px-4 py-10 text-center text-[13px] text-white/75 sm:mt-8 sm:px-5 sm:py-12 sm:text-sm">
+          <div className="mt-6 rounded-2xl border-2 border-ink/10 bg-cream px-4 py-10 text-center text-sm text-muted sm:px-5 sm:py-12">
             Premium mentors will appear here soon.{" "}
             <Link
               href="/premiummentors"
-              className="font-semibold text-[#e8d5b5] underline-offset-2 hover:underline"
+              className="font-semibold text-coral underline-offset-2 hover:underline"
             >
               Open the Premium page
             </Link>
@@ -303,20 +287,17 @@ export function PremiumMentorsBrowse() {
         )}
 
         {mentors.length > 0 ? (
-          <div className="mt-6 flex justify-center sm:mt-9">
-            <Link href="/premiummentors">
-              <Button
-                size="md"
-                variant="secondary"
-                className="h-10 gap-2 rounded-xl border-white/30 bg-white/10 text-[13px] text-white hover:bg-white/18 sm:h-11 sm:text-sm"
-              >
-                See full Premium directory
-                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </Button>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href="/premiummentors"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+            >
+              See full Premium directory
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         ) : null}
       </div>
-    </section>
+    </Shell>
   );
 }

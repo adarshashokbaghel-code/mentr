@@ -154,10 +154,7 @@ export const PARENT_ACQUISITION_SEP2026: Record<string, ArticleContent> = {
     ],
     relatedLinks: [
       { label: "Find a verified tutor", href: "/search" },
-      { label: "Post your tutor requirement", href: "/blog/how-to-post-tutor-requirement" },
-      { label: "Signs your child needs a tutor", href: "/blog/signs-child-needs-tutor" },
-      { label: "How to evaluate a tutor trial session", href: "/blog/how-parents-evaluate-tutor-trial-session" },
-      { label: "Free study timetable PDF", href: "/tools/study-timetable" },
+      { label: "Study timetable guide", href: "/blog/study-timetable-pdf-students" },
     ],
   },
 

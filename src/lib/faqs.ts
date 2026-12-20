@@ -91,12 +91,6 @@ export const FAQS: FaqItem[] = [
       "Never. UrbanPro and similar platforms charge tutors for coins or lead packs. On Mentr, parents contact you for free and you respond for free. You keep 100% of your tuition fees — Mentr takes no commission.",
   },
   {
-    category: "general",
-    question: "What free tools does Mentr offer?",
-    answer:
-      "Mentr Tools includes free utilities for teachers and students (study timetable, CGPA calculator, name tags) and PDF helpers (merge, compress, organize, extract text, images to PDF). Most tools run in the browser without signup.",
-  },
-  {
     category: "parents",
     question: "How is personal information handled?",
     answer:
@@ -106,7 +100,7 @@ export const FAQS: FaqItem[] = [
     category: "faculty",
     question: "How can tutors join Mentr?",
     answer:
-      "Register as faculty, complete your profile (subjects, classes, availability, WhatsApp), and pass phone/identity verification. Once live, parents can find you in search and book a demo. Listing, confirming demos, and pitching are free — no lead coins. Classroom tools on /tools are available without a paid plan.",
+      "Register as faculty, complete your profile (subjects, classes, availability, WhatsApp), and pass phone/identity verification. Once live, parents can find you in search and book a demo. Listing, confirming demos, and pitching are free — no lead coins.",
   },
   {
     question: "What is the requirements board?",

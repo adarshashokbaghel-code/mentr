@@ -128,31 +128,52 @@ const content: Record<
   },
 };
 
-export function MentrFlow() {
+export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
   const [role, setRole] = useState<Role>("parents");
   const c = content[role];
+  const Shell = embedded ? "div" : "section";
 
   return (
-    <section id="how-mentr-works" className="bg-white py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10">
-      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+    <Shell
+      id={embedded ? undefined : "how-mentr-works"}
+      className={
+        embedded
+          ? "bg-cream py-6 sm:py-8"
+          : "bg-white py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10"
+      }
+    >
+      <div
+        className={
+          embedded
+            ? "mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8"
+            : "mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8"
+        }
+      >
         {/* Header — matches "Switch to Mentr" */}
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-            <span className="h-px w-5 bg-muted/50" aria-hidden />
-            How Mentr works
-          </p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
-            One flow. <span className="text-coral">Both sides win.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Parents search tutors directly or post requirements and review
-            pitches — faculty list, pitch, and approve who connects. Numbers
-            stay private until a mentor accepts.
-          </p>
-        </div>
+        {embedded ? null : (
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+              <span className="h-px w-5 bg-muted/50" aria-hidden />
+              How Mentr works
+            </p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+              One flow. <span className="text-coral">Both sides win.</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              Parents search tutors directly or post requirements and review
+              pitches — faculty list, pitch, and approve who connects. Numbers
+              stay private until a mentor accepts.
+            </p>
+          </div>
+        )}
 
         {/* Role tabs */}
-        <div className="mx-auto mt-10 grid max-w-2xl gap-3 sm:grid-cols-2">
+        <div
+          className={cn(
+            "mx-auto grid max-w-2xl gap-3 sm:grid-cols-2",
+            embedded ? "mt-2" : "mt-10",
+          )}
+        >
           {tabs.map((tab) => {
             const isActive = role === tab.id;
             return (
@@ -305,7 +326,7 @@ export function MentrFlow() {
           </div>
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }
 

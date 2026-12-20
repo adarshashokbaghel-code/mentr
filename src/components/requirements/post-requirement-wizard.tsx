@@ -130,23 +130,23 @@ const EMPTY_DRAFT: Draft = {
 
 const STEPS = [
   {
-    title: "What are you looking for?",
-    hint: "Choose a subject and class or level",
+    title: "Which subject and class?",
+    hint: "Tutors use this to send a matching fee.",
     short: "Subject",
   },
   {
-    title: "How do you want to learn?",
-    hint: "Online or at home, and when you'd like to start",
+    title: "Where and when should classes happen?",
+    hint: "Online, at home, or both — plus when you want to start.",
     short: "Schedule",
   },
   {
-    title: "Budget and goals",
-    hint: "Optional — helps tutors send a useful quote",
+    title: "Budget and goal",
+    hint: "Optional. A budget and goal make quotes more accurate.",
     short: "Details",
   },
   {
-    title: "Where should we send quotes?",
-    hint: "Your number is shared only with a tutor you choose",
+    title: "Where should tutors send quotes?",
+    hint: "Email for quotes. WhatsApp stays private until you pick a tutor.",
     short: "Contact",
   },
 ];
@@ -190,6 +190,66 @@ function InlineStepNav({ step }: { step: number }) {
   );
 }
 
+function RequestPreview({
+  subject,
+  classLevel,
+  board,
+  modes,
+  area,
+  startTimeline,
+  budget,
+  goal,
+}: {
+  subject: string;
+  classLevel: string;
+  board: string;
+  modes: string[];
+  area: string;
+  startTimeline: string;
+  budget: string;
+  goal: string;
+}) {
+  const modeLabel = modes
+    .map((id) => MODE_OPTIONS.find((m) => m.id === id)?.label)
+    .filter(Boolean)
+    .join(" · ");
+  const timeline = TIMELINE_OPTIONS.find((t) => t.id === startTimeline)?.label;
+  const bits = [
+    subject || null,
+    classLevel || null,
+    board || null,
+    modeLabel || null,
+    area.trim() || null,
+    timeline || null,
+    budget || null,
+    goal || null,
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="border-b border-hairline bg-cream/70 px-4 py-3 sm:px-5">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+        Tutors will quote for
+      </p>
+      {bits.length > 0 ? (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {bits.map((bit) => (
+            <span
+              key={bit}
+              className="rounded-lg bg-white px-2 py-1 text-[12px] font-semibold text-ink"
+            >
+              {bit}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-1 text-[13px] text-muted">
+          Pick a subject and class to start the request.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function initialDraft(initialSubject: string): Draft {
   const draft: Draft = { ...EMPTY_DRAFT, subject: initialSubject };
   if (typeof window === "undefined") return draft;
@@ -225,8 +285,8 @@ function Chip({
       className={cn(
         "min-h-[40px] rounded-full border px-3 py-2 text-[12.5px] font-semibold transition active:scale-[0.98] sm:min-h-0 sm:px-3.5 sm:py-2 sm:text-[13px]",
         active
-          ? "border-ink bg-ink text-white"
-          : "border-hairline bg-white text-ink hover:border-ink/30",
+          ? "border-coral bg-coral text-white"
+          : "border-ink/10 bg-white text-ink hover:border-ink/25",
       )}
     >
       {children}
@@ -490,7 +550,7 @@ export function PostRequirementWizard({
                 "z-10 max-h-[94dvh] rounded-t-2xl shadow-xl sm:max-h-[90dvh] sm:rounded-2xl",
                 result ? "max-w-3xl" : "max-w-lg",
               )
-            : "max-h-[min(78dvh,720px)] rounded-xl border border-ink/10 shadow-sm sm:max-h-none",
+            : "rounded-2xl sm:max-h-none",
         )}
       >
         <div className="h-1 w-full shrink-0 bg-cream" aria-hidden>
@@ -548,6 +608,16 @@ export function PostRequirementWizard({
                 {STEPS[step].hint}
               </p>
             </div>
+            <RequestPreview
+              subject={subject}
+              classLevel={classLevel}
+              board={draft.board}
+              modes={draft.modes}
+              area={draft.area}
+              startTimeline={draft.startTimeline}
+              budget={draft.budget}
+              goal={draft.goal}
+            />
           </>
         )}
 
@@ -567,7 +637,7 @@ export function PostRequirementWizard({
             />
           ) : step === 0 ? (
             <div className="space-y-4 sm:space-y-5">
-              <Field label="Subject">
+              <Field label="Subject tutors should quote for">
                 <div className="flex flex-wrap gap-2">
                   {SUBJECT_OPTIONS.map((s) => (
                     <Chip
@@ -595,7 +665,7 @@ export function PostRequirementWizard({
                   />
                 )}
               </Field>
-              <Field label="Class / level">
+              <Field label="Student's class or level">
                 <div className="flex flex-wrap gap-2">
                   {LEVEL_OPTIONS.map((l) => (
                     <Chip
@@ -623,7 +693,7 @@ export function PostRequirementWizard({
                   />
                 )}
               </Field>
-              <Field label="Board" optional>
+              <Field label="School board" optional>
                 <div className="flex flex-wrap gap-2">
                   {BOARD_OPTIONS.map((b) => (
                     <Chip
@@ -921,16 +991,18 @@ export function PostRequirementWizard({
               type="button"
               onClick={next}
               disabled={sending}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-coral text-[14px] font-bold sm:h-12 sm:text-[15px] text-white transition hover:bg-coral-dark disabled:opacity-60"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-coral text-[14px] font-bold text-white shadow-[3px_3px_0_0_#1c1a17] transition hover:bg-coral-dark disabled:opacity-60 sm:h-12 sm:text-[15px]"
             >
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {sending
                 ? "Submitting…"
                 : step === STEPS.length - 1
-                  ? isModal
-                    ? "Submit and see tutors"
-                    : "Get quotes from tutors"
-                  : "Continue"}
+                  ? "Get fee quotes from tutors"
+                  : step === 0
+                    ? "Continue to schedule"
+                    : step === 1
+                      ? "Continue to budget"
+                      : "Continue to contact"}
             </button>
           </div>
         )}

@@ -456,7 +456,7 @@ export const MESSENGER_TEMPLATES: Record<MessengerTemplateId, MessengerTemplate>
               ${checklist([
                 "Daily updates from the Mentr team",
                 "New parent postings and requirements",
-                "New free tools the moment they go live",
+                "Product updates from the Mentr team",
                 "Direct help — ask us anything",
               ])}
             </td>

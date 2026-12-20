@@ -12,9 +12,16 @@ const rows = [
   { label: "Simple availability dashboard", champs: true, others: false },
 ];
 
-export function ZeroFees() {
+export function ZeroFees({ embedded = false }: { embedded?: boolean }) {
+  const Shell = embedded ? "div" : "section";
   return (
-    <section className="bg-ink py-10 text-white short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10">
+    <Shell
+      className={
+        embedded
+          ? "bg-ink py-6 text-white sm:py-8"
+          : "bg-ink py-10 text-white short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10"
+      }
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
@@ -90,6 +97,6 @@ export function ZeroFees() {
           </BrowserFrame>
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }

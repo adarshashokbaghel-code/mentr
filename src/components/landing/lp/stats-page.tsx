@@ -12,7 +12,6 @@ import { SATISFIED_PARENTS, usePlatformStats } from "@/lib/mentor-stats";
 import { STATS_FAQS } from "@/lib/stats-page-content";
 import Image from "next/image";
 import { SUBJECTS } from "@/lib/teachers";
-import { TOOLS, toolOgImagePath } from "@/lib/tools-catalog";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
@@ -32,7 +31,6 @@ import {
   Unlock,
   Users,
   Wallet,
-  Wrench,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -253,14 +251,6 @@ function StatsHero() {
       icon: Code2,
       tint: "bg-sage-wash",
       bar: "bg-sage",
-    },
-    {
-      to: TOOLS.length,
-      label: "Free study tools",
-      sub: "CGPA, timetable, PDF & more",
-      icon: Wrench,
-      tint: "bg-[#e0f2fe]",
-      bar: "bg-[#38bdf8]",
     },
   ];
 
@@ -568,7 +558,7 @@ function HowItWorks() {
   );
 }
 
-/* ── Product showcase (Learn · Loop · Tools) ────────────── */
+/* ── Product showcase (Learn · Loop) ────────────── */
 
 function ProductBlock({
   eyebrow,
@@ -671,67 +661,6 @@ function ProductBlock({
   );
 }
 
-function ToolsShowcase() {
-  return (
-    <div>
-      <Reveal className="text-center">
-        <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
-          <Wrench className="h-4 w-4" />
-          Free study tools
-        </p>
-        <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          {TOOLS.length} free tools. <span className="text-coral">No signup.</span>
-        </h3>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-          CGPA calculator, study timetable, PDF merge &amp; compress, images to
-          PDF, background remover and more — runs in your browser, files stay
-          on your device.
-        </p>
-      </Reveal>
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {TOOLS.map((tool, i) => (
-          <Reveal key={tool.slug} delay={(i % 4) * 70}>
-            <Link
-              href={`/tools/${tool.slug}`}
-              className={cn(
-                "group flex h-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white transition hover:-translate-y-1",
-                hardShadowSm,
-              )}
-            >
-              <div className="relative aspect-[16/9] overflow-hidden border-b-2 border-ink bg-cream">
-                {tool.slug === "word-counter" ? (
-                  <div className="flex h-full items-center justify-center text-2xl font-black text-ink/20">
-                    Aa 123
-                  </div>
-                ) : (
-                  <Image
-                    src={toolOgImagePath(tool.slug)}
-                    alt={`${tool.title} — free online tool`}
-                    fill
-                    sizes="(min-width: 1024px) 260px, 50vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-              </div>
-              <div className="flex flex-1 items-center justify-between gap-2 px-3 py-2.5">
-                <span className="text-[13px] font-bold leading-tight text-ink">
-                  {tool.title}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-coral" />
-              </div>
-            </Link>
-          </Reveal>
-        ))}
-      </div>
-      <div className="mt-6 text-center">
-        <Link href="/tools" className="text-sm font-bold text-coral hover:underline">
-          Open all free tools →
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 function ProductShowcase() {
   return (
     <section
@@ -747,8 +676,8 @@ function ProductShowcase() {
             Free learning for every student, <span className="text-coral">built in.</span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Learn Python for beginners, Loop for company OA practice, and free
-            study tools — alongside verified tutors.
+            Learn Python for beginners and Loop for company OA practice —
+            alongside verified tutors.
           </p>
         </Reveal>
 
@@ -788,7 +717,6 @@ function ProductShowcase() {
           tint="bg-butter"
         />
 
-        <ToolsShowcase />
       </div>
     </section>
   );

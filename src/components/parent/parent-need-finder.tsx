@@ -2,11 +2,10 @@
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { ParentActionLink } from "@/components/auth/role-guard-link";
-import { hardShadowSm } from "@/components/landing/lp/shared";
 import { PostRequirementWizard } from "@/components/requirements/post-requirement-wizard";
 import { REQUIREMENT_POSTED_EVENT } from "@/components/requirements/post-requirement-host";
 import { cn } from "@/lib/utils";
-import { Search, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 
 export function ParentNeedFinder({ className }: { className?: string }) {
@@ -17,70 +16,64 @@ export function ParentNeedFinder({ className }: { className?: string }) {
     <section
       id="post-requirement"
       className={cn(
-        "min-w-0 overflow-x-clip border-b border-hairline bg-lavender/40",
+        "min-w-0 overflow-x-clip border-b border-hairline bg-cream",
         className,
       )}
     >
-      <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div
-          className={cn(
-            "min-w-0 rounded-2xl border-2 border-ink bg-white p-3.5 sm:p-5 lg:p-6",
-            hardShadowSm,
-          )}
-        >
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-coral">
-                <Sparkles className="h-3 w-3 shrink-0" />
-                For parents
-              </p>
-              <h2 className="mt-0.5 text-lg font-bold tracking-tight text-ink sm:text-xl">
-                Tell us what you&apos;re looking for
-              </h2>
-              <p className="mt-0.5 text-[13px] text-muted sm:text-sm">
-                Tutors send you quotes by email — free to post.
-              </p>
-            </div>
-            <ParentActionLink
-              href="/search?tier=regular"
-              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-muted transition hover:text-coral"
-            >
-              <Search className="h-3.5 w-3.5" />
-              Search tutors instead
-            </ParentActionLink>
+      <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-coral">For parents</p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Post a tuition need. Tutors reply with fees.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Choose the subject, class, and schedule. Tutors email quotes.
+              Free to post — no agency fee.
+            </p>
           </div>
+          <ParentActionLink
+            href="/search?tier=regular"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-muted transition hover:text-coral"
+          >
+            <Search className="h-4 w-4" />
+            Search tutors instead
+          </ParentActionLink>
+        </div>
 
+        <div className="mt-5 min-w-0 rounded-2xl border-2 border-ink/10 bg-white sm:mt-6">
           {!loading && isTeacher ? (
-            <div className="mt-4 rounded-xl border border-dashed border-ink/15 bg-cream/50 px-4 py-5 text-center sm:py-6">
+            <div className="px-4 py-8 text-center sm:px-6 sm:py-10">
               <p className="text-sm font-semibold text-ink">
-                Sign in as a parent to post a requirement
+                Sign in as a parent to post a tuition need
               </p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <p className="mt-1 text-sm text-muted">
+                Tutors can browse the board and send pitches from there.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Link
                   href="/board"
-                  className="inline-flex h-10 items-center justify-center rounded-lg border border-ink/15 bg-white px-4 text-[13px] font-bold text-ink"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border-2 border-ink/10 bg-cream px-4 text-sm font-bold text-ink hover:border-ink/25"
                 >
-                  Board
+                  Open the board
                 </Link>
                 <Link
                   href="/parent/signup"
-                  className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-4 text-[13px] font-bold text-white"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-coral px-4 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
                 >
                   Parent signup
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="mt-3 min-w-0 sm:mt-4">
-              <PostRequirementWizard
-                presentation="inline"
-                initialSubject=""
-                onClose={() => {}}
-                onPosted={() =>
-                  window.dispatchEvent(new Event(REQUIREMENT_POSTED_EVENT))
-                }
-              />
-            </div>
+            <PostRequirementWizard
+              presentation="inline"
+              initialSubject=""
+              onClose={() => {}}
+              onPosted={() =>
+                window.dispatchEvent(new Event(REQUIREMENT_POSTED_EVENT))
+              }
+            />
           )}
         </div>
       </div>

@@ -29,23 +29,41 @@ const steps = [
   },
 ];
 
-export function FacultyShowcase() {
+export function FacultyShowcase({ embedded = false }: { embedded?: boolean }) {
+  const Shell = embedded ? "div" : "section";
   return (
-    <section id="for-faculty" className="bg-butter py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10">
+    <Shell
+      id={embedded ? undefined : "for-faculty"}
+      className={
+        embedded
+          ? "bg-cream py-6 sm:py-8"
+          : "bg-butter py-10 short:py-6 shorter:py-4 sm:py-16 short:sm:py-8 lg:py-24 short:lg:py-10"
+      }
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-8 sm:gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div className="text-center lg:text-left">
-            <p className="text-sm font-semibold text-ink/70">For faculty & mentors</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-[40px]">
-              Get listed. Get contacted.{" "}
-              <span className="text-coral">Keep every rupee.</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
-              No coins. No paying for leads that never reply. No cut. Parents
-              worldwide message you directly — local or online.
-            </p>
+            {embedded ? (
+              <h2 className="sr-only">
+                Get listed. Get contacted. Keep every rupee.
+              </h2>
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-ink/70">
+                  For faculty & mentors
+                </p>
+                <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-[40px]">
+                  Get listed. Get contacted.{" "}
+                  <span className="text-coral">Keep every rupee.</span>
+                </h2>
+                <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+                  No coins. No paying for leads that never reply. No cut. Parents
+                  worldwide message you directly — local or online.
+                </p>
+              </>
+            )}
 
-            <div className="mt-8 space-y-5">
+            <div className={embedded ? "mt-2 space-y-5" : "mt-8 space-y-5"}>
               {steps.map((step, i) => (
                 <div key={step.title} className="flex gap-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-ink text-white">
@@ -158,6 +176,6 @@ export function FacultyShowcase() {
           </div>
         </div>
       </div>
-    </section>
+    </Shell>
   );
 }

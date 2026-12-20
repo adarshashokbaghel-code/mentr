@@ -1,6 +1,11 @@
 import { ParentAcquireLanding } from "@/components/landing/lp/parent-acquire-landing";
 import { PageMarketing } from "@/components/marketing/page-marketing";
-import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
+import {
+  JsonLd,
+  breadcrumbJsonLd,
+  faqJsonLd,
+} from "@/components/seo/json-ld";
+import { FAQS } from "@/lib/faqs";
 import {
   absoluteUrl,
   GLOBAL_REACH_LINE,
@@ -8,6 +13,18 @@ import {
   SITE_BRAND,
 } from "@/lib/seo";
 import type { Metadata } from "next";
+
+const PAGE_FAQS = FAQS.filter((item) =>
+  [
+    "How do parents contact a teacher?",
+    "Can I post my requirement instead of searching?",
+    "Are teachers verified?",
+    "Does Mentr charge parents or faculty?",
+    "Is Mentr really 100% free?",
+    "Where does Mentr work?",
+    "Why can't I see a teacher's number right away?",
+  ].includes(item.question),
+);
 
 export const metadata: Metadata = {
   title: "Create an Account and Find Tutors — Free for Parents · Mentr",
@@ -30,6 +47,12 @@ export const metadata: Metadata = {
       "Create a free parent account and find verified tutors. No commission.",
     url: absoluteUrl("/parents"),
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Create an Account and Find Tutors — Free for Parents · Mentr",
+    description:
+      "Create a free parent account and find verified tutors. No commission.",
   },
 };
 
@@ -61,6 +84,7 @@ export default function ParentsPage() {
             { name: "For parents", path: "/parents" },
           ]),
           webPageJsonLd,
+          faqJsonLd(PAGE_FAQS),
         ]}
       />
       <PageMarketing slug="parents" path="/parents" />

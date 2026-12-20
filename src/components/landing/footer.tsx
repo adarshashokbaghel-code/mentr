@@ -13,7 +13,7 @@ export function Footer() {
           <div>
             <MentrBrand variant="light" logoClassName="h-8" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
-              Free tutor and mentor finder, classroom tools, and learning
+              Free tutor and mentor finder, plus learning
               resources. Search locally or online, connect on WhatsApp after
               both sides accept — zero fees, zero commission.
             </p>

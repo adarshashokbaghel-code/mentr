@@ -11,9 +11,9 @@ import {
 } from "@/lib/stats-page-content";
 import type { Metadata } from "next";
 
-const TITLE = "Mentr in Numbers — Verified Tutors, Learn Python & Free Tools";
+const TITLE = "Mentr in Numbers — Verified Tutors, Learn Python & Loop";
 const DESCRIPTION =
-  "Find verified home & online tutors free, or list as a tutor and keep 100% of fees. Plus Learn Python, Loop, and free study tools.";
+  "Find verified home & online tutors free, or list as a tutor and keep 100% of fees. Plus Learn Python and Loop.";
 const OG_IMAGE = "/logo-1200.png";
 
 export const metadata: Metadata = {
@@ -29,9 +29,6 @@ export const metadata: Metadata = {
     "tutor jobs no lead fees",
     "learn python free",
     "coding classes for class 3 4 5",
-    "free CGPA calculator",
-    "free study timetable maker",
-    "free PDF tools for students",
     "Mentr",
     "Paprly",
   ],
