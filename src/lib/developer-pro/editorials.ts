@@ -147,6 +147,8 @@ export type EditorialProblem = {
     | "ms-same-sum";
   /** Optional OA sitting label shown in hero / sheet (e.g. IIT BBS 2025). */
   sittingLabel?: string;
+  /** YouTube video id for the hero player. Plays count as YouTube views. */
+  youtubeId?: string;
 };
 
 const PATH_BRUTE_PY: EditorialCodeLine[] = [

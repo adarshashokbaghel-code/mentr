@@ -31,8 +31,6 @@
     "@jsheaven/perf": "^1.1.1",
     "@monaco-editor/react": "^4.7.0",
     "@paper-design/shaders-react": "^0.0.84",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.116.0",
     "@tabler/icons-react": "^3.55.0",
     "@vercel/analytics": "^2.0.1",
@@ -63,7 +61,6 @@
     "react-dom": "19.2.4",
     "react-easy-crop": "^6.2.3",
     "tailwind-merge": "^3.6.0",
-    "three": "^0.187.0",
     "uuid": "^14.0.0",
     "worstcase": "^1.2.0"
   },

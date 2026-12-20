@@ -1,5 +1,4 @@
 import { AptitudeBand } from "@/components/developer-pro/aptitude/aptitude-band";
-import { LibraryGate } from "@/components/developer-pro/library/library-gate";
 import { AptitudeCinemaShader } from "@/components/developer-pro/aptitude/aptitude-cinema-shader";
 import { DevProFooter } from "@/components/developer-pro/devpro-footer";
 import { HeroOaCinema } from "@/components/developer-pro/hero-oa-cinema";
@@ -66,7 +65,6 @@ export function DevProHero() {
       </section>
       <CompanyBand />
       <AptitudeBand />
-      <LibraryGate />
       <DevProFooter />
     </>
   );

@@ -2,6 +2,7 @@
 
 import "@/components/developer-pro/edutorial/edutorial.css";
 import { CodeWalkthrough } from "@/components/developer-pro/edutorial/code-walkthrough";
+import { EdutorialHeroVideo } from "@/components/developer-pro/edutorial/edutorial-hero-video";
 import {
   AmazonBoxesDiagram,
   AmazonLagDiagram,
@@ -106,6 +107,12 @@ export function EdutorialView({ problem }: { problem: EditorialProblem }) {
           <p className="mt-2 max-w-2xl font-loop text-[15px] leading-7 text-[var(--edu-mute)]">
             {problem.description}
           </p>
+
+          <EdutorialHeroVideo
+            youtubeId={problem.youtubeId}
+            title={problem.title}
+            company={problem.company}
+          />
 
           <div className="mt-5 flex flex-wrap gap-2">
             {problem.tags.map((tag) => (

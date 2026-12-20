@@ -27,7 +27,7 @@ export function SheetSkeleton() {
           </div>
         </div>
 
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1550px] space-y-4 px-4 py-4 sm:px-6">
           <div className="flex gap-3 overflow-hidden">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton

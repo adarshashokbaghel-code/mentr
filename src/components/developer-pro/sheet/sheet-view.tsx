@@ -337,7 +337,7 @@ export function SheetView({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 min-[768px]:max-[1024px]:pb-28 min-[1025px]:px-12">
+        <div className="mx-auto min-h-0 w-full max-w-[1550px] flex-1 px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 min-[768px]:max-[1024px]:pb-28 min-[1025px]:px-12">
           <SheetStudyCards
             company={company}
             hotCount={packStats.hot}
@@ -370,7 +370,7 @@ export function SheetView({
                   value={filters.query}
                   onChange={(e) => setFilter("query", e.target.value)}
                   placeholder="Search"
-                  className="h-8 w-full rounded-full border-0 bg-field-2 pr-7 pl-8 font-loop text-[12px] text-type outline-none placeholder:text-faint transition focus:bg-field focus:ring-1 focus:ring-cobalt-500/25"
+                  className="h-8 w-full rounded-full border-0 bg-loop-card pr-7 pl-8 font-loop text-[12px] text-type outline-none ring-1 ring-rule placeholder:text-faint transition focus:bg-loop-card focus:ring-cobalt-500/35"
                 />
                 {filters.query ? (
                   <button
@@ -388,7 +388,7 @@ export function SheetView({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-field-2 text-quiet transition hover:bg-field hover:text-type"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-loop-card text-quiet ring-1 ring-rule transition hover:bg-field hover:text-type"
                     aria-label="Sort questions"
                   >
                     <ArrowDownUp className="h-3.5 w-3.5" />
@@ -473,7 +473,7 @@ export function SheetView({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-field-2 text-quiet transition hover:bg-field hover:text-type"
+                    className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-loop-card text-quiet ring-1 ring-rule transition hover:bg-field hover:text-type"
                     aria-label="Filter questions"
                   >
                     <ListFilter className="h-3.5 w-3.5" />

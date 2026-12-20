@@ -425,6 +425,7 @@ function countExtremumSubarrays(a, maxVal, minVal) {
     ],
     diagram: "extremum-subarray",
     sittingLabel: SITTING,
+    youtubeId: "_GVD6or4r24",
   },
   {
     slug: "budget-max-profit",
@@ -583,6 +584,7 @@ function maxProfitWithinBudget(cost, profit, maxBudget) {
     ],
     diagram: "knapsack-mitm",
     sittingLabel: SITTING,
+    youtubeId: "_GVD6or4r24",
   },
   {
     slug: "layer-breach-points",
@@ -781,5 +783,6 @@ function breachPoints(layers, energies, k) {
     ],
     diagram: "layer-breach",
     sittingLabel: SITTING,
+    youtubeId: "_GVD6or4r24",
   },
 ];
