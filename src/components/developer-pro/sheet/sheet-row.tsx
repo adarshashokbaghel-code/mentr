@@ -3,7 +3,13 @@ import { cn } from "@/lib/utils";
 import { Flame, Play } from "lucide-react";
 import Link from "next/link";
 
-export function SheetRow({ problem }: { problem: SheetProblem }) {
+export function SheetRow({
+  problem,
+  solved = false,
+}: {
+  problem: SheetProblem;
+  solved?: boolean;
+}) {
   const n = String(problem.number).padStart(2, "0");
   const hot = problem.popularity === "Hot" || problem.popularity === "Very Hot";
 
@@ -28,6 +34,11 @@ export function SheetRow({ problem }: { problem: SheetProblem }) {
           </div>
           <p className="font-loop text-[clamp(15px,4vw,20px)] font-medium leading-snug tracking-[-0.025em] text-type">
             {problem.title}
+            {solved ? (
+              <span className="ml-2 inline-flex align-middle rounded-full bg-cobalt-50 px-1.5 py-0.5 font-loop text-[10px] font-medium text-cobalt-600">
+                Solved
+              </span>
+            ) : null}
           </p>
           <p className="mt-1 line-clamp-2 font-loop text-[12px] leading-4 text-quiet sm:mt-1.5 sm:line-clamp-none sm:text-[13px] sm:leading-5">
             {problem.pattern}

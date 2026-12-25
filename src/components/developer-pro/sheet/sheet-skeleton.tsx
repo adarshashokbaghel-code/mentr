@@ -8,9 +8,9 @@ export function SheetSkeleton() {
       aria-label="Loading company sheet"
       className="flex min-h-[70vh] loop-ground"
     >
-      <aside className="hidden w-[72px] shrink-0 flex-col items-center gap-3 border-r border-rule bg-loop-card py-4 md:flex">
+      <aside className="hidden w-[88px] shrink-0 flex-col items-center gap-3.5 border-r border-rule bg-loop-card py-5 md:flex">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 w-10 rounded-xl bg-rule/60" />
+          <Skeleton key={i} className="h-11 w-11 rounded-xl bg-rule/60" />
         ))}
       </aside>
 

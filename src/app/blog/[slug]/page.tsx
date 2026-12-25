@@ -27,6 +27,15 @@ import { notFound } from "next/navigation";
 
 type Props = { params: Promise<{ slug: string }> };
 
+function isLoopBlogPost(post: { slug: string; ctaHref: string }) {
+  return (
+    post.ctaHref.startsWith("/loop") ||
+    post.slug.includes("loop") ||
+    post.slug.includes("company-oa") ||
+    post.slug.includes("oa-")
+  );
+}
+
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
 }
@@ -37,8 +46,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {};
 
   const content = getArticleContent(slug);
-  const title =
-    post.title.length > 52 ? `${post.title.slice(0, 49)}…` : post.title;
+  const isLoopPost = isLoopBlogPost(post);
+  const title = isLoopPost
+    ? post.title
+    : post.title.length > 52
+      ? `${post.title.slice(0, 49)}…`
+      : post.title;
 
   const cover = content.sections
     .flatMap((section) => section.blocks)
@@ -48,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const compiler = compilerForHref(post.ctaHref);
   const keywords = compiler
     ? [post.keyword, ...compilerKeywords(compiler).slice(0, 8)]
-    : post.ctaHref.startsWith("/loop") || post.slug.includes("loop") || post.slug.includes("company-oa")
+    : isLoopPost
       ? [
           post.keyword,
           "Loop by Mentr",
@@ -56,6 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           "free company OA practice",
           "company OA practice",
           "DSA OA practice",
+          "solve DSA OA problems",
+          "company OA questions",
           "campus placement OA",
         ]
       : [post.keyword, "Mentr", "home tutor", "tutor guide"];
@@ -90,6 +105,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const content = getArticleContent(slug);
+  const isLoopPost = isLoopBlogPost(post);
   const pillar = getPillar(post.pillar);
   const related = postsByPillar(post.pillar)
     .filter((p) => p.slug !== post.slug)
@@ -133,6 +149,19 @@ export default async function BlogPostPage({ params }: Props) {
           },
         ]
       : []),
+    ...(isLoopPost
+      ? [
+          {
+            "@type": "SoftwareApplication" as const,
+            name: "Loop by Mentr",
+            alternateName: ["Loop", "Loop Mentr"],
+            applicationCategory: "EducationalApplication",
+            operatingSystem: "Web browser",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+            url: absoluteUrl("/loop"),
+          },
+        ]
+      : []),
   ];
 
   const articleJsonLd = {
@@ -140,7 +169,9 @@ export default async function BlogPostPage({ params }: Props) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    keywords: post.keyword,
+    keywords: isLoopPost
+      ? [post.keyword, "Loop by Mentr", "DSA OA practice", "solve DSA OA problems"]
+      : post.keyword,
     image: coverUrl,
     url: absoluteUrl(`/blog/${post.slug}`),
     mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
@@ -209,16 +240,34 @@ export default async function BlogPostPage({ params }: Props) {
     })),
   };
 
+  const howToJsonLd = content.howTo
+    ? {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        name: content.howTo.name,
+        description: content.howTo.description,
+        step: content.howTo.steps.map((step, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: step.name,
+          text: step.text,
+        })),
+      }
+    : null;
+
+  const jsonLd = [
+    articleJsonLd,
+    breadcrumbJsonLd,
+    ...(content.faqs.length ? [faqJsonLd] : []),
+    ...(howToJsonLd ? [howToJsonLd] : []),
+  ];
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            content.faqs.length
-              ? [articleJsonLd, breadcrumbJsonLd, faqJsonLd]
-              : [articleJsonLd, breadcrumbJsonLd],
-          ),
+          __html: JSON.stringify(jsonLd),
         }}
       />
       <Navbar />

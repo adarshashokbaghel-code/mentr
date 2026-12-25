@@ -376,6 +376,16 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/loop/aptitude/edutorial/:slug",
+        destination: "/loop/aptitude/solve/:slug",
+        permanent: true,
+      },
+      {
+        source: "/developer-pro/aptitude/edutorial/:slug",
+        destination: "/loop/aptitude/solve/:slug",
+        permanent: true,
+      },
+      {
         source: "/developer-pro/aptitude/:path*",
         destination: "/loop/aptitude/:path*",
         permanent: true,

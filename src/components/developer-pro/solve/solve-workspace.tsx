@@ -1,6 +1,8 @@
 "use client";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { LoopLogo } from "@/components/developer-pro/devpro-mark";
+import { LoopAvatar } from "@/components/developer-pro/profile/loop-avatar";
 import {
   MonacoSolveEditor,
   type SolveLang,
@@ -8,6 +10,7 @@ import {
 import { SolveTestsDock, type DockTab } from "@/components/developer-pro/solve/solve-tests-dock";
 import { SolveTimer } from "@/components/developer-pro/solve/solve-timer";
 import { SubmitResultDialog } from "@/components/developer-pro/solve/submit-result-dialog";
+import { useLoopNameGate } from "@/components/developer-pro/loop-name-dialog";
 import type { EditorialProblem } from "@/lib/developer-pro/editorials";
 import { edutorialPath } from "@/lib/developer-pro/editorials";
 import {
@@ -88,6 +91,8 @@ const LANGS: { id: SolveLang; label: string; file: string }[] = [
 ];
 
 export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
+  const { user } = useAuth();
+  const { guard, dialog } = useLoopNameGate();
   const visibleCases = useMemo(() => problem.testCases.filter((c) => !c.hidden), [problem.testCases]);
   const runCases = useMemo(() => selectRunCases(problem.testCases), [problem.testCases]);
   const submitCases = useMemo(() => selectSubmitCases(problem.testCases), [problem.testCases]);
@@ -339,6 +344,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
       className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-field text-type supports-[height:100svh]:h-svh supports-[height:100svh]:max-h-svh"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
+      {dialog}
       <header className="flex min-h-11 shrink-0 items-center gap-2 border-b border-rule bg-loop-card px-2.5 pt-[env(safe-area-inset-top)] sm:min-h-12 sm:gap-3 sm:px-4">
         <Link
           href={sheetHref}
@@ -359,6 +365,23 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
           </p>
         </div>
         <SolveTimer />
+        <Link
+          href="/loop/profile"
+          aria-label="Open Loop profile"
+          title="Profile"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-rule transition hover:ring-cobalt-500"
+        >
+          {user ? (
+            <LoopAvatar
+              userId={user.id}
+              name={user.parentProfile?.name || user.profile?.name || user.email}
+              imageUrl={user.profileImageUrl || user.profile?.profileImageUrl || null}
+              size={32}
+            />
+          ) : (
+            <span className="font-loop text-[11px] text-quiet">Me</span>
+          )}
+        </Link>
       </header>
 
       <div className="flex shrink-0 items-center gap-1 border-b border-rule bg-loop-card px-2 min-[900px]:hidden">
@@ -506,14 +529,14 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
 
         <div
           className={cn(
-            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0f1115] text-[#e8e6e3]",
+            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-loop-card text-type",
             mobilePane === "code" ? "flex" : "hidden",
             "min-[900px]:flex",
           )}
         >
-          <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3">
+          <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-rule px-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="font-loop-mono text-[12px] text-white/55">{langMeta.file}</span>
+              <span className="font-loop-mono text-[12px] text-quiet">{langMeta.file}</span>
               <label className="relative">
                 <span className="sr-only">Language</span>
                 <select
@@ -522,24 +545,24 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                     setLang(e.target.value as SolveLang);
                     setResults(null);
                   }}
-                  className="h-8 appearance-none rounded-md border border-white/10 bg-white/5 py-0 pl-2.5 pr-7 font-loop text-[12px] text-white/85 outline-none hover:bg-white/8"
+                  className="h-8 appearance-none rounded-md border border-rule bg-field py-0 pl-2.5 pr-7 font-loop text-[12px] text-type outline-none hover:bg-field-2"
                 >
                   {LANGS.map((l) => (
-                    <option key={l.id} value={l.id} className="bg-[#0f1115] text-white">
+                    <option key={l.id} value={l.id} className="bg-loop-card text-type">
                       {l.label}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-white/40" />
+                <ChevronDown className="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-faint" />
               </label>
               {pyLoading && (
-                <span className="hidden items-center gap-1 font-loop text-[11px] text-white/40 sm:inline-flex">
+                <span className="hidden items-center gap-1 font-loop text-[11px] text-quiet sm:inline-flex">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   Loading Python…
                 </span>
               )}
               {lang === "python" && pyRt.phase === "ready" && pyRt.pythonVersion && (
-                <span className="hidden font-loop-mono text-[10px] text-white/30 sm:inline">
+                <span className="hidden font-loop-mono text-[10px] text-faint sm:inline">
                   {pyRt.pythonVersion}
                 </span>
               )}
@@ -552,7 +575,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                   else setPyCode(problem.starterCodePy);
                   setResults(null);
                 }}
-                className="inline-flex h-8 items-center gap-1.5 px-2 font-loop text-[12px] text-white/65 transition hover:text-white"
+                className="inline-flex h-8 items-center gap-1.5 px-2 font-loop text-[12px] text-quiet transition hover:text-type"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Reset</span>
@@ -561,7 +584,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                 type="button"
                 disabled={running}
                 onClick={() => void judge("run")}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-white/10 px-3 font-loop text-[12px] font-medium text-white transition hover:bg-white/15 disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-field-2 px-3 font-loop text-[12px] font-medium text-type transition hover:bg-field disabled:opacity-50"
               >
                 {running && !submitMode ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 Run
@@ -569,7 +592,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
               <button
                 type="button"
                 disabled={running}
-                onClick={() => void judge("submit")}
+                onClick={() => guard(() => void judge("submit"))}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#0076ff] px-3 font-loop text-[12px] font-medium text-white transition hover:bg-[#0062d6] disabled:opacity-50"
               >
                 {running && submitMode ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
@@ -719,7 +742,7 @@ function SolutionPanel({
               </div>
               <pre
                 data-lenis-prevent
-                className="max-h-[min(36svh,280px)] overflow-auto overscroll-contain bg-[#0f1115] p-3 font-loop-mono text-[11px] leading-5 text-[#e8e6e3] max-[899px]:max-h-[min(28svh,220px)]"
+                className="max-h-[min(36svh,280px)] overflow-auto overscroll-contain bg-field p-3 font-loop-mono text-[11px] leading-5 text-type max-[899px]:max-h-[min(28svh,220px)]"
               >
                 <code className="block whitespace-pre">{pack.code || "// No code for this variant yet."}</code>
               </pre>

@@ -17,7 +17,7 @@ import { Suspense } from "react";
 
 const TITLE = "Free company DSA / OA sheet — Loop by Mentr";
 const DESCRIPTION =
-  "Company-specific DSA and OA practice packs on Loop — filters, difficulty bands, edutorials, and timed Python rounds. Free for campus and off-campus hiring.";
+  "Company-specific DSA and OA practice packs on Loop — 700 tagged problems including 200 hard OA patterns, edutorials, and timed Python rounds. Free for campus and off-campus hiring.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

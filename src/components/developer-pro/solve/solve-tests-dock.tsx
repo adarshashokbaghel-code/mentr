@@ -73,7 +73,7 @@ export function SolveTestsDock({
 
   return (
     <div
-      className="flex shrink-0 flex-col border-t border-white/10 bg-[#0c0e12]"
+      className="flex shrink-0 flex-col border-t border-rule bg-loop-card"
       style={{ height: collapsed ? 36 : height }}
     >
       {!collapsed ? (
@@ -82,13 +82,13 @@ export function SolveTestsDock({
           aria-orientation="horizontal"
           aria-label="Resize test panel"
           onPointerDown={onResizeStart}
-          className="group flex h-3.5 shrink-0 cursor-row-resize touch-none select-none items-center justify-center hover:bg-white/5 active:bg-white/8"
+          className="group flex h-3.5 shrink-0 cursor-row-resize touch-none select-none items-center justify-center hover:bg-field active:bg-field-2"
         >
-          <GripHorizontal className="h-3.5 w-3.5 text-white/25 transition group-hover:text-white/55" />
+          <GripHorizontal className="h-3.5 w-3.5 text-faint transition group-hover:text-quiet" />
         </div>
       ) : null}
 
-      <div className="flex h-9 shrink-0 items-center gap-0.5 border-b border-white/10 px-2">
+      <div className="flex h-9 shrink-0 items-center gap-0.5 border-b border-rule px-2">
         {(
           [
             { id: "tests" as const, label: "Testcases" },
@@ -104,7 +104,7 @@ export function SolveTestsDock({
             }}
             className={cn(
               "relative px-3 py-2 font-loop text-[12px] transition",
-              bottomTab === t.id ? "text-white" : "text-white/40 hover:text-white/70",
+              bottomTab === t.id ? "text-type" : "text-quiet hover:text-type",
             )}
           >
             {t.label}
@@ -115,7 +115,7 @@ export function SolveTestsDock({
         ))}
 
         {running && (
-          <span className="ml-2 inline-flex items-center gap-1.5 font-loop text-[11px] text-white/45">
+          <span className="ml-2 inline-flex items-center gap-1.5 font-loop text-[11px] text-quiet">
             <Loader2 className="h-3 w-3 animate-spin" />
             Judging…
           </span>
@@ -125,7 +125,7 @@ export function SolveTestsDock({
           <span
             className={cn(
               "ml-2 rounded px-1.5 py-0.5 font-loop-mono text-[10px] uppercase tracking-wider",
-              allPass ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/10 text-rose-300/90",
+              allPass ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/10 text-rose-500",
             )}
           >
             {passed}/{total} {submitMode ? "submit" : `run · ${runLimit} cases`}
@@ -135,7 +135,7 @@ export function SolveTestsDock({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-white/40 transition hover:bg-white/8 hover:text-white"
+          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-quiet transition hover:bg-field hover:text-type"
           aria-label={collapsed ? "Expand test panel" : "Collapse test panel"}
         >
           {collapsed ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -199,7 +199,7 @@ function CasePills({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5 border-b border-white/8 px-3 py-2.5">
+    <div className="flex flex-wrap gap-1.5 border-b border-rule px-3 py-2.5">
       {cases.map((c, i) => {
         const r = resultById.get(c.id);
         const active = activeId === c.id;
@@ -211,10 +211,10 @@ function CasePills({
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-md border px-3 font-loop text-[12px] transition",
               active
-                ? "border-white/20 bg-white/10 text-white"
-                : "border-transparent bg-white/[0.04] text-white/55 hover:border-white/10 hover:text-white/85",
-              r?.status === "pass" && !active && "text-emerald-400/90",
-              r && r.status !== "pass" && !active && "text-rose-300/90",
+                ? "border-rule bg-field-2 text-type"
+                : "border-transparent bg-field text-quiet hover:border-rule hover:text-type",
+              r?.status === "pass" && !active && "text-emerald-500",
+              r && r.status !== "pass" && !active && "text-rose-500",
             )}
           >
             {r?.status === "pass" ? (
@@ -222,7 +222,7 @@ function CasePills({
             ) : r ? (
               <XCircle className="h-3.5 w-3.5 text-rose-400" />
             ) : (
-              <span className="font-loop-mono text-[10px] text-white/35">{i + 1}</span>
+              <span className="font-loop-mono text-[10px] text-faint">{i + 1}</span>
             )}
             {c.label}
           </button>
@@ -268,18 +268,18 @@ function ResultPane({
   if (!results) {
     return (
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-2 px-4 py-3">
-        <p className="font-loop text-[13px] leading-5 text-white/55">
-          <span className="text-white/85">Run</span> checks the first {runLimit} sample cases.{" "}
-          <span className="text-white/85">Submit</span> judges all {submitCount} cases and opens a
+        <p className="font-loop text-[13px] leading-5 text-quiet">
+          <span className="text-type">Run</span> checks the first {runLimit} sample cases.{" "}
+          <span className="text-type">Submit</span> judges all {submitCount} cases and opens a
           result popup (runtime + complexity).
         </p>
-        <p className="font-loop text-[12px] leading-5 text-white/35">
+        <p className="font-loop text-[12px] leading-5 text-faint">
           Keep the starter function, fill it in, and return the answer.{" "}
-          <span className="font-loop-mono text-white/45">print</span> /{" "}
-          <span className="font-loop-mono text-white/45">console.log</span> show under Stdout for
+          <span className="font-loop-mono text-quiet">print</span> /{" "}
+          <span className="font-loop-mono text-quiet">console.log</span> show under Stdout for
           debugging only.
         </p>
-        <p className="font-loop-mono text-[11px] text-white/25">⌘/Ctrl + Enter to Run</p>
+        <p className="font-loop-mono text-[11px] text-faint">⌘/Ctrl + Enter to Run</p>
       </div>
     );
   }
@@ -294,8 +294,8 @@ function ResultPane({
         className={cn(
           "mx-3 mt-2.5 flex items-center gap-2 rounded-md border px-3 py-2",
           allPass
-            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
-            : "border-rose-500/25 bg-rose-500/10 text-rose-200",
+            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-500"
+            : "border-rose-500/25 bg-rose-500/10 text-rose-500",
         )}
       >
         {allPass ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <XCircle className="h-4 w-4 shrink-0" />}
@@ -348,7 +348,7 @@ function CaseDetail({
 }) {
   return (
     <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
-      <p className="mb-3 font-loop-mono text-[11px] text-white/35">
+      <p className="mb-3 font-loop-mono text-[11px] text-faint">
         {entryLabel}(
         {paramNames.join(", ")})
       </p>
@@ -357,14 +357,14 @@ function CaseDetail({
         <IoBlock title="Input">
           {c.args.map((arg, i) => (
             <div key={i} className="flex gap-2">
-              <span className="shrink-0 text-white/35">{paramNames[i] ?? `arg${i}`}</span>
-              <span className="min-w-0 break-all text-white/85">= {formatValue(arg)}</span>
+              <span className="shrink-0 text-faint">{paramNames[i] ?? `arg${i}`}</span>
+              <span className="min-w-0 break-all text-type">= {formatValue(arg)}</span>
             </div>
           ))}
         </IoBlock>
 
         <IoBlock title="Expected">
-          <span className="break-all text-white/85">{formatValue(c.expected)}</span>
+          <span className="break-all text-type">{formatValue(c.expected)}</span>
         </IoBlock>
 
         {mode === "result" && result && (
@@ -375,17 +375,17 @@ function CaseDetail({
               tone={result.status === "pass" ? "pass" : result.status === "fail" ? "fail" : "error"}
             >
               {result.error ? (
-                <span className="whitespace-pre-wrap text-rose-200/90">{result.error}</span>
+                <span className="whitespace-pre-wrap text-rose-500">{result.error}</span>
               ) : (
                 <span className="break-all">{formatValue(result.actual)}</span>
               )}
-              <span className="mt-2 block font-loop-mono text-[10px] uppercase tracking-wider text-white/30">
+              <span className="mt-2 block font-loop-mono text-[10px] uppercase tracking-wider text-faint">
                 {result.status} · {result.ms}ms
               </span>
             </IoBlock>
             {result.stdout ? (
               <IoBlock title="Stdout (debug prints)">
-                <span className="whitespace-pre-wrap text-white/70">{result.stdout}</span>
+                <span className="whitespace-pre-wrap text-quiet">{result.stdout}</span>
               </IoBlock>
             ) : null}
           </>
@@ -409,14 +409,14 @@ function IoBlock({
   return (
     <div
       className={cn(
-        "rounded-md border border-white/10 bg-white/[0.03] px-3 py-2.5",
+        "rounded-md border border-rule bg-field px-3 py-2.5",
         tone === "pass" && "border-emerald-500/20 bg-emerald-500/[0.06]",
         tone === "fail" && "border-rose-500/20 bg-rose-500/[0.06]",
         tone === "error" && "border-amber-500/20 bg-amber-500/[0.05]",
         className,
       )}
     >
-      <p className="mb-1.5 font-loop-mono text-[10px] uppercase tracking-[0.14em] text-white/35">{title}</p>
+      <p className="mb-1.5 font-loop-mono text-[10px] uppercase tracking-[0.14em] text-faint">{title}</p>
       <div className="font-loop-mono text-[12px] leading-5">{children}</div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { User, type ILoop, type ILoopAttempt } from "../models/User";
 
 const MAX_ATTEMPTS = 80;
-const MAX_DAYS = 120;
+const MAX_DAYS = 400;
+const MAX_SOLVE_DAYS = 400;
 
 function todayKey(d = new Date()) {
   return d.toISOString().slice(0, 10);
@@ -15,6 +16,7 @@ function emptyLoop(): ILoop {
     dsaSolved: [],
     aptitudeSolved: [],
     attempts: [],
+    solveDays: [],
     counts: {
       visits: 0,
       dsaAttempts: 0,
@@ -40,7 +42,20 @@ function ensureLoop(user: { loop?: ILoop | null }): ILoop {
   if (!Array.isArray(user.loop.dsaSolved)) user.loop.dsaSolved = [];
   if (!Array.isArray(user.loop.aptitudeSolved)) user.loop.aptitudeSolved = [];
   if (!Array.isArray(user.loop.attempts)) user.loop.attempts = [];
+  if (!Array.isArray(user.loop.solveDays)) user.loop.solveDays = [];
   return user.loop;
+}
+
+function bumpSolveDay(loop: ILoop, day: string) {
+  const existing = loop.solveDays.find((row) => row.day === day);
+  if (existing) existing.count += 1;
+  else loop.solveDays.push({ day, count: 1 });
+  if (loop.solveDays.length > MAX_SOLVE_DAYS) {
+    loop.solveDays = loop.solveDays
+      .slice()
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .slice(-MAX_SOLVE_DAYS);
+  }
 }
 
 function serialize(loop: ILoop) {
@@ -161,12 +176,14 @@ export async function recordLoopAttempt(userId: string, input: LoopAttemptInput)
     if (input.solved && !loop.dsaSolved.includes(slug)) {
       loop.dsaSolved.push(slug);
       loop.counts.dsaSolved = loop.dsaSolved.length;
+      bumpSolveDay(loop, day);
     }
   } else {
     loop.counts.aptitudeAttempts = (loop.counts.aptitudeAttempts ?? 0) + 1;
     if (input.solved && !loop.aptitudeSolved.includes(slug)) {
       loop.aptitudeSolved.push(slug);
       loop.counts.aptitudeSolved = loop.aptitudeSolved.length;
+      bumpSolveDay(loop, day);
     }
   }
 

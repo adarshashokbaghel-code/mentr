@@ -211,6 +211,11 @@ export interface ILoopAttempt {
   at: Date;
 }
 
+export interface ILoopSolveDay {
+  day: string;
+  count: number;
+}
+
 export interface ILoop {
   visited: boolean;
   firstVisitAt?: Date;
@@ -223,6 +228,8 @@ export interface ILoop {
   aptitudeSolved: string[];
   /** Recent attempts (newest first), capped server-side. */
   attempts: ILoopAttempt[];
+  /** Unique first-time solves per UTC day, used for the profile heatmap. */
+  solveDays: ILoopSolveDay[];
   counts: ILoopCounts;
 }
 
@@ -338,6 +345,8 @@ export interface IUser extends Document {
   learnPython?: ILearnPython;
   /** Loop DSA + aptitude progress. */
   loop?: ILoop;
+  /** Display name collected on first Loop submit when profile name is missing. */
+  loopName?: string;
   /** Unique invite link generated when admin sends welcome email — used for referrals. */
   referralUrl?: string;
   /** Auto signup welcome email (Messenger) sent once after first email verify */
@@ -633,6 +642,14 @@ const loopAttemptSchema = new Schema<ILoopAttempt>(
   { _id: false },
 );
 
+const loopSolveDaySchema = new Schema<ILoopSolveDay>(
+  {
+    day: { type: String, required: true },
+    count: { type: Number, default: 0, min: 0 },
+  },
+  { _id: false },
+);
+
 const loopSchema = new Schema<ILoop>(
   {
     visited: { type: Boolean, default: false },
@@ -643,6 +660,7 @@ const loopSchema = new Schema<ILoop>(
     dsaSolved: { type: [String], default: [] },
     aptitudeSolved: { type: [String], default: [] },
     attempts: { type: [loopAttemptSchema], default: [] },
+    solveDays: { type: [loopSolveDaySchema], default: [] },
     counts: { type: loopCountsSchema, default: () => ({}) },
   },
   { _id: false, minimize: false },
@@ -717,6 +735,7 @@ const userSchema = new Schema<IUser>(
     learn: { type: learnProfileSchema, required: false },
     learnPython: { type: learnPythonSchema, required: false },
     loop: { type: loopSchema, required: false },
+    loopName: { type: String, trim: true },
     referralUrl: { type: String, trim: true },
     signupWelcomeSentAt: { type: Date },
     registrationSource: { type: String, trim: true },
@@ -767,6 +786,7 @@ userSchema.index({ "learnPython.xp": -1 }, { sparse: true });
 userSchema.index({ "learnPython.certificate.id": 1 }, { unique: true, sparse: true });
 userSchema.index({ "learnPython.intermediateCertificate.id": 1 }, { unique: true, sparse: true });
 userSchema.index({ "loop.lastVisitAt": -1 }, { sparse: true });
+userSchema.index({ "loop.counts.dsaSolved": -1 }, { sparse: true });
 userSchema.index({ "loop.joinedFromLoop": 1, "loop.lastVisitAt": -1 }, { sparse: true });
 userSchema.index({ acquisitionSlug: 1, "loop.visited": 1 }, { sparse: true });
 userSchema.index(

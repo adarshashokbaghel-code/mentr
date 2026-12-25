@@ -1,13 +1,15 @@
 "use client";
 
 import { AptitudeCinemaShader } from "@/components/developer-pro/aptitude/aptitude-cinema-shader";
+import { DEVELOPER_PRO_APTITUDE_PATH } from "@/lib/developer-pro/aptitude";
 import { DEVELOPER_PRO_SHEET_PATH } from "@/lib/developer-pro";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import "@/components/developer-pro/loop-sheet-cinema.css";
 
 export const LOOP_OPEN_SHEET_CINEMA = "loop-open-sheet-cinema";
+export const LOOP_OPEN_APTITUDE_CINEMA = "loop-open-aptitude-cinema";
 export const LOOP_SHEET_READY = "loop-sheet-ready";
 
 const TITLE = "Company packs";
@@ -17,23 +19,35 @@ const MAX_WAIT_MS = 2400;
 const FADE_MS = 400;
 
 type Phase = "idle" | "in" | "type" | "hold" | "out";
+type CinemaTarget = "sheet" | "aptitude";
+
+const TARGETS: Record<CinemaTarget, { path: string; kicker: string }> = {
+  sheet: { path: DEVELOPER_PRO_SHEET_PATH, kicker: "[01] DSA / OA" },
+  aptitude: { path: DEVELOPER_PRO_APTITUDE_PATH, kicker: "[02] Aptitude" },
+};
+
+function subscribeNoop() {
+  return () => undefined;
+}
 
 /**
- * Layout-level cinema — lives across landing → sheet so the page can load under the veil.
- * CTA: openLoopSheetCinema(). Sheet: signalLoopSheetReady().
+ * Layout-level cinema — lives across landing → pack desk so the page can load under the veil.
+ * CTA: openLoopSheetCinema() / openLoopAptitudeCinema(). Desk: signalLoopSheetReady().
  */
 export function LoopSheetCinema() {
   const router = useRouter();
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>("idle");
   const [typed, setTyped] = useState("");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const [target, setTarget] = useState<CinemaTarget>("sheet");
 
   const busy = useRef(false);
   const navigated = useRef(false);
   const sheetReady = useRef(false);
   const closed = useRef(false);
   const timers = useRef<number[]>([]);
+  const targetRef = useRef<CinemaTarget>("sheet");
 
   const clearTimers = useCallback(() => {
     for (const id of timers.current) window.clearTimeout(id);
@@ -66,8 +80,8 @@ export function LoopSheetCinema() {
   }, [closeCinema]);
 
   useEffect(() => {
-    setMounted(true);
     router.prefetch(DEVELOPER_PRO_SHEET_PATH);
+    router.prefetch(DEVELOPER_PRO_APTITUDE_PATH);
   }, [router]);
 
   useEffect(() => {
@@ -81,30 +95,34 @@ export function LoopSheetCinema() {
 
   useEffect(() => {
     if (!navigated.current || closed.current) return;
-    if (pathname?.startsWith("/loop/sheet") && sheetReady.current) {
+    const path = TARGETS[targetRef.current].path;
+    if (pathname?.startsWith(path) && sheetReady.current) {
       maybeClose();
     }
   }, [pathname, maybeClose]);
 
   useEffect(() => {
-    const onOpen = () => {
+    const open = (next: CinemaTarget) => {
       if (busy.current) return;
       busy.current = true;
       closed.current = false;
       navigated.current = false;
       sheetReady.current = false;
+      targetRef.current = next;
+      setTarget(next);
       clearTimers();
       setTyped("");
       setPhase("in");
 
-      router.prefetch(DEVELOPER_PRO_SHEET_PATH);
+      const dest = TARGETS[next].path;
+      router.prefetch(dest);
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) {
         navigated.current = true;
         setTyped(TITLE);
         setPhase("hold");
-        router.push(DEVELOPER_PRO_SHEET_PATH);
+        router.push(dest);
         later(() => {
           sheetReady.current = true;
           closeCinema();
@@ -125,10 +143,8 @@ export function LoopSheetCinema() {
           setPhase("hold");
           later(() => {
             navigated.current = true;
-            router.push(DEVELOPER_PRO_SHEET_PATH);
-            /* Sheet may already be ready from prefetch / fast mount */
+            router.push(dest);
             maybeClose();
-            /* Failsafe if ready never arrives */
             later(() => {
               sheetReady.current = true;
               maybeClose();
@@ -139,9 +155,13 @@ export function LoopSheetCinema() {
       }, 100);
     };
 
-    window.addEventListener(LOOP_OPEN_SHEET_CINEMA, onOpen);
+    const onSheet = () => open("sheet");
+    const onAptitude = () => open("aptitude");
+    window.addEventListener(LOOP_OPEN_SHEET_CINEMA, onSheet);
+    window.addEventListener(LOOP_OPEN_APTITUDE_CINEMA, onAptitude);
     return () => {
-      window.removeEventListener(LOOP_OPEN_SHEET_CINEMA, onOpen);
+      window.removeEventListener(LOOP_OPEN_SHEET_CINEMA, onSheet);
+      window.removeEventListener(LOOP_OPEN_APTITUDE_CINEMA, onAptitude);
       clearTimers();
     };
   }, [clearTimers, closeCinema, later, maybeClose, router]);
@@ -158,7 +178,7 @@ export function LoopSheetCinema() {
       <AptitudeCinemaShader className="loop-sheet-cinema__shader absolute inset-0" />
       <div className="loop-sheet-cinema__scrim" />
       <div className="loop-sheet-cinema__copy">
-        <p className="loop-sheet-cinema__kicker">[01] DSA / OA</p>
+        <p className="loop-sheet-cinema__kicker">{TARGETS[target].kicker}</p>
         <p className="loop-sheet-cinema__title" aria-live="polite">
           <span className="loop-sheet-cinema__typed">{typed}</span>
           {(phase === "type" || phase === "hold") && (
@@ -174,6 +194,11 @@ export function LoopSheetCinema() {
 export function openLoopSheetCinema() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(LOOP_OPEN_SHEET_CINEMA));
+}
+
+export function openLoopAptitudeCinema() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(LOOP_OPEN_APTITUDE_CINEMA));
 }
 
 export function signalLoopSheetReady() {

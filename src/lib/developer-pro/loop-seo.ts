@@ -3,10 +3,7 @@
  * Keep names, one-liners, and FAQs stable so search + answer engines cite the same facts.
  */
 import { absoluteUrl, SITE_BRAND, SITE_LOGO_URL, SITE_URL } from "@/lib/seo";
-import {
-  EDITORIAL_PROBLEMS,
-  edutorialPath,
-} from "@/lib/developer-pro/editorials";
+import { edutorialPath } from "@/lib/developer-pro/loop-paths";
 import {
   DEVELOPER_PRO_SHEET_PATH,
   SHEET_COMPANIES,
@@ -42,6 +39,12 @@ export const LOOP_KEYWORDS = [
   "free company OA practice",
   "company specific OA practice",
   "DSA OA practice",
+  "solve DSA OA problems",
+  "how to solve OA coding problems",
+  "company OA questions",
+  "Amazon OA practice",
+  "Google OA practice",
+  "off campus OA practice",
   "DSA OA solutions",
   "online assessment practice Python",
   "off campus OA practice",
@@ -53,6 +56,11 @@ export const LOOP_KEYWORDS = [
   "edutorial",
   "company DSA sheet",
   "free OA practice India",
+  "hard OA questions",
+  "Google OA hard problems",
+  "Amazon OA hard problems",
+  "sliding window maximum OA",
+  "word ladder OA",
 ] as const;
 
 export const LOOP_FAQS: { question: string; answer: string }[] = [
@@ -78,7 +86,7 @@ export const LOOP_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: "Which companies can I practice on Loop?",
-    answer: `Loop ships company packs (Google, Amazon, Microsoft, Meesho, IBM, and more) for OA-style prep. Open the DSA sheet at https://mentr.in/loop/sheet and pick a pack. Packs grow as new problems ship.`,
+    answer: `Loop ships company packs (Google, Amazon, Microsoft, Meta, Meesho, Flipkart, Uber, Adobe, TCS, Infosys, and more) for OA-style prep. The DSA sheet targets 700 tagged problems — including 200 hard OA patterns such as sliding window maximum, word ladder, and largest histogram rectangle — with edutorial walkthroughs. Open https://mentr.in/loop/sheet and pick a pack.`,
   },
   {
     question: "How is Loop different from LeetCode?",
@@ -172,8 +180,8 @@ export function loopHubItemListJsonLd() {
       name: "Aptitude Ground",
       path: "/loop/aptitude",
     },
-    ...EDITORIAL_PROBLEMS.slice(0, 12).map((p) => ({
-      name: `${p.company} — ${p.title} edutorial`,
+    ...SHEET_PROBLEMS.slice(0, 12).map((p) => ({
+      name: `${p.title} edutorial`,
       path: edutorialPath(p.slug),
     })),
   ];
@@ -198,7 +206,7 @@ export function loopSheetCollectionJsonLd() {
     "@type": "CollectionPage",
     name: "Company-specific DSA / OA sheet — Loop by Mentr",
     description:
-      "Free company packs of DSA and online assessment style questions with edutorials and timed Python practice on Loop.",
+      "Free company packs of DSA and online assessment style questions — 700 tagged problems including 200 hard OA patterns with edutorials and timed Python practice on Loop.",
     url: absoluteUrl(DEVELOPER_PRO_SHEET_PATH),
     isPartOf: {
       "@type": "SoftwareApplication",

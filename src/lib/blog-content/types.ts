@@ -17,6 +17,12 @@ export type ArticleFaq = {
   answer: string;
 };
 
+export type ArticleHowTo = {
+  name: string;
+  description: string;
+  steps: { name: string; text: string }[];
+};
+
 export type ArticleContent = {
   slug: string;
   publishedAt: string;
@@ -27,4 +33,5 @@ export type ArticleContent = {
   sections: ArticleSection[];
   faqs: ArticleFaq[];
   relatedLinks: { label: string; href: string }[];
+  howTo?: ArticleHowTo;
 };

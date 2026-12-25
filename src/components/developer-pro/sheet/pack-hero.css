@@ -1013,8 +1013,8 @@ html[data-loop-theme="dark"] .pack-diff-track {
 }
 
 html[data-loop-theme="dark"] .pack-logo-face {
-  background: #1e1d1b;
-  border-color: rgba(245, 242, 234, 0.12);
+  background: #f4f1ea;
+  border-color: rgba(244, 241, 234, 0.28);
 }
 
 @media (max-height: 700px) {

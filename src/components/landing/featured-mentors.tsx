@@ -6,7 +6,12 @@ import {
   MentorStatusBadges,
   PremiumMentorBadge,
 } from "@/components/ui/mentor-status-badges";
-import { formatHourlyRate, modeLabels, type Teacher } from "@/lib/teachers";
+import {
+  fetchPublicTeachers,
+  formatHourlyRate,
+  modeLabels,
+  type Teacher,
+} from "@/lib/teachers";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft,
@@ -15,7 +20,6 @@ import {
   GraduationCap,
   Home,
   MapPin,
-  Megaphone,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -80,6 +84,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
             size="fill"
             showInitials
             rounded="xl"
+            thumb
             className="!absolute !inset-0 !h-full !w-full !rounded-none !border-0 object-cover object-top transition duration-500 group-hover:scale-[1.03]"
             alt=""
           />
@@ -263,6 +268,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             key={t.id}
             data-featured-card
             className={cn("shrink-0 snap-start", CARD_WIDTH)}
+            style={{ contentVisibility: "auto", containIntrinsicSize: "280px 420px" }}
           >
             <SpotlightCard teacher={t} />
           </div>
@@ -330,41 +336,29 @@ export function FeaturedMentors({
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const featuredRes = await fetch("/api/teachers/featured");
-        if (featuredRes.ok) {
-          const data = (await featuredRes.json()) as {
-            teachers?: Teacher[];
-          };
-          const curated = Array.isArray(data.teachers) ? data.teachers : [];
-          if (!cancelled && curated.length > 0) {
-            setTeachers(
-              curated.map((t) => ({
-                ...t,
-                lat: Number.isFinite(t.lat) ? t.lat : NaN,
-                lng: Number.isFinite(t.lng) ? t.lng : NaN,
-              })),
-            );
-            return;
-          }
-        }
-      } catch {
-        /* featured list is enough — do not download the full directory */
+    void fetchPublicTeachers().then(({ teachers: live, failed }) => {
+      if (cancelled) return;
+      if (failed) {
+        setTeachers([]);
+        return;
       }
-
-      if (!cancelled) setTeachers([]);
-    })();
+      setTeachers(
+        live.map((t) => ({
+          ...t,
+          lat: Number.isFinite(t.lat) ? t.lat : NaN,
+          lng: Number.isFinite(t.lng) ? t.lng : NaN,
+        })),
+      );
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
   const ordered = teachers
-    ? [
-        ...teachers.filter((t) => t.premium),
-        ...teachers.filter((t) => !t.premium),
-      ]
+    ? [...teachers].sort(
+        (a, b) => Number(Boolean(b.premium)) - Number(Boolean(a.premium)),
+      )
     : [];
 
   if (teachers && teachers.length === 0) return null;
@@ -382,50 +376,14 @@ export function FeaturedMentors({
       )}
     >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-xl">
-            {embedded ? (
-              <h2 id="featured-mentors-heading" className="sr-only">
-                Premium mentors parents hire first
-              </h2>
-            ) : (
-              <>
-                <p className="text-sm font-semibold text-coral">
-                  Featured for parents
-                </p>
-                <h2
-                  id="featured-mentors-heading"
-                  className="mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl"
-                >
-                  Premium mentors parents hire first
-                </h2>
-              </>
-            )}
-            <p
-              className={cn(
-                "text-sm leading-relaxed text-muted",
-                embedded ? "mt-0" : "mt-1.5",
-              )}
-            >
-              Hand-picked, ID-verified tutors. Swipe or use the arrows to see
-              more — connecting is free.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/premiummentors"
-              className="inline-flex h-9 items-center rounded-lg border-2 border-ink/10 bg-cream px-3 text-xs font-bold text-ink hover:border-ink/25"
-            >
-              Browse Premium
-            </Link>
-            <Link
-              href="/parent/signup?next=%2Fparent%2Fdashboard%3Fpost%3D1"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-coral px-3 text-xs font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
-            >
-              <Megaphone className="h-3.5 w-3.5" />
-              Post a requirement
-            </Link>
-          </div>
+        <div className="max-w-xl">
+          <p className="text-sm font-semibold text-coral">Tutors on Mentr</p>
+          <h2
+            id="featured-mentors-heading"
+            className="mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl"
+          >
+            Mentors, Premium first
+          </h2>
         </div>
 
         <div className="mt-5 sm:mt-6">

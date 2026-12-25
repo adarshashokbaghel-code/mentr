@@ -3,7 +3,7 @@
 import { MeshGradient } from "@paper-design/shaders-react";
 import { cn } from "@/lib/utils";
 
-type AptitudeCinemaShaderTone = "cinema" | "light";
+type AptitudeCinemaShaderTone = "cinema" | "light" | "night";
 
 const SHADER = {
   cinema: {
@@ -24,12 +24,22 @@ const SHADER = {
     grainOverlay: 0.14,
     scale: 1.08,
   },
+  night: {
+    colors: ["#0c0b0a", "#10141c", "#163056", "#1a3f78", "#3a2418", "#8a4318", "#141210"],
+    speed: 0.48,
+    distortion: 0.5,
+    swirl: 0.26,
+    grainMixer: 0.22,
+    grainOverlay: 0.18,
+    scale: 1.1,
+  },
 } as const;
 
 /**
  * Paper MeshGradient bed.
  * `cinema` — film plate behind the typed line.
  * `light` — soft wash for the Aptitude stage (replaces hardcoded aurora blobs).
+ * `night` — dark splash / stage wash with cobalt and ember still readable.
  */
 export function AptitudeCinemaShader({
   className,

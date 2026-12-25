@@ -1,13 +1,13 @@
 import { LoopSolveGate } from "@/components/developer-pro/auth/loop-solve-gate";
 import { SolveWorkspace } from "@/components/developer-pro/solve/solve-workspace";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
+import { sheetProblemPath } from "@/lib/developer-pro";
 import {
   editorialBySlug,
   editorialSlugs,
   edutorialPath,
-  sheetProblemPath,
   solvePath,
-} from "@/lib/developer-pro";
+} from "@/lib/developer-pro/editorials";
 import { hubOpenGraph } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

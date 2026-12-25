@@ -1,24 +1,11 @@
-/** Company aptitude packs — stems from Drive OA dumps (full options only). */
+/** Existing Deloitte / Oracle company dumps — server bank only. */
 
 import type { AptitudeQuestion } from "@/lib/developer-pro/aptitude";
 
-/** Desk / sidebar company packs (extend as more OA dumps land). */
-export const APTITUDE_COMPANY_PACKS = [
-  {
-    id: "deloitte",
-    name: "Deloitte",
-    tint: "#86BC25",
-    blurb: "HirePro · verbal · technical · SJT",
-  },
-  {
-    id: "oracle",
-    name: "Oracle",
-    tint: "#C74634",
-    blurb: "Technical MCQ · OS · networks · REST · aptitude",
-  },
-] as const;
-
-export type AptitudeCompanyPackId = (typeof APTITUDE_COMPANY_PACKS)[number]["id"];
+export {
+  APTITUDE_COMPANY_PACKS,
+  type AptitudeCompanyPackId,
+} from "@/lib/developer-pro/aptitude-packs";
 
 /**
  * Deloitte campus / HirePro screenshots (Drive: Deloitte appti management q + deloitte.pdf).

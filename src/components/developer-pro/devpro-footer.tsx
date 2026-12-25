@@ -4,7 +4,7 @@ import "@/components/developer-pro/devpro-footer.css";
 import {
   DEVELOPER_PRO_PATH,
   DEVELOPER_PRO_SHEET_PATH,
-  EDITORIAL_PROBLEMS,
+  FEATURED_LOOP_SLUG,
   edutorialPath,
   solvePath,
 } from "@/lib/developer-pro";
@@ -12,9 +12,8 @@ import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-const FEATURED = EDITORIAL_PROBLEMS[0];
-const FEATURED_EDUTORIAL = edutorialPath(FEATURED?.slug ?? "existence-of-a-path");
-const FEATURED_SOLVE = solvePath(FEATURED?.slug ?? "existence-of-a-path");
+const FEATURED_EDUTORIAL = edutorialPath(FEATURED_LOOP_SLUG);
+const FEATURED_SOLVE = solvePath(FEATURED_LOOP_SLUG);
 
 const COLUMNS = [
   {

@@ -14,14 +14,23 @@ import {
 } from "@/components/developer-pro/aptitude/aptitude-os-icons";
 import {
   APTITUDE_COMPANY_PACKS,
-  APTITUDE_QUESTIONS,
   aptitudeCategoryById,
   aptitudeCompanyPackById,
   aptitudeStem,
-  questionsForCompany,
   type AptitudeDifficulty,
+  type AptitudeListItem,
+  type AptitudeMeta,
   type AptitudeQuestion,
-} from "@/lib/developer-pro";
+} from "@/lib/developer-pro/aptitude";
+import {
+  APTITUDE_LIST_PAGE,
+  fetchAptitudeItem,
+  fetchAptitudeList,
+  fetchAptitudeMeta,
+  fetchAptitudeSample,
+} from "@/lib/developer-pro/aptitude-catalog-client";
+import { useAuth } from "@/components/auth/auth-provider";
+import { fetchLoopProgress } from "@/lib/developer-pro/loop-client";
 import { useLoopTheme } from "@/lib/developer-pro/theme-store";
 import { runLoopThemeToggleFromEvent } from "@/lib/developer-pro/theme-transition";
 import { cn } from "@/lib/utils";
@@ -39,7 +48,7 @@ import {
 
 const MCQ_KEYS = ["A", "B", "C", "D"] as const;
 const STORAGE_WALL = "loop-aptitude-wallpaper-v4";
-const STORAGE_ICONS = "loop-aptitude-icon-pos-v9";
+const STORAGE_ICONS = "loop-aptitude-icon-pos-v10";
 /** Fresh asset path — old /loop/aptitude/* 308s were cached to /loop/sheet. */
 const WALL_BASE = "/media/loop-aptitude/wallpapers";
 
@@ -133,36 +142,34 @@ type FolderDef = {
 type IconPos = Record<string, { x: number; y: number }>;
 
 const TOPIC_FOLDERS: FolderDef[] = [
-  { id: "all", label: "All questions", count: APTITUDE_QUESTIONS.length, categoryId: "all" },
-  {
-    id: "math",
-    label: "Mathematical",
-    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "math").length,
-    categoryId: "math",
-  },
-  {
-    id: "logical",
-    label: "Logical",
-    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "logical").length,
-    categoryId: "logical",
-  },
-  {
-    id: "verbal",
-    label: "Verbal",
-    count: APTITUDE_QUESTIONS.filter((q) => q.categoryId === "verbal").length,
-    categoryId: "verbal",
-  },
+  { id: "all", label: "All questions", categoryId: "all" },
+  { id: "math", label: "Mathematical", categoryId: "math" },
+  { id: "logical", label: "Logical", categoryId: "logical" },
+  { id: "verbal", label: "Verbal", categoryId: "verbal" },
+  { id: "companies", label: "Companies", categoryId: "company-apt" },
 ];
 
 const COMPANY_FOLDERS: FolderDef[] = APTITUDE_COMPANY_PACKS.map((pack) => ({
   id: `company-${pack.id}`,
   label: pack.name,
-  count: questionsForCompany(pack.id).length,
   categoryId: "company-apt",
   companyId: pack.id,
 }));
 
 const FOLDER_META: FolderDef[] = [...TOPIC_FOLDERS, ...COMPANY_FOLDERS];
+
+function folderCount(meta: AptitudeMeta | null, folder: FolderDef) {
+  if (!meta) return undefined;
+  if (folder.companyId) return meta.companies[folder.companyId] ?? 0;
+  if (folder.categoryId === "all") return meta.total;
+  if (folder.categoryId === "math") return meta.math;
+  if (folder.categoryId === "logical") return meta.logical;
+  if (folder.categoryId === "verbal") return meta.verbal;
+  if (folder.categoryId === "company-apt") {
+    return Object.values(meta.companies).reduce((sum, n) => sum + n, 0);
+  }
+  return undefined;
+}
 
 
 /** Desktop 4-col grid — roomy so labels never collide. */
@@ -171,11 +178,10 @@ const DESKTOP_ICON_POS: IconPos = {
   math: { x: 148, y: 44 },
   logical: { x: 272, y: 44 },
   verbal: { x: 396, y: 44 },
-  "company-deloitte": { x: 24, y: 168 },
-  "company-oracle": { x: 148, y: 168 },
-  howto: { x: 272, y: 168 },
-  try: { x: 396, y: 168 },
-  wallpaper: { x: 24, y: 292 },
+  companies: { x: 24, y: 168 },
+  howto: { x: 148, y: 168 },
+  try: { x: 272, y: 168 },
+  wallpaper: { x: 396, y: 168 },
 };
 
 /** Phone 3-col compact — sized for 72px icons inside the bezel. */
@@ -184,11 +190,10 @@ const PHONE_ICON_POS: IconPos = {
   math: { x: 78, y: 88 },
   logical: { x: 150, y: 88 },
   verbal: { x: 6, y: 184 },
-  "company-deloitte": { x: 78, y: 184 },
-  "company-oracle": { x: 150, y: 184 },
-  howto: { x: 6, y: 268 },
-  try: { x: 78, y: 268 },
-  wallpaper: { x: 150, y: 268 },
+  companies: { x: 78, y: 184 },
+  howto: { x: 150, y: 184 },
+  try: { x: 6, y: 268 },
+  wallpaper: { x: 78, y: 268 },
 };
 
 /** Tablet 3-col. */
@@ -197,11 +202,10 @@ const TABLET_ICON_POS: IconPos = {
   math: { x: 140, y: 48 },
   logical: { x: 260, y: 48 },
   verbal: { x: 20, y: 168 },
-  "company-deloitte": { x: 140, y: 168 },
-  "company-oracle": { x: 260, y: 168 },
-  howto: { x: 20, y: 288 },
-  try: { x: 140, y: 288 },
-  wallpaper: { x: 260, y: 288 },
+  companies: { x: 140, y: 168 },
+  howto: { x: 260, y: 168 },
+  try: { x: 20, y: 288 },
+  wallpaper: { x: 140, y: 288 },
 };
 
 function defaultIconPos(width = typeof window !== "undefined" ? window.innerWidth : 1280): IconPos {
@@ -249,7 +253,9 @@ export function AptitudeDesktop({
   className?: string;
 }) {
   const { isDark } = useLoopTheme();
+  const { user } = useAuth();
   const deskRef = useRef<HTMLDivElement>(null);
+  const [solvedSlugs, setSolvedSlugs] = useState<Set<string>>(new Set());
   const [wallpaper, setWallpaper] = useState<WallpaperId>("dawn");
   const [iconPos, setIconPos] = useState<IconPos>(DEFAULT_ICON_POS);
   const [open, setOpen] = useState<OpenWindow>(() => {
@@ -265,14 +271,38 @@ export function AptitudeDesktop({
   });
   /** Desktop icon selection (Mac: click selects, double-click opens). */
   const [deskSel, setDeskSel] = useState<IconId | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [listFilter, setListFilter] = useState("");
+  const [debouncedFilter, setDebouncedFilter] = useState("");
+  const [meta, setMeta] = useState<AptitudeMeta | null>(null);
+  const [listItems, setListItems] = useState<AptitudeListItem[]>([]);
+  const [listTotal, setListTotal] = useState(0);
+  const [listBusy, setListBusy] = useState(false);
+  const [selectedQuestion, setSelectedQuestion] = useState<AptitudeQuestion | null>(null);
+  const [searchHits, setSearchHits] = useState<AptitudeListItem[]>([]);
+  const [tryQuestion, setTryQuestion] = useState<AptitudeQuestion | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [winOffset, setWinOffset] = useState({ x: 0, y: 0 });
   const [tick, setTick] = useState(0);
   const [clock, setClock] = useState("");
+
+  useEffect(() => {
+    if (!user) {
+      setSolvedSlugs(new Set());
+      return;
+    }
+    let cancelled = false;
+    void fetchLoopProgress()
+      .then((progress) => {
+        if (!cancelled) setSolvedSlugs(new Set(progress.aptitudeSolved));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     setWallpaper(loadWallpaper());
@@ -312,7 +342,8 @@ export function AptitudeDesktop({
     setMenu(null);
     setOpen(null);
     setDeskSel(null);
-    setSelectedId(null);
+    setSelectedSlug(null);
+    setSelectedQuestion(null);
     setWinOffset({ x: 0, y: 0 });
     persistIcons(defaultIconPos());
     setTick((t) => t + 1);
@@ -345,7 +376,8 @@ export function AptitudeDesktop({
     setMenu(null);
     setDeskSel(id);
     setWinOffset({ x: 0, y: 0 });
-    setSelectedId(null);
+    setSelectedSlug(null);
+    setSelectedQuestion(null);
     setListFilter("");
     if (id === "howto") {
       setOpen({ kind: "instructions" });
@@ -390,39 +422,88 @@ export function AptitudeDesktop({
   const companyId = open?.kind === "folder" ? open.companyId : undefined;
   const activeCat = folderId === "all" ? null : aptitudeCategoryById(folderId);
   const activeCompany = companyId ? aptitudeCompanyPackById(companyId) : undefined;
+  const topicFolders = TOPIC_FOLDERS.map((f) => ({ ...f, count: folderCount(meta, f) }));
+  const companyFolders = COMPANY_FOLDERS.map((f) => ({ ...f, count: folderCount(meta, f) }));
+  const deskFolders = topicFolders;
 
-  const visible = useMemo(() => {
-    if (open?.kind === "search") {
-      const q = open.query.trim().toLowerCase();
-      if (!q) return APTITUDE_QUESTIONS;
-      return APTITUDE_QUESTIONS.filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.blurb.toLowerCase().includes(q) ||
-          item.company?.toLowerCase().includes(q) ||
-          item.tags.some((t) => t.toLowerCase().includes(q)),
-      );
+  useEffect(() => {
+    const ac = new AbortController();
+    void fetchAptitudeMeta({}, ac.signal)
+      .then(setMeta)
+      .catch(() => undefined);
+    return () => ac.abort();
+  }, []);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedFilter(listFilter.trim()), 220);
+    return () => window.clearTimeout(id);
+  }, [listFilter]);
+
+  useEffect(() => {
+    if (open?.kind !== "folder" && open?.kind !== "search") {
+      setListItems([]);
+      setListTotal(0);
+      return;
     }
-    let rows: AptitudeQuestion[];
-    if (companyId) rows = questionsForCompany(companyId);
-    else if (folderId === "all") rows = APTITUDE_QUESTIONS;
-    else rows = APTITUDE_QUESTIONS.filter((q) => q.categoryId === folderId);
+    const ac = new AbortController();
+    setListBusy(true);
+    const folder =
+      open.kind === "search"
+        ? "search"
+        : companyId
+          ? "all"
+          : folderId === "company-apt"
+            ? "company-apt"
+            : folderId;
+    void fetchAptitudeList(
+      {
+        folder,
+        company: companyId,
+        q: open.kind === "search" ? open.query : debouncedFilter || undefined,
+        offset: 0,
+        limit: APTITUDE_LIST_PAGE,
+      },
+      ac.signal,
+    )
+      .then((page) => {
+        setListItems(page.items);
+        setListTotal(page.total);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setListItems([]);
+        setListTotal(0);
+      })
+      .finally(() => {
+        if (!ac.signal.aborted) setListBusy(false);
+      });
+    return () => ac.abort();
+  }, [open, folderId, companyId, debouncedFilter]);
 
-    const f = listFilter.trim().toLowerCase();
-    if (!f) return rows;
-    return rows.filter(
-      (item) =>
-        item.title.toLowerCase().includes(f) ||
-        item.blurb.toLowerCase().includes(f) ||
-        item.company?.toLowerCase().includes(f) ||
-        item.tags.some((t) => t.toLowerCase().includes(f)) ||
-        item.section?.toLowerCase().includes(f),
-    );
-  }, [folderId, companyId, open, listFilter]);
+  useEffect(() => {
+    const slug = selectedSlug ?? listItems[0]?.slug ?? null;
+    if (!slug || (open?.kind !== "folder" && open?.kind !== "search")) {
+      setSelectedQuestion(null);
+      return;
+    }
+    const ac = new AbortController();
+    void fetchAptitudeItem(slug, ac.signal)
+      .then(setSelectedQuestion)
+      .catch(() => undefined);
+    return () => ac.abort();
+  }, [selectedSlug, listItems, open]);
 
-  const selected = selectedId
-    ? APTITUDE_QUESTIONS.find((q) => q.id === selectedId)
-    : visible.find((q) => q.kind === "mcq" && q.options?.length) ?? visible[0];
+  useEffect(() => {
+    if (open?.kind !== "try") return;
+    const ac = new AbortController();
+    void fetchAptitudeSample(ac.signal)
+      .then(setTryQuestion)
+      .catch(() => undefined);
+    return () => ac.abort();
+  }, [open]);
+
+  const visible = listItems;
+  const selected = selectedQuestion;
 
   const wallMeta = APTITUDE_WALLPAPERS.find((w) => w.id === wallpaper) ?? APTITUDE_WALLPAPERS[0];
   const wallSrc = wallpaperSrc(wallMeta, isDark);
@@ -458,17 +539,23 @@ export function AptitudeDesktop({
     });
   };
 
-  const searchHits = useMemo(() => {
-    const q = searchQ.trim().toLowerCase();
-    if (!q) return [];
-    return APTITUDE_QUESTIONS.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.company?.toLowerCase().includes(q) ||
-        item.section?.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q)),
-    ).slice(0, 8);
-  }, [searchQ]);
+  useEffect(() => {
+    const q = searchQ.trim();
+    if (!searchOpen || !q) {
+      setSearchHits([]);
+      return;
+    }
+    const ac = new AbortController();
+    const id = window.setTimeout(() => {
+      void fetchAptitudeList({ folder: "search", q, offset: 0, limit: 8 }, ac.signal)
+        .then((page) => setSearchHits(page.items))
+        .catch(() => undefined);
+    }, 180);
+    return () => {
+      window.clearTimeout(id);
+      ac.abort();
+    };
+  }, [searchOpen, searchQ]);
 
   return (
     <div
@@ -575,7 +662,7 @@ export function AptitudeDesktop({
       </header>
 
       {/* Desktop icons — name-matched glyphs + Mac label (select ≠ open) */}
-      {FOLDER_META.map((f) => {
+      {deskFolders.map((f) => {
         const pack = f.companyId ? aptitudeCompanyPackById(f.companyId) : undefined;
         const tint = pack?.tint ?? FOLDER_ICON_TINT[f.id]?.tint;
         const glyph = f.companyId ? "company" : FOLDER_ICON_TINT[f.id]?.glyph;
@@ -756,7 +843,7 @@ export function AptitudeDesktop({
                       categoryId: q.categoryId,
                       companyId: q.companyId,
                     });
-                    setSelectedId(q.id);
+                    setSelectedSlug(q.slug);
                     setListFilter("");
                     setSearchOpen(false);
                     setSearchQ("");
@@ -857,7 +944,8 @@ export function AptitudeDesktop({
                   aria-label="Close window"
                   onClick={() => {
                     setOpen(null);
-                    setSelectedId(null);
+                    setSelectedSlug(null);
+                    setSelectedQuestion(null);
                     setWinOffset({ x: 0, y: 0 });
                   }}
                 >
@@ -875,14 +963,14 @@ export function AptitudeDesktop({
                 onWallpaper={() => setOpen({ kind: "wallpaper" })}
               />
             ) : open.kind === "try" ? (
-              <TryOneBody />
+              <TryOneBody question={tryQuestion} />
             ) : open.kind === "wallpaper" ? (
               <WallpaperBody active={wallpaper} onPick={applyWallpaper} isDark={isDark} />
             ) : (
               <div className="aptitude-sys-body aptitude-desk-body">
                 <aside className="aptitude-sys-sidebar" aria-label="Folders">
                   <p className="aptitude-sys-side-label">Topics</p>
-                  {TOPIC_FOLDERS.map((f) => (
+                  {topicFolders.map((f) => (
                     <button
                       key={f.id}
                       type="button"
@@ -893,7 +981,8 @@ export function AptitudeDesktop({
                       onClick={() => {
                         setDeskSel(f.id);
                         setOpen({ kind: "folder", categoryId: f.categoryId ?? "all" });
-                        setSelectedId(null);
+                        setSelectedSlug(null);
+                        setSelectedQuestion(null);
                         setListFilter("");
                       }}
                     >
@@ -909,7 +998,7 @@ export function AptitudeDesktop({
                     </button>
                   ))}
                   <p className="aptitude-sys-side-label mt-3">Companies</p>
-                  {COMPANY_FOLDERS.map((f) => {
+                  {companyFolders.map((f) => {
                     const pack = f.companyId ? aptitudeCompanyPackById(f.companyId) : undefined;
                     return (
                       <button
@@ -926,7 +1015,8 @@ export function AptitudeDesktop({
                             categoryId: "company-apt",
                             companyId: f.companyId,
                           });
-                          setSelectedId(null);
+                          setSelectedSlug(null);
+                          setSelectedQuestion(null);
                           setListFilter("");
                         }}
                       >
@@ -970,7 +1060,7 @@ export function AptitudeDesktop({
                       />
                     </label>
                     <span className="aptitude-finder-toolbar__meta">
-                      {visible.length} item{visible.length === 1 ? "" : "s"}
+                      {listTotal} item{listTotal === 1 ? "" : "s"}
                     </span>
                   </div>
                   <div className="aptitude-sys-cols">
@@ -983,26 +1073,63 @@ export function AptitudeDesktop({
                   <ul className="aptitude-sys-rows" data-lenis-prevent>
                     {visible.length === 0 ? (
                       <li className="px-4 py-16 text-center text-[14px] text-[var(--sys-quiet)]">
-                        {listFilter.trim()
-                          ? "No matches for this filter."
-                          : companyId || folderId === "company-apt"
-                            ? "No company questions in this filter yet."
-                            : "No items in this view."}
+                        {listBusy
+                          ? "Opening this folder…"
+                          : listFilter.trim()
+                            ? "No matches for this filter."
+                            : companyId || folderId === "company-apt"
+                              ? "No company questions in this filter yet."
+                              : "No items in this view."}
                       </li>
                     ) : (
                       visible.map((q) => (
                         <QuestionRow
                           key={q.id}
                           question={q}
-                          active={selected?.id === q.id}
-                          onSelect={() => setSelectedId(q.id)}
+                          active={selected?.slug === q.slug}
+                          solved={solvedSlugs.has(q.slug)}
+                          onSelect={() => setSelectedSlug(q.slug)}
                         />
                       ))
                     )}
+                    {visible.length > 0 && visible.length < listTotal ? (
+                      <li className="px-4 py-3 text-center">
+                        <button
+                          type="button"
+                          className="text-[12px] text-[var(--sys-quiet)]"
+                          disabled={listBusy}
+                          onClick={() => {
+                            setListBusy(true);
+                            const folder =
+                              open?.kind === "search"
+                                ? "search"
+                                : companyId
+                                  ? "all"
+                                  : folderId === "company-apt"
+                                    ? "company-apt"
+                                    : folderId;
+                            void fetchAptitudeList({
+                              folder,
+                              company: companyId,
+                              q: open?.kind === "search" ? open.query : debouncedFilter || undefined,
+                              offset: visible.length,
+                              limit: APTITUDE_LIST_PAGE,
+                            })
+                              .then((page) => {
+                                setListItems((prev) => [...prev, ...page.items]);
+                                setListTotal(page.total);
+                              })
+                              .finally(() => setListBusy(false));
+                          }}
+                        >
+                          {listBusy ? "Loading…" : `Load more · ${visible.length} of ${listTotal}`}
+                        </button>
+                      </li>
+                    ) : null}
                   </ul>
                   <div className="aptitude-sys-status">
                     <span className="aptitude-sys-status__pill">
-                      {visible.length} item{visible.length === 1 ? "" : "s"}
+                      {listTotal} item{listTotal === 1 ? "" : "s"}
                     </span>
                     <span className="text-[11px] text-[var(--sys-quiet)]">
                       Select a question — solve on the right
@@ -1298,12 +1425,17 @@ function InstructionsBody({
   );
 }
 
-function TryOneBody() {
-  const q = useMemo(
-    () => APTITUDE_QUESTIONS.find((item) => item.kind === "mcq" && item.options?.length),
-    [],
-  );
-  if (!q) return null;
+function TryOneBody({ question }: { question: AptitudeQuestion | null }) {
+  const q = question;
+  if (!q) {
+    return (
+      <div className="aptitude-instr">
+        <div className="aptitude-instr__scroll" data-lenis-prevent>
+          <p className="aptitude-instr__note">Opening a sample question…</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="aptitude-instr">
       <div className="aptitude-instr__scroll" data-lenis-prevent>
@@ -1421,10 +1553,12 @@ function QuestionPane({
 function QuestionRow({
   question,
   active,
+  solved = false,
   onSelect,
 }: {
-  question: AptitudeQuestion;
+  question: AptitudeListItem;
   active?: boolean;
+  solved?: boolean;
   onSelect: () => void;
 }) {
   const n = String(question.number).padStart(2, "0");
@@ -1441,6 +1575,11 @@ function QuestionRow({
           <span className="aptitude-sys-row__title">
             <IconListFile kind={fileKind} />
             <span className="truncate">{question.title}</span>
+            {solved ? (
+              <span className="ml-1.5 shrink-0 rounded-full bg-cobalt-50 px-1.5 py-0.5 font-loop text-[10px] font-medium text-cobalt-600">
+                Solved
+              </span>
+            ) : null}
           </span>
           <span className="aptitude-sys-row__meta">
             {question.company ? `${question.company} · ` : null}

@@ -3,7 +3,9 @@
 import { AptitudeCinemaShader } from "@/components/developer-pro/aptitude/aptitude-cinema-shader";
 import "@/components/developer-pro/devpro-preloader.css";
 import { LoopLogo } from "@/components/developer-pro/devpro-mark";
-import { SHEET_COMPANIES } from "@/lib/developer-pro/sheet";
+import { LOOP_SPLASH_STATS } from "@/lib/developer-pro/loop-splash-stats";
+import { LOOP_THEME_ATTR } from "@/lib/developer-pro/theme-boot";
+import { companyShowOrder, sheetCompanyById } from "@/lib/developer-pro/sheet";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
@@ -16,7 +18,11 @@ type Frame = {
   mobile: { v: [number, number, number, number]; h: [number, number, number, number] };
 };
 
-const POOL_TARGET = 500;
+const STATS = LOOP_SPLASH_STATS;
+
+function formatCount(n: number) {
+  return n.toLocaleString("en-IN");
+}
 
 /**
  * Balanced cross — top / left / right / bottom all visible & aligned.
@@ -24,26 +30,29 @@ const POOL_TARGET = 500;
  */
 const FRAMES: Frame[] = [
   {
-    text: "Timed assessments · one browser sitting",
+    text: "Timed DSA sittings · one browser clock",
     desktop: { v1: 2.5, v4: 97.5, h1: 21, h4: 76 },
     mobile: { v: [3, 50, 50, 97], h: [15, 38, 64, 72] },
   },
   {
-    text: "Live mocks with the clock still running",
+    text: "Aptitude · math, logic, and verbal",
     desktop: { v1: 3.5, v4: 96.5, h1: 20, h4: 77 },
     mobile: { v: [3, 50, 50, 97], h: [15, 38, 64, 72] },
   },
   {
-    text: "Company packs · patterns · editorials",
+    text: `${STATS.companies} company packs · DSA and aptitude`,
     desktop: { v1: 2, v4: 98, h1: 22, h4: 75 },
     mobile: { v: [3, 50, 50, 97], h: [15, 38, 64, 72] },
   },
 ];
 
-const SPLASH_LOGOS = SHEET_COMPANIES.map((c) => ({
-  name: c.name,
-  logo: c.logo,
-}));
+const SPLASH_LOGOS = companyShowOrder()
+  .map((id) => sheetCompanyById(id))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c))
+  .map((c) => ({
+    name: c.name,
+    logo: c.logo,
+  }));
 
 function sleep(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -95,8 +104,10 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [frameIndex, setFrameIndex] = useState(0);
   const [phrase, setPhrase] = useState({ text: "", phase: "idle" as "idle" | "in" | "out" });
-  const [poolCount, setPoolCount] = useState(0);
+  const [counts, setCounts] = useState({ dsa: 0, aptitude: 0, companies: 0 });
   const [mobile, setMobile] = useState(false);
+  const [night, setNight] = useState(false);
+  const [shaderReady, setShaderReady] = useState(false);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -130,6 +141,13 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
   useLayoutEffect(() => {
     const narrow = window.matchMedia("(max-width: 1024px)").matches;
     setMobile(window.matchMedia("(max-width: 767px)").matches);
+    const syncNight = () => {
+      setNight(document.documentElement.getAttribute(LOOP_THEME_ATTR) === "dark");
+    };
+    syncNight();
+    setShaderReady(true);
+    const obs = new MutationObserver(syncNight);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: [LOOP_THEME_ATTR] });
     /* Mobile / tablet: skip splash entirely — page is already visible. */
     if (narrow) {
       doneRef.current = true;
@@ -137,6 +155,7 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
       setVisible(false);
       onDoneRef.current?.();
     }
+    return () => obs.disconnect();
   }, []);
 
   useEffect(() => {
@@ -171,7 +190,7 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
           setGreeting(true);
           setLive(true);
           setFrameIndex(0);
-          setPoolCount(POOL_TARGET);
+          setCounts({ dsa: STATS.dsa, aptitude: STATS.aptitude, companies: STATS.companies });
           showPhrase(FRAMES[0].text);
           if (holdSplash) return;
           await sleep(900, ac.signal);
@@ -204,12 +223,12 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
     return () => ac.abort();
   }, [visible, finish]);
 
-  /* Pool count lives in the bottom card — runs once when the stage goes live. */
+  /* Counts live in the bottom card — runs once when the stage goes live. */
   useEffect(() => {
     if (!live || !visible) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      setPoolCount(POOL_TARGET);
+      setCounts({ dsa: STATS.dsa, aptitude: STATS.aptitude, companies: STATS.companies });
       return;
     }
 
@@ -222,7 +241,12 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
     const step = () => {
       if (cancelled) return;
       const t = Math.min(1, (performance.now() - start) / ms);
-      setPoolCount(Math.round(easeOutCubic(t) * POOL_TARGET));
+      const eased = easeOutCubic(t);
+      setCounts({
+        dsa: Math.round(eased * STATS.dsa),
+        aptitude: Math.round(eased * STATS.aptitude),
+        companies: Math.round(eased * STATS.companies),
+      });
       if (t < 1) timer = window.setTimeout(step, 32);
     };
     step();
@@ -267,7 +291,12 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
       style={gridVars(frame, mobile)}
       onClick={() => finish()}
     >
-      <AptitudeCinemaShader tone="light" className="devpro-pl-shader absolute inset-0" />
+      {shaderReady ? (
+        <AptitudeCinemaShader
+          tone={night ? "night" : "light"}
+          className="devpro-pl-shader absolute inset-0"
+        />
+      ) : null}
       <div className="devpro-pl-shader-veil" aria-hidden />
       <div className="devpro-plg-lines" aria-hidden>
         {vLines.map((v) => (
@@ -277,12 +306,12 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
           <i key={h} className="devpro-plg-line devpro-plg-line--h" style={{ top: `var(${h})` }} />
         ))}
       </div>
-      <SplashBlocks poolCount={poolCount} />
+      <SplashBlocks counts={counts} />
       <div className="devpro-plc-grid" aria-hidden />
       <div className="devpro-plc-center">
         <div className="devpro-plc-center-inner">
           <span className="devpro-plc-mark">
-            <LoopLogo priority forceLight className="loop-mark--splash" />
+            <LoopLogo priority className="loop-mark--splash" />
           </span>
           <span className="devpro-plc-word">by Mentr</span>
 
@@ -311,14 +340,18 @@ export function DevProPreloader({ onDone }: { onDone?: () => void }) {
 
 /**
  * Product tiles — detailed mini UI per frame (no lifestyle photos).
- * Bottom: company logos + pool. Center: light Loop mark only.
+ * Bottom: company packs + live counts. Center: Loop mark.
  */
-function SplashBlocks({ poolCount }: { poolCount: number }) {
+function SplashBlocks({
+  counts,
+}: {
+  counts: { dsa: number; aptitude: number; companies: number };
+}) {
   const logoLoop = [...SPLASH_LOGOS, ...SPLASH_LOGOS];
 
   return (
     <>
-      {/* Left — timed sitting */}
+      {/* Left — timed sitting / aptitude grounds */}
       <span className="devpro-plg-cell devpro-plg-block devpro-plg-block--1 devpro-tile devpro-tile--sit">
         <span className="devpro-tile-frame" data-show="0">
           <span className="devpro-tile-inner devpro-tile-inner--sit">
@@ -344,22 +377,22 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
         </span>
         <span className="devpro-tile-frame" data-show="1">
           <span className="devpro-tile-inner devpro-tile-inner--sit">
-            <span className="devpro-tile-tag">01 · Live clock</span>
-            <span className="devpro-tile-sit-ring" aria-hidden>
-              <svg viewBox="0 0 72 72">
-                <circle className="devpro-tile-sit-track" cx="36" cy="36" r="28" />
-                <circle className="devpro-tile-sit-prog is-partial" cx="36" cy="36" r="28" />
-              </svg>
-              <span className="devpro-tile-sit-core">
-                <span className="tabular">26:41</span>
+            <span className="devpro-tile-tag">01 · Aptitude</span>
+            <span className="devpro-tile-hero-sm">{formatCount(STATS.aptitude)}</span>
+            <span className="devpro-tile-sub">Math · logic · verbal</span>
+            <span className="devpro-tile-apt-cats" aria-hidden>
+              <span>
+                <b>{formatCount(STATS.math)}</b>
+                <em>Math</em>
               </span>
-            </span>
-            <span className="devpro-tile-sit-meta is-warn">
-              <span className="devpro-tile-dot is-warn" />
-              43 min used
-            </span>
-            <span className="devpro-tile-meter" aria-hidden>
-              <i style={{ width: "62%" }} />
+              <span>
+                <b>{formatCount(STATS.logical)}</b>
+                <em>Logic</em>
+              </span>
+              <span>
+                <b>{formatCount(STATS.verbal)}</b>
+                <em>Verbal</em>
+              </span>
             </span>
           </span>
         </span>
@@ -367,7 +400,7 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
           <span className="devpro-tile-inner devpro-tile-inner--sit">
             <span className="devpro-tile-tag">01 · Focus</span>
             <span className="devpro-tile-hero-sm">Graphs · DP</span>
-            <span className="devpro-tile-sub">Google Intern pack</span>
+            <span className="devpro-tile-sub">MAANG hard pack</span>
             <span className="devpro-tile-focus-list" aria-hidden>
               <span>
                 <i /> Path queries
@@ -389,9 +422,9 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
           <span className="devpro-tile-inner">
             <span className="devpro-tile-row">
               <span className="devpro-tile-tag">02 · Solve</span>
-              <span className="devpro-tile-chip">Easy</span>
+              <span className="devpro-tile-chip is-hard">Hard</span>
             </span>
-            <span className="devpro-tile-hero-sm">Two Sum</span>
+            <span className="devpro-tile-hero-sm">Count Fully Used Batteries</span>
             <span className="devpro-tile-win" aria-hidden>
               <span className="devpro-tile-win-bar">
                 <i />
@@ -401,13 +434,13 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
               </span>
               <span className="devpro-tile-code">
                 <span>
-                  <b>1</b> def two_sum(nums, t):
+                  <b>1</b> def batteries(t, cap, rec):
                 </span>
                 <span>
-                  <b>2</b> {"  "}seen = {"{}"}
+                  <b>2</b> {"  "}ready = [0] * len(cap)
                 </span>
                 <span className="is-hit">
-                  <b>3</b> {"  "}return [i, j]
+                  <b>3</b> {"  "}return full
                 </span>
               </span>
             </span>
@@ -420,20 +453,20 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
         <span className="devpro-tile-frame" data-show="1">
           <span className="devpro-tile-inner">
             <span className="devpro-tile-row">
-              <span className="devpro-tile-tag">02 · Run</span>
-              <span className="devpro-tile-chip">Judge</span>
+              <span className="devpro-tile-tag">02 · MCQ</span>
+              <span className="devpro-tile-chip">Easy</span>
             </span>
-            <span className="devpro-tile-hero tabular">2 / 3</span>
-            <span className="devpro-tile-sub">Hash map · one pass</span>
+            <span className="devpro-tile-hero-sm">Percent of 316</span>
+            <span className="devpro-tile-sub">TCS NQT · quantitative</span>
             <span className="devpro-tile-cases" aria-hidden>
               <span className="is-ok">
-                <em>✓</em> Basic
+                <em>✓</em> 25%
               </span>
-              <span className="is-ok">
-                <em>✓</em> Dupes
+              <span>
+                <em>·</em> 40%
               </span>
-              <span className="is-run">
-                <em>·</em> Edge
+              <span>
+                <em>·</em> 12%
               </span>
             </span>
             <span className="devpro-tile-meter" aria-hidden>
@@ -443,17 +476,17 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
         </span>
         <span className="devpro-tile-frame" data-show="2">
           <span className="devpro-tile-inner">
-            <span className="devpro-tile-tag">02 · Band</span>
-            <span className="devpro-tile-hero-sm">Med–Hard</span>
-            <span className="devpro-tile-sub">Real OA difficulty curve</span>
+            <span className="devpro-tile-tag">02 · Ground</span>
+            <span className="devpro-tile-hero-sm">DSA + Aptitude</span>
+            <span className="devpro-tile-sub">Solve · edutorial · MCQ desk</span>
             <span className="devpro-tile-band" aria-hidden>
-              <i className="is-e" />
+              <i className="is-e is-on" />
               <i className="is-m is-on" />
               <i className="is-h is-on" />
             </span>
             <span className="devpro-tile-pills">
-              <span>DP</span>
-              <span className="is-hot">Graphs</span>
+              <span>DSA</span>
+              <span className="is-hot">Aptitude</span>
             </span>
           </span>
         </span>
@@ -463,15 +496,21 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
       <span className="devpro-plg-cell devpro-plg-block devpro-plg-block--3 devpro-tile devpro-tile--packs">
         <span className="devpro-tile-inner devpro-tile-inner--packs">
           <div className="devpro-tile-packs-copy">
-            <span className="devpro-tile-tag">Company packs</span>
-            <span className="devpro-tile-packs-line">
-              Practice from a pool of{" "}
-              <span className="devpro-tile-pool-count">
-                <span className="tabular">{poolCount}</span>
-                <span className="devpro-tile-pool-plus">+</span>
+            <span className="devpro-tile-tag">Company packs · {STATS.companies}</span>
+            <div className="devpro-tile-stats">
+              <span className="devpro-tile-stat">
+                <b>{formatCount(counts.companies)}</b>
+                <span>Packs</span>
               </span>
-            </span>
-            <span className="devpro-tile-sub">questions · patterns · editorials</span>
+              <span className="devpro-tile-stat">
+                <b>{formatCount(counts.dsa)}</b>
+                <span>DSA / OA</span>
+              </span>
+              <span className="devpro-tile-stat">
+                <b>{formatCount(counts.aptitude)}</b>
+                <span>Aptitude</span>
+              </span>
+            </div>
           </div>
           <div className="devpro-tile-logos" aria-hidden>
             <div className="devpro-tile-logos-track">
@@ -492,23 +531,23 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
           <span className="devpro-tile-inner devpro-tile-inner--oa">
             <span className="devpro-tile-oa-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/companies/amazon.svg" alt="" className="devpro-tile-oa-mark" />
+              <img src="/companies/meta.svg" alt="" className="devpro-tile-oa-mark" />
               <span className="devpro-tile-oa-copy">
-                <span className="devpro-tile-tag">Amazon · company OA</span>
-                <span className="devpro-tile-oa-title">Two Sum</span>
+                <span className="devpro-tile-tag">Meta · SWE OA</span>
+                <span className="devpro-tile-oa-title">Count Fully Used Batteries</span>
               </span>
               <span className="devpro-tile-oa-meta">
-                <span className="devpro-tile-chip">Easy</span>
+                <span className="devpro-tile-chip is-hard">Hard</span>
                 <span className="devpro-tile-oa-clock tabular">26:41 / 70</span>
               </span>
             </span>
             <span className="devpro-tile-oa-q">
-              Given nums and target, return indices that add up to target. One answer.
+              Cyclic battery ring for t minutes. Count full depletions only.
             </span>
             <span className="devpro-tile-oa-ex" aria-hidden>
-              <span>[2, 7, 11, 15], 9</span>
+              <span>t=16 · [2, 5, 6]</span>
               <span className="is-arrow">→</span>
-              <span className="is-ans">[0, 1]</span>
+              <span className="is-ans">3</span>
             </span>
           </span>
         </span>
@@ -516,23 +555,23 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
           <span className="devpro-tile-inner devpro-tile-inner--oa">
             <span className="devpro-tile-oa-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/companies/google.svg" alt="" className="devpro-tile-oa-mark" />
+              <img src="/companies/tcs.svg" alt="" className="devpro-tile-oa-mark" />
               <span className="devpro-tile-oa-copy">
-                <span className="devpro-tile-tag">Google · SWE Intern OA</span>
-                <span className="devpro-tile-oa-title">Existence of a Path</span>
+                <span className="devpro-tile-tag">TCS · company aptitude</span>
+                <span className="devpro-tile-oa-title">Percent of 316</span>
               </span>
               <span className="devpro-tile-oa-meta">
-                <span className="devpro-tile-chip is-hard">Hard</span>
-                <span className="devpro-tile-oa-clock tabular">41:08 / 70</span>
+                <span className="devpro-tile-chip">Easy</span>
+                <span className="devpro-tile-oa-clock tabular">Math · MCQ</span>
               </span>
             </span>
             <span className="devpro-tile-oa-q">
-              Queries on undirected weighted graph — path with edges ≤ limit?
+              Find a percentage of a quantity — NQT / AMCAT staple.
             </span>
             <span className="devpro-tile-oa-ex" aria-hidden>
-              <span>n=3 · edges · queries</span>
+              <span>Quantitative · Percentages</span>
               <span className="is-arrow">→</span>
-              <span className="is-ans">[true, false]</span>
+              <span className="is-ans">4 options</span>
             </span>
           </span>
         </span>
@@ -540,22 +579,22 @@ function SplashBlocks({ poolCount }: { poolCount: number }) {
           <span className="devpro-tile-inner devpro-tile-inner--oa">
             <span className="devpro-tile-oa-head">
               <span className="devpro-tile-oa-mark devpro-tile-oa-mark--sheet" aria-hidden>
-                15
+                {STATS.companies}
               </span>
               <span className="devpro-tile-oa-copy">
                 <span className="devpro-tile-tag">Company sheet</span>
-                <span className="devpro-tile-oa-title">15 packs ready</span>
+                <span className="devpro-tile-oa-title">{STATS.companies} packs ready</span>
               </span>
               <span className="devpro-tile-oa-meta">
                 <span className="devpro-tile-chip">DSA</span>
-                <span className="devpro-tile-chip is-hard">OA</span>
+                <span className="devpro-tile-chip is-hard">Aptitude</span>
               </span>
             </span>
             <span className="devpro-tile-pills">
-              <span>Google</span>
-              <span>Amazon</span>
               <span>Meta</span>
-              <span className="is-hot">+12</span>
+              <span>Amazon</span>
+              <span>Google</span>
+              <span className="is-hot">+{STATS.companies - 3}</span>
             </span>
           </span>
         </span>

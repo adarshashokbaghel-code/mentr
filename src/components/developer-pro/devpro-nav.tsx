@@ -12,7 +12,7 @@ import {
   DEVELOPER_PRO_APTITUDE_PATH,
   DEVELOPER_PRO_PATH,
   DEVELOPER_PRO_SHEET_PATH,
-  EDITORIAL_PROBLEMS,
+  FEATURED_LOOP_SLUG,
   edutorialPath,
   solvePath,
 } from "@/lib/developer-pro";
@@ -21,7 +21,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const FEATURED_SLUG = EDITORIAL_PROBLEMS[0]?.slug ?? "existence-of-a-path";
+const FEATURED_SLUG = FEATURED_LOOP_SLUG;
 const FEATURED_EDUTORIAL = edutorialPath(FEATURED_SLUG);
 const FEATURED_SOLVE = solvePath(FEATURED_SLUG);
 
@@ -31,6 +31,11 @@ const LINKS = [
   { label: "Aptitude", href: DEVELOPER_PRO_APTITUDE_PATH },
   { label: "Edutorial", href: FEATURED_EDUTORIAL },
   { label: "Solve", href: FEATURED_SOLVE },
+] as const;
+
+const PROFILE_LINKS = [
+  { label: "Profile", href: "/loop/profile" },
+  { label: "Ranking", href: "/loop/leaderboard" },
 ] as const;
 
 /** Fixed chrome — logo + center links + blossom strip (dismissible for this load only). */
@@ -68,7 +73,7 @@ export function DevProNav() {
               aria-label="Loop"
               className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex"
             >
-              {LINKS.slice(1).map((l) => (
+              {[...LINKS.slice(1), ...PROFILE_LINKS].map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
@@ -191,7 +196,7 @@ function DevProMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       className="loop-menu absolute top-[calc(3rem+2.25rem)] right-4 z-[97] flex max-h-[calc(100dvh-5.5rem)] w-[264px] max-w-[calc(100vw-2rem)] origin-top-right flex-col gap-6 overflow-y-auto rounded-2xl border border-rule bg-loop-card p-6 text-type shadow-[0_20px_50px_rgba(20,19,17,0.12)] sm:top-[calc(3.625rem+2.75rem)] min-[1025px]:right-20 min-[1512px]:right-[max(5rem,calc((100vw-1512px)/2+5rem))]"
     >
       <nav aria-label="Loop" className="flex flex-col gap-2.5">
-        {LINKS.map((l) => (
+        {[...LINKS, ...PROFILE_LINKS].map((l) => (
           <Link
             key={l.href}
             href={l.href}

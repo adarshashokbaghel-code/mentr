@@ -75,12 +75,28 @@ export function IconFolderColored({
 
 /** Public logo paths used on company folder faces. */
 export const COMPANY_LOGO_SRC: Record<string, string> = {
-  deloitte: "/companies/deloitte.svg",
-  oracle: "/companies/oracle.svg",
-  phonepe: "/companies/phonepe.svg?v=2",
-  uber: "/companies/uber.svg?v=2",
-  razorpay: "/companies/razorpay.svg?v=2",
+  google: "/companies/google.svg",
+  ibm: "/companies/ibm.svg",
+  amazon: "/companies/amazon.svg",
+  microsoft: "/companies/microsoft.svg",
+  meta: "/companies/meta.svg",
+  meesho: "/companies/meesho.png",
+  adobe: "/companies/adobe.svg",
   medianet: "/companies/medianet-icon.png",
+  flipkart: "/companies/flipkart.png?v=3",
+  deshaw: "/companies/deshaw.png",
+  uber: "/companies/uber.svg?v=2",
+  accenture: "/companies/accenture.svg",
+  greyorange: "/companies/greyorange.png",
+  towerresearch: "/companies/towerresearch.png",
+  razorpay: "/companies/razorpay.svg?v=2",
+  phonepe: "/companies/phonepe.svg?v=2",
+  tcs: "/companies/tcs.svg",
+  infosys: "/companies/infosys.svg",
+  atlassian: "/companies/atlassian.svg",
+  linkedin: "/companies/linkedin.svg",
+  oracle: "/companies/oracle.svg",
+  deloitte: "/companies/deloitte.svg",
 };
 
 /** Company mark on folder face — still reads as a folder, opens like one. */
@@ -321,6 +337,7 @@ export const FOLDER_ICON_TINT: Record<
   logical: { tint: "#7c6cf0", glyph: "logic" },
   verbal: { tint: "#2bb673", glyph: "alpha" },
   "company-apt": { tint: "#fd882f", glyph: "company" },
+  companies: { tint: "#fd882f", glyph: "company" },
   "company-deloitte": { tint: "#86BC25", glyph: "company", brand: "deloitte" },
   "company-oracle": { tint: "#C74634", glyph: "company", brand: "oracle" },
 };

@@ -11,7 +11,7 @@ export function LoopLogo({
   priority?: boolean;
   /** Kept so existing call sites compile. The glass mark is always used. */
   plain?: boolean;
-  /** Always use the light (ink) mark — splash stays light regardless of theme. */
+  /** Always use the light (ink) mark. */
   forceLight?: boolean;
 }) {
   const tight =

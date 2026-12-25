@@ -1,0 +1,85 @@
+/* Aptitude company / topic strips — duplicated chips slide left and loop. */
+.aptitude-marquee {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 1.25rem,
+    #000 calc(100% - 1.25rem),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 1.25rem,
+    #000 calc(100% - 1.25rem),
+    transparent
+  );
+}
+
+.aptitude-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  padding-block: 0.15rem;
+  animation: aptitude-marquee-scroll var(--aptitude-marquee-duration, 48s) linear infinite;
+  will-change: transform;
+}
+
+.aptitude-marquee--reverse .aptitude-marquee-track {
+  animation-name: aptitude-marquee-scroll-reverse;
+}
+
+.aptitude-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.aptitude-marquee:hover .aptitude-marquee-track,
+.aptitude-marquee:focus-within .aptitude-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes aptitude-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes aptitude-marquee-scroll-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aptitude-marquee {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+    scrollbar-width: none;
+  }
+
+  .aptitude-marquee::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aptitude-marquee-track {
+    animation: none;
+  }
+
+  .aptitude-marquee-dup {
+    display: none;
+  }
+}
