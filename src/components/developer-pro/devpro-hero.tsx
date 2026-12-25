@@ -3,21 +3,19 @@ import { AptitudeCinemaShader } from "@/components/developer-pro/aptitude/aptitu
 import { DevProFooter } from "@/components/developer-pro/devpro-footer";
 import { HeroOaCinema } from "@/components/developer-pro/hero-oa-cinema";
 import "@/components/developer-pro/devpro-side.css";
+import "@/components/developer-pro/sheet/company-mark.css";
 import { SideMotion } from "@/components/developer-pro/devpro-side";
 import { ViewAllSheetCta } from "@/components/developer-pro/view-all-sheet-cta";
 import {
+  DEVELOPER_PRO_APTITUDE_PATH,
   DEVELOPER_PRO_SHEET_PATH,
-  EDITORIAL_PROBLEMS,
   landingSheetProblems,
   sheetCompanyById,
   sheetProblemPath,
-  edutorialPath,
 } from "@/lib/developer-pro";
-import { BookOpen, Code2 } from "lucide-react";
+import { Calculator, Code2 } from "lucide-react";
 import Link from "next/link";
 
-const FEATURED = EDITORIAL_PROBLEMS[0];
-const FEATURED_EDUTORIAL = edutorialPath(FEATURED?.slug ?? "existence-of-a-path");
 const LANDING_PROBLEMS = landingSheetProblems(5);
 
 /** Split type on the left, one product window on the right. */
@@ -45,18 +43,18 @@ export function DevProHero() {
 
           <div className="flex w-full max-w-sm flex-col gap-2 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5 min-[1025px]:justify-start">
             <Link
-              href={FEATURED_EDUTORIAL}
+              href={DEVELOPER_PRO_SHEET_PATH}
               className="loop-blossom-bg inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] px-4 font-loop text-[13px] font-medium leading-5 transition sm:h-10 sm:w-auto sm:px-5 sm:text-[15px]"
             >
-              <BookOpen className="h-4 w-4" strokeWidth={2} />
-              Read edutorial
+              <Code2 className="h-4 w-4" strokeWidth={2} />
+              Solve DSA
             </Link>
             <Link
-              href={DEVELOPER_PRO_SHEET_PATH}
+              href={DEVELOPER_PRO_APTITUDE_PATH}
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-type px-4 font-loop text-[13px] font-medium leading-5 text-white transition hover:bg-type/90 sm:h-10 sm:w-auto sm:px-5 sm:text-[15px]"
             >
-              <Code2 className="h-4 w-4" strokeWidth={2} />
-              Solve now
+              <Calculator className="h-4 w-4" strokeWidth={2} />
+              Solve aptitude
             </Link>
           </div>
         </div>
@@ -78,7 +76,7 @@ function HeroStage() {
 
       <SideMotion
         present
-        label="One OA window: Two Sum warm-up morphs into a Google Hard Existence of a Path sitting"
+        label="One OA window cycles MAANG hard sittings: Meta, Amazon, then Google"
       >
         <div className="hero-board hero-board--cinema">
           <HeroOaCinema />
@@ -89,14 +87,14 @@ function HeroStage() {
 }
 
 const RAIL = [
+  { name: "Meta", src: "/companies/meta.svg" },
+  { name: "Amazon", src: "/companies/amazon.svg" },
+  { name: "Google", src: "/companies/google.svg" },
   { name: "Microsoft", src: "/companies/microsoft.svg" },
   { name: "LinkedIn", src: "/companies/linkedin.svg" },
-  { name: "Google", src: "/companies/google.svg" },
-  { name: "Amazon", src: "/companies/amazon.svg" },
   { name: "Flipkart", src: "/companies/flipkart.png?v=3" },
   { name: "D. E. Shaw", src: "/companies/deshaw.png" },
   { name: "Uber", src: "/companies/uber.svg?v=2" },
-  { name: "Meta", src: "/companies/meta.svg" },
   { name: "Media.net", src: "/companies/medianet.png?v=2" },
   { name: "Meesho", src: "/companies/meesho.png" },
   { name: "Adobe", src: "/companies/adobe.svg" },
@@ -180,15 +178,15 @@ function CompanyBand() {
 function CompanyMark({ name, src }: { name: string; src?: string }) {
   if (src) {
     return (
-      <span className="flex h-12 min-w-0 items-center justify-end">
+      <span className="company-mark flex h-10 w-10 min-w-0 items-center justify-center overflow-hidden rounded-md p-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" className="max-h-8 w-full object-contain object-right" />
+        <img src={src} alt="" className="max-h-8 w-full object-contain object-center" />
       </span>
     );
   }
   return (
     <span className="flex h-12 items-center justify-end">
-      <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-loop-card font-loop text-[13px] font-medium text-type">
+      <span className="company-mark flex h-10 w-10 items-center justify-center rounded-lg border border-rule font-loop text-[13px] font-medium text-type">
         {name.slice(0, 1)}
       </span>
     </span>

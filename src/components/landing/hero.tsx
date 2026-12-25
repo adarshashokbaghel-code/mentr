@@ -13,7 +13,7 @@ import { PostRequirementButton } from "@/components/requirements/post-requiremen
 import { Button } from "@/components/ui/button";
 import { BrowserFrame } from "@/components/ui/browser-frame";
 import { formatMentorCount, useMentorCount } from "@/lib/mentor-stats";
-import { fetchPremiumTeachers, type Teacher } from "@/lib/teachers";
+import { fetchPublicTeachers, type Teacher } from "@/lib/teachers";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
@@ -27,47 +27,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-const HERO_ORDER_KEY = "mentr_hero_tutor_order_v2";
+const HERO_RESULT_COUNT = 12;
 
-function shuffleTeachers(list: Teacher[]): Teacher[] {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-/** Stable random order for this tab session so remounts don't reshuffle. */
-function orderTeachers(teachers: Teacher[]): Teacher[] {
-  if (teachers.length === 0) return [];
-  try {
-    const raw = sessionStorage.getItem(HERO_ORDER_KEY);
-    const map = new Map(teachers.map((t) => [t.id, t]));
-    if (raw) {
-      const ids = JSON.parse(raw) as string[];
-      const ordered: Teacher[] = [];
-      for (const id of ids) {
-        const t = map.get(id);
-        if (t) {
-          ordered.push(t);
-          map.delete(id);
-        }
-      }
-      const rest = shuffleTeachers([...map.values()]);
-      const next = [...ordered, ...rest];
-      sessionStorage.setItem(HERO_ORDER_KEY, JSON.stringify(next.map((t) => t.id)));
-      return next;
-    }
-    const shuffled = shuffleTeachers(teachers);
-    sessionStorage.setItem(
-      HERO_ORDER_KEY,
-      JSON.stringify(shuffled.map((t) => t.id)),
-    );
-    return shuffled;
-  } catch {
-    return shuffleTeachers(teachers);
-  }
+function rankHeroTeachers(teachers: Teacher[]): Teacher[] {
+  return [...teachers].sort((a, b) => {
+    const premium = Number(Boolean(b.premium)) - Number(Boolean(a.premium));
+    if (premium) return premium;
+    const photo = Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl));
+    if (photo) return photo;
+    return Number(b.openSlots > 0) - Number(a.openSlots > 0);
+  });
 }
 
 function useHeroTeachers() {
@@ -76,12 +45,10 @@ function useHeroTeachers() {
 
   useEffect(() => {
     let cancelled = false;
-    // Premium list only. The full directory is too large for the homepage.
     void (async () => {
-      const { teachers: premium } = await fetchPremiumTeachers();
-      const pool = premium;
+      const { teachers } = await fetchPublicTeachers();
       if (cancelled) return;
-      setPool(orderTeachers(pool));
+      setPool(rankHeroTeachers(teachers));
       setReady(true);
     })();
     return () => {
@@ -233,7 +200,7 @@ function HeroSearchPanel({
         }
         return true;
       })
-      .slice(0, 4);
+      .slice(0, HERO_RESULT_COUNT);
   }, [pool, query, subject, onlyOpen]);
 
   return (
@@ -312,11 +279,12 @@ function HeroSearchPanel({
         </div>
 
         <div
-          className="max-h-[260px] space-y-2 overflow-y-auto overscroll-contain bg-cream/50 p-3 short:max-h-[160px] shorter:max-h-[120px] sm:max-h-[280px] short:sm:max-h-[180px]"
+          className="max-h-[480px] space-y-2 overflow-y-auto overscroll-contain bg-cream/50 p-3 short:max-h-[280px] shorter:max-h-[200px] sm:max-h-[500px] short:sm:max-h-[300px]"
           onWheel={(e) => e.stopPropagation()}
         >
           {!ready ? (
             <>
+              <TeacherRowSkeleton />
               <TeacherRowSkeleton />
               <TeacherRowSkeleton />
               <TeacherRowSkeleton />

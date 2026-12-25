@@ -1,18 +1,9 @@
-/** Loop segment [02] — Aptitude Ground (non-coding MCQ / input questions). */
+/** Loop segment [02] — Aptitude Ground (client-safe types, paths, categories). */
 
-import {
-  APTITUDE_COMPANY_PACKS,
-  DELOITTE_APTITUDE_QUESTIONS,
-  ORACLE_APTITUDE_QUESTIONS,
-} from "@/lib/developer-pro/aptitude-company";
-import { DEVELOPER_PRO_SHEET_PATH } from "@/lib/developer-pro/sheet";
+import { APTITUDE_COMPANY_PACKS } from "@/lib/developer-pro/aptitude-packs";
 
-export { APTITUDE_COMPANY_PACKS } from "@/lib/developer-pro/aptitude-company";
-
-const COMPANY_APTITUDE_QUESTIONS = [
-  ...DELOITTE_APTITUDE_QUESTIONS,
-  ...ORACLE_APTITUDE_QUESTIONS,
-];
+export { APTITUDE_COMPANY_PACKS } from "@/lib/developer-pro/aptitude-packs";
+export type { AptitudeCompanyPackId } from "@/lib/developer-pro/aptitude-packs";
 
 export const DEVELOPER_PRO_APTITUDE_PATH = "/loop/aptitude";
 export const DEVELOPER_PRO_APTITUDE_SOLVE_BASE = "/loop/aptitude/solve";
@@ -51,7 +42,38 @@ export type AptitudeQuestion = {
   marks?: number;
 };
 
-const TOPIC_QUESTIONS: AptitudeQuestion[] = [
+/** List row — no stem, options, or answer key. */
+export type AptitudeListItem = {
+  id: string;
+  number: number;
+  title: string;
+  slug: string;
+  categoryId: string;
+  tags: string[];
+  difficulty: AptitudeDifficulty;
+  kind: AptitudeKind;
+  blurb: string;
+  companyId?: string;
+  company?: string;
+  section?: string;
+  marks?: number;
+};
+
+export type AptitudeMeta = {
+  total: number;
+  math: number;
+  logical: number;
+  verbal: number;
+  companies: Record<string, number>;
+  difficulties: Record<AptitudeDifficulty, number>;
+  topics: { name: string; count: number }[];
+  sampleSlug: string | null;
+};
+
+export const APTITUDE_DIFFICULTIES: AptitudeDifficulty[] = ["Easy", "Medium", "Hard"];
+
+/** Seed stems kept for the server bank — not shipped as a client catalog. */
+export const APTITUDE_SEED_QUESTIONS: AptitudeQuestion[] = [
   {
     id: "apt-ratio-mixture",
     number: 1,
@@ -200,41 +222,33 @@ export const APTITUDE_CATEGORIES: AptitudeCategory[] = [
     name: "Mathematical Ability",
     index: "01",
     focus: "Arithmetic · algebra · DI · probability",
-    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "math").length,
+    questionCount: 0,
     status: "open",
   },
   {
     id: "logical",
     name: "Logical Reasoning",
     index: "02",
-    focus: "Puzzles · seating · pseudocode tracing",
-    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "logical").length,
+    focus: "Series · coding · seating · puzzles",
+    questionCount: 0,
     status: "open",
   },
   {
     id: "verbal",
     name: "Verbal Aptitude",
     index: "03",
-    focus: "RC · tone · inference · vocabulary",
-    questionCount: TOPIC_QUESTIONS.filter((q) => q.categoryId === "verbal").length,
+    focus: "RC · synonyms · grammar · idioms",
+    questionCount: 0,
     status: "open",
   },
   {
     id: "company-apt",
     name: "Company aptitude packs",
     index: "04",
-    focus: "Deloitte HirePro · Oracle technical MCQ",
-    questionCount: COMPANY_APTITUDE_QUESTIONS.length,
+    focus: "Campus OA quant · logical · verbal by company",
+    questionCount: 0,
     status: "open",
   },
-];
-
-export const APTITUDE_QUESTIONS: AptitudeQuestion[] = [
-  ...TOPIC_QUESTIONS,
-  ...COMPANY_APTITUDE_QUESTIONS.map((q, i) => ({
-    ...q,
-    number: TOPIC_QUESTIONS.length + i + 1,
-  })),
 ];
 
 export const LOOP_SEGMENTS = [
@@ -243,7 +257,7 @@ export const LOOP_SEGMENTS = [
     id: "dsa",
     title: "DSA / OA",
     status: "live" as const,
-    href: DEVELOPER_PRO_SHEET_PATH,
+    href: "/loop/sheet",
     blurb: "Company packs · solve · edutorial",
   },
   {
@@ -276,20 +290,54 @@ export function aptitudeCategoryById(id: string) {
   return APTITUDE_CATEGORIES.find((c) => c.id === id);
 }
 
-export function questionsForCategory(categoryId: string) {
-  return APTITUDE_QUESTIONS.filter((q) => q.categoryId === categoryId);
+export type AptitudeDeskQuery = {
+  cat?: string;
+  company?: string;
+  tag?: string;
+  diff?: string;
+};
+
+export function aptitudeDeskQueryString(query?: AptitudeDeskQuery) {
+  const sp = new URLSearchParams();
+  if (query?.cat && query.cat !== "all") sp.set("cat", query.cat);
+  if (query?.company) sp.set("company", query.company);
+  if (query?.tag) sp.set("tag", query.tag);
+  if (query?.diff && query.diff !== "all") sp.set("diff", query.diff);
+  const qs = sp.toString();
+  return qs ? `?${qs}` : "";
 }
 
-export function aptitudeBySlug(slug: string) {
-  return APTITUDE_QUESTIONS.find((q) => q.slug === slug);
+export function aptitudeSolvePath(slug: string, query?: string | AptitudeDeskQuery) {
+  const path = `${DEVELOPER_PRO_APTITUDE_SOLVE_BASE}/${slug}`;
+  if (!query) return path;
+  if (typeof query === "string") {
+    return query !== "all" ? `${path}?cat=${encodeURIComponent(query)}` : path;
+  }
+  return `${path}${aptitudeDeskQueryString(query)}`;
 }
 
-export function aptitudeSlugs() {
-  return APTITUDE_QUESTIONS.map((q) => q.slug);
+export function aptitudeListPath(query?: string | AptitudeDeskQuery) {
+  if (!query) return DEVELOPER_PRO_APTITUDE_PATH;
+  if (typeof query === "string") {
+    return query !== "all"
+      ? `${DEVELOPER_PRO_APTITUDE_PATH}?cat=${encodeURIComponent(query)}`
+      : DEVELOPER_PRO_APTITUDE_PATH;
+  }
+  return `${DEVELOPER_PRO_APTITUDE_PATH}${aptitudeDeskQueryString(query)}`;
 }
 
-export function aptitudeSolvePath(slug: string) {
-  return `${DEVELOPER_PRO_APTITUDE_SOLVE_BASE}/${slug}`;
+const COMPANY_TAG_SKIP = new Set(
+  APTITUDE_COMPANY_PACKS.flatMap((pack) => [
+    pack.name.toLowerCase(),
+    `${pack.name.toLowerCase()} aptitude`,
+  ]),
+);
+
+export function aptitudeTopicTags(tags: string[]) {
+  return tags.filter((tag) => {
+    const key = tag.toLowerCase();
+    return !COMPANY_TAG_SKIP.has(key) && !key.endsWith(" aptitude");
+  });
 }
 
 export function aptitudeEdutorialPath(slug: string) {
@@ -300,10 +348,24 @@ export function aptitudeStem(q: AptitudeQuestion) {
   return q.stem?.trim() || q.blurb;
 }
 
-export function questionsForCompany(companyId: string) {
-  return APTITUDE_QUESTIONS.filter((q) => q.companyId === companyId);
-}
-
 export function aptitudeCompanyPackById(id: string) {
   return APTITUDE_COMPANY_PACKS.find((p) => p.id === id);
+}
+
+export function toAptitudeListItem(q: AptitudeQuestion): AptitudeListItem {
+  return {
+    id: q.id,
+    number: q.number,
+    title: q.title,
+    slug: q.slug,
+    categoryId: q.categoryId,
+    tags: q.tags,
+    difficulty: q.difficulty,
+    kind: q.kind,
+    blurb: q.blurb,
+    companyId: q.companyId,
+    company: q.company,
+    section: q.section,
+    marks: q.marks,
+  };
 }

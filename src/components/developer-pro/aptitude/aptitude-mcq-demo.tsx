@@ -1,8 +1,9 @@
 "use client";
 
-import { APTITUDE_QUESTIONS } from "@/lib/developer-pro";
+import { fetchAptitudeSample } from "@/lib/developer-pro/aptitude-catalog-client";
+import type { AptitudeQuestion } from "@/lib/developer-pro/aptitude";
 import { cn } from "@/lib/utils";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const KEYS = ["A", "B", "C", "D"] as const;
 
@@ -11,11 +12,16 @@ export function AptitudeMcqDemo({
 }: {
   variant?: "light" | "premium";
 }) {
-  const q = useMemo(
-    () => APTITUDE_QUESTIONS.find((item) => item.kind === "mcq" && item.options?.length),
-    [],
-  );
+  const [q, setQ] = useState<AptitudeQuestion | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    void fetchAptitudeSample(ac.signal)
+      .then(setQ)
+      .catch(() => undefined);
+    return () => ac.abort();
+  }, []);
 
   if (!q?.options) return null;
 

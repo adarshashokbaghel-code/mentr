@@ -1,5 +1,6 @@
 "use client";
 
+import "@/components/developer-pro/sheet/company-mark.css";
 import { cn } from "@/lib/utils";
 
 /** Bare company mark — object-contain. Decorative (empty alt). */
@@ -19,7 +20,7 @@ export function CompanyMark({
 }) {
   const box =
     size === "sm"
-      ? "h-7 w-7"
+      ? "h-8 w-8"
       : size === "md"
         ? "h-8 w-8"
         : size === "lg"
@@ -49,7 +50,7 @@ export function CompanyMark({
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-loop-card",
+          "company-mark inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md",
           box,
           className,
         )}
@@ -77,7 +78,7 @@ export function CompanyMark({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-loop-card",
+        "company-mark inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md",
         "border border-rule/70",
         box,
         className,

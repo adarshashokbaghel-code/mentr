@@ -5,7 +5,7 @@ import { MentorPhoto } from "@/components/ui/mentor-photo";
 import { DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
 import { homeFor } from "@/lib/auth-routes";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, LogOut, Home } from "lucide-react";
+import { LayoutDashboard, LogOut, Home, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,9 +13,10 @@ import { useEffect, useRef, useState } from "react";
 function displayName(user: {
   parentProfile?: { name?: string };
   profile?: { name?: string };
+  loopName?: string;
   email: string;
 }): string {
-  return user.parentProfile?.name || user.profile?.name || user.email;
+  return user.parentProfile?.name || user.profile?.name || user.loopName || user.email;
 }
 
 function initialsOf(name: string): string {
@@ -105,6 +106,15 @@ export function LoopAccountMenu() {
           </div>
 
           <div className="mt-1 space-y-0.5">
+            <Link
+              href="/loop/profile"
+              role="menuitem"
+              className={itemClass}
+              onClick={() => setOpen(false)}
+            >
+              <UserRound className="h-4 w-4 text-quiet" />
+              Loop profile
+            </Link>
             <Link
               href={dash}
               role="menuitem"

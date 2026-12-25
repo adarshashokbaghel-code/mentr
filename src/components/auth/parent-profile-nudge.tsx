@@ -13,6 +13,8 @@ const HIDDEN_PREFIXES = [
   "/learn",
   "/openpythoncompiler",
   "/admin",
+  "/loop/solve",
+  "/loop/aptitude/solve",
 ];
 
 export function ParentProfileNudge() {

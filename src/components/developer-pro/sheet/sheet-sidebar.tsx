@@ -10,7 +10,7 @@ import {
   type SheetProblem,
 } from "@/lib/developer-pro/sheet";
 import { cn } from "@/lib/utils";
-import { ChevronRight, Home, PanelLeft, Search } from "lucide-react";
+import { ChevronRight, Home, PanelLeft, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -59,15 +59,15 @@ export function SheetSidebar({
         )}
       >
         {/* Search */}
-        <div className={cn("shrink-0 border-b border-rule", expanded ? "px-3 py-2.5" : "px-1.5 py-2.5")}>
+        <div className={cn("shrink-0 border-b border-rule", expanded ? "px-3.5 py-3.5" : "px-2 py-3.5")}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             className={cn(
               "flex items-center gap-2 text-quiet transition-colors hover:text-type",
               expanded
-                ? "h-8 w-full rounded-lg border border-rule bg-loop-card px-2.5 text-left"
-                : "mx-auto h-8 w-8 justify-center rounded-lg hover:bg-loop-card",
+                ? "h-9 w-full rounded-lg border border-rule bg-loop-card px-3 text-left"
+                : "mx-auto h-9 w-9 justify-center rounded-lg hover:bg-loop-card",
             )}
             aria-label="Search companies"
           >
@@ -80,8 +80,8 @@ export function SheetSidebar({
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden" data-lenis-prevent>
           {!expanded ? (
-            <nav className="py-1.5" aria-label="Companies">
-              <ul className="hidden flex-col items-center gap-2.5 px-1 min-[1025px]:flex">
+            <nav className="py-3" aria-label="Companies">
+              <ul className="hidden flex-col items-center gap-3.5 px-2.5 min-[1025px]:flex">
                 {companies.map((c) => {
                   const active = c.id === activeCompanyId;
                   return (
@@ -93,7 +93,7 @@ export function SheetSidebar({
                         aria-label={c.name}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "relative mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+                          "relative mx-auto flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
                           active ? "bg-loop-card" : "hover:bg-loop-card/70",
                         )}
                       >
@@ -110,7 +110,7 @@ export function SheetSidebar({
                 })}
               </ul>
 
-              <ul className="grid grid-cols-4 gap-1.5 px-2 min-[1025px]:hidden">
+              <ul className="grid grid-cols-4 gap-3 px-3 py-1 min-[1025px]:hidden">
                 {companies.map((c) => {
                   const active = c.id === activeCompanyId;
                   return (
@@ -122,7 +122,7 @@ export function SheetSidebar({
                         aria-label={c.name}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition",
+                          "mx-auto flex h-11 w-11 items-center justify-center rounded-xl transition",
                           active ? "bg-loop-card ring-1 ring-cobalt-500/40" : "hover:bg-loop-card",
                         )}
                       >
@@ -134,7 +134,7 @@ export function SheetSidebar({
               </ul>
             </nav>
           ) : (
-            <nav className="flex flex-col gap-1 px-1.5 py-2" aria-label="Company packs">
+            <nav className="flex flex-col gap-2 px-2.5 py-3" aria-label="Company packs">
               {packs.map(({ company: c, topics }) => {
                 const active = c.id === activeCompanyId;
                 return (
@@ -150,7 +150,7 @@ export function SheetSidebar({
                       type="button"
                       onClick={() => onSelect(c.id)}
                       className={cn(
-                        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left transition-colors",
+                        "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition-colors",
                         active ? "bg-loop-card" : "hover:bg-loop-card/70",
                       )}
                       aria-current={active ? "page" : undefined}
@@ -253,12 +253,12 @@ export function SheetSidebar({
         </div>
 
         {/* Home + expand / collapse */}
-        <div className="mt-auto shrink-0 space-y-1 border-t border-rule p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+        <div className="mt-auto shrink-0 space-y-1.5 border-t border-rule p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <Link
             href={DEVELOPER_PRO_PATH}
             className={cn(
-              "flex h-8 items-center justify-center text-quiet transition-colors hover:bg-loop-card hover:text-type",
-              expanded ? "w-full gap-2 rounded-lg" : "mx-auto w-8 rounded-lg",
+              "flex h-9 items-center justify-center text-quiet transition-colors hover:bg-loop-card hover:text-type",
+              expanded ? "w-full gap-2 rounded-lg" : "mx-auto w-9 rounded-lg",
             )}
             aria-label="Back to Loop home"
             title="Home"
@@ -266,12 +266,24 @@ export function SheetSidebar({
             <Home className="h-3.5 w-3.5" strokeWidth={1.75} />
             {expanded ? <span className="font-loop text-[11px]">Home</span> : null}
           </Link>
+          <Link
+            href="/loop/profile"
+            className={cn(
+              "flex h-9 items-center justify-center text-quiet transition-colors hover:bg-loop-card hover:text-type",
+              expanded ? "w-full gap-2 rounded-lg" : "mx-auto w-9 rounded-lg",
+            )}
+            aria-label="Open Loop profile"
+            title="Profile"
+          >
+            <UserRound className="h-3.5 w-3.5" strokeWidth={1.75} />
+            {expanded ? <span className="font-loop text-[11px]">Profile</span> : null}
+          </Link>
           <button
             type="button"
             onClick={() => onExpandedChange(!expanded)}
             className={cn(
-              "flex h-8 items-center justify-center text-quiet transition-colors hover:bg-loop-card hover:text-type",
-              expanded ? "w-full gap-2 rounded-lg" : "mx-auto w-8 rounded-lg",
+              "flex h-9 items-center justify-center text-quiet transition-colors hover:bg-loop-card hover:text-type",
+              expanded ? "w-full gap-2 rounded-lg" : "mx-auto w-9 rounded-lg",
             )}
             aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
             aria-expanded={expanded}

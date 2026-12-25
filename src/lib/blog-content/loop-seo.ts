@@ -98,6 +98,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
       { label: "Open Loop", href: "/loop" },
       { label: "Company DSA sheet", href: "/loop/sheet" },
       { label: "Free company OA practice guide", href: "/blog/free-company-oa-practice" },
+      { label: "Solve DSA OA problems", href: "/blog/solve-dsa-oa-problems" },
       { label: "Free Python compiler", href: "/openpythoncompiler" },
     ],
   },
@@ -197,6 +198,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
     relatedLinks: [
       { label: "Company DSA sheet", href: "/loop/sheet" },
       { label: "What is Loop by Mentr?", href: "/blog/what-is-loop-by-mentr" },
+      { label: "Solve DSA OA problems", href: "/blog/solve-dsa-oa-problems" },
       { label: "Loop hub", href: "/loop" },
     ],
   },

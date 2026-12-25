@@ -1,84 +1,136 @@
 import {
   aptitudeCategoryById,
+  aptitudeCompanyPackById,
+  aptitudeSolvePath,
+  aptitudeTopicTags,
+  type AptitudeDeskQuery,
   type AptitudeDifficulty,
-  type AptitudeQuestion,
-} from "@/lib/developer-pro";
+  type AptitudeListItem,
+} from "@/lib/developer-pro/aptitude";
 import { cn } from "@/lib/utils";
-import { BookOpen } from "lucide-react";
+import { Play } from "lucide-react";
 import Link from "next/link";
 
 export const DIFF_CLASS: Record<AptitudeDifficulty, string> = {
-  Easy: "text-emerald-600",
-  Medium: "text-amber-600",
-  Hard: "text-ember-600",
+  Easy: "bg-cobalt-50 text-cobalt-600",
+  Medium: "bg-cobalt-100 text-cobalt-600",
+  Hard: "bg-ember-50 text-ember-600",
 };
+
+const solveBtn =
+  "inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-cobalt-600 px-3 font-loop text-[13px] font-medium text-white transition hover:bg-cobalt-600/90";
+
+const mobileActionBtn = "max-[390px]:h-8 max-[390px]:gap-1 max-[390px]:px-2.5 max-[390px]:text-[12px]";
 
 export function AptitudeTableHeader() {
   return (
-    <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_5rem_4.5rem] items-center gap-4 border-b border-rule px-3 pb-2 font-loop-mono text-[10px] uppercase tracking-[0.14em] text-faint sm:grid sm:px-4">
-      <span>#</span>
-      <span>Title</span>
-      <span>Kind</span>
-      <span>Difficulty</span>
-      <span className="text-right">Status</span>
+    <div className="mt-5 hidden border-b border-rule sm:grid sm:grid-cols-[3rem_minmax(0,1fr)_5.5rem_auto] sm:gap-5 sm:px-4 sm:py-3">
+      <span className="font-loop-mono text-[10px] uppercase tracking-[0.16em] text-faint">#</span>
+      <span className="font-loop-mono text-[10px] uppercase tracking-[0.16em] text-faint">Title</span>
+      <span className="font-loop-mono text-[10px] uppercase tracking-[0.16em] text-faint">Diff</span>
+      <span className="font-loop-mono text-[10px] uppercase tracking-[0.16em] text-faint">Open</span>
     </div>
   );
 }
 
 export function AptitudeProblemRow({
   question,
-  href,
+  displayNumber,
+  solved = false,
+  nav,
 }: {
-  question: AptitudeQuestion;
-  href?: string;
+  question: AptitudeListItem;
+  displayNumber: number;
+  solved?: boolean;
+  nav?: AptitudeDeskQuery;
 }) {
-  const n = String(question.number).padStart(2, "0");
+  const n = String(displayNumber).padStart(2, "0");
   const cat = aptitudeCategoryById(question.categoryId);
-  const inner = (
-    <>
-      <span className="font-loop-mono text-[13px] tabular-nums text-faint">{n}</span>
-      <span className="min-w-0">
-        <span className="block font-loop text-[15px] font-medium leading-5 tracking-[-0.02em] text-type transition group-hover:text-cobalt-600">
-          {question.title}
-        </span>
-        <span className="mt-1 block truncate font-loop text-[12px] leading-4 text-quiet">
-          {cat?.name ?? question.categoryId}
-          <span className="text-faint"> · </span>
-          {question.tags.join(", ")}
-        </span>
-      </span>
-      <span className="hidden font-loop-mono text-[11px] uppercase tracking-[0.1em] text-quiet sm:inline">
-        {question.kind}
-      </span>
-      <span
-        className={cn(
-          "hidden font-loop text-[13px] font-medium sm:inline",
-          DIFF_CLASS[question.difficulty],
-        )}
-      >
-        {question.difficulty}
-      </span>
-      <span className="hidden justify-end sm:flex">
-        <span className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-rule bg-loop-card px-2 font-loop text-[11px] text-quiet">
-          <BookOpen className="h-3 w-3" />
-          Soon
-        </span>
-      </span>
-    </>
-  );
-
-  const className =
-    "group -mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 rounded-lg px-3 py-3.5 transition hover:bg-loop-card sm:mx-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_5rem_4.5rem] sm:gap-4 sm:px-4 sm:py-3.5";
+  const pack = question.companyId ? aptitudeCompanyPackById(question.companyId) : undefined;
+  const pattern = question.section ?? cat?.name ?? question.categoryId;
+  const topics = [
+    ...new Set(
+      aptitudeTopicTags(question.tags).filter(
+        (topic) => !pattern.toLowerCase().includes(topic.toLowerCase()),
+      ),
+    ),
+  ];
+  const solveHref = aptitudeSolvePath(question.slug, nav);
+  const meta = [pack ? `${pack.name} OA` : cat?.name, question.section].filter(Boolean).join(" · ");
 
   return (
-    <li className="border-b border-rule">
-      {href ? (
-        <Link href={href} className={className}>
-          {inner}
-        </Link>
-      ) : (
-        <div className={className}>{inner}</div>
-      )}
+    <li className="border-b border-rule transition-colors hover:bg-field/80">
+      <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-2 px-0 py-3 sm:mx-0 sm:grid-cols-[3rem_minmax(0,1fr)_5.5rem_auto] sm:items-center sm:gap-5 sm:px-4 sm:py-4">
+        <span className="pt-0.5 font-loop-mono text-[11px] tabular-nums text-faint sm:pt-0 sm:text-[13px]">
+          {n}
+        </span>
+
+        <div className="min-w-0">
+          {meta ? (
+            <div className="mb-1 flex flex-wrap items-center gap-1.5">
+              <p className="line-clamp-1 font-loop-mono text-[9px] uppercase tracking-[0.12em] text-cobalt-500 sm:text-[10px]">
+                {meta}
+              </p>
+            </div>
+          ) : null}
+          <p className="font-loop text-[clamp(15px,4vw,20px)] font-medium leading-snug tracking-[-0.025em] text-type">
+            {question.title}
+            {solved ? (
+              <span className="ml-2 inline-flex align-middle rounded-full bg-cobalt-50 px-1.5 py-0.5 font-loop text-[10px] font-medium text-cobalt-600">
+                Solved
+              </span>
+            ) : null}
+          </p>
+          <p className="mt-1 line-clamp-2 font-loop text-[12px] leading-4 text-quiet sm:mt-1.5 sm:line-clamp-none sm:text-[13px] sm:leading-5">
+            {pattern}
+            {topics.length ? (
+              <>
+                <span className="text-faint"> · </span>
+                {topics.join(", ")}
+              </>
+            ) : null}
+          </p>
+          {question.blurb ? (
+            <p className="mt-1 max-w-xl font-loop text-[12px] leading-4 text-faint line-clamp-2 sm:text-[12.5px] sm:leading-5">
+              {question.blurb}
+            </p>
+          ) : null}
+          <div className="mt-2.5 flex max-w-full flex-wrap gap-1.5 sm:hidden max-[390px]:gap-1">
+            <Link href={solveHref} className={cn(solveBtn, mobileActionBtn)}>
+              <Play
+                className="h-3.5 w-3.5 text-white max-[390px]:h-3 max-[390px]:w-3"
+                fill="currentColor"
+                strokeWidth={0}
+              />
+              Solve
+            </Link>
+            <span
+              className={cn(
+                "inline-flex items-center rounded px-2 py-0.5 font-loop text-[12px] font-medium",
+                DIFF_CLASS[question.difficulty],
+              )}
+            >
+              {question.difficulty}
+            </span>
+          </div>
+        </div>
+
+        <span
+          className={cn(
+            "hidden w-fit rounded px-2 py-0.5 font-loop text-[12px] font-medium sm:inline-flex",
+            DIFF_CLASS[question.difficulty],
+          )}
+        >
+          {question.difficulty}
+        </span>
+
+        <div className="hidden items-center gap-2 sm:flex">
+          <Link href={solveHref} className={solveBtn}>
+            <Play className="h-3.5 w-3.5 text-white" fill="currentColor" strokeWidth={0} />
+            Solve
+          </Link>
+        </div>
+      </div>
     </li>
   );
 }

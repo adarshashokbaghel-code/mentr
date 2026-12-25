@@ -23,6 +23,9 @@ export {
   companyProblemCount,
   filterSheetProblems,
   landingSheetProblems,
+  hardestLeastFamousProblem,
+  MAANG_COMPANY_IDS,
+  companyShowOrder,
   problemsForCompany,
   sheetCompanyById,
   sheetProblemPath,
@@ -31,14 +34,10 @@ export {
 export {
   DEVELOPER_PRO_EDUTORIAL_BASE,
   DEVELOPER_PRO_SOLVE_BASE,
-  EDITORIAL_PROBLEMS,
-  EDUTORIAL_TOC,
-  editorialBreadcrumb,
-  editorialBySlug,
-  editorialSlugs,
+  FEATURED_LOOP_SLUG,
   edutorialPath,
   solvePath,
-} from "@/lib/developer-pro/editorials";
+} from "@/lib/developer-pro/loop-paths";
 export type {
   EditorialApproach,
   EditorialLang,
@@ -50,25 +49,22 @@ export type { SolveTestCase, CaseRunResult, JudgeSummary } from "@/lib/developer
 export {
   APTITUDE_CATEGORIES,
   APTITUDE_COMPANY_PACKS,
-  APTITUDE_QUESTIONS,
   DEVELOPER_PRO_APTITUDE_EDUTORIAL_BASE,
   DEVELOPER_PRO_APTITUDE_PATH,
   DEVELOPER_PRO_APTITUDE_SOLVE_BASE,
   LOOP_SEGMENTS,
-  aptitudeBySlug,
   aptitudeCategoryById,
   aptitudeCompanyPackById,
   aptitudeEdutorialPath,
-  aptitudeSlugs,
   aptitudeSolvePath,
   aptitudeStem,
-  questionsForCategory,
-  questionsForCompany,
 } from "@/lib/developer-pro/aptitude";
 export type {
   AptitudeCategory,
   AptitudeDifficulty,
   AptitudeKind,
+  AptitudeListItem,
+  AptitudeMeta,
   AptitudeQuestion,
 } from "@/lib/developer-pro/aptitude";
 
@@ -112,6 +108,13 @@ export const DEVELOPER_PRO = {
 export const DEVPRO_BLOG_SLUGS = [
   "what-is-loop-by-mentr",
   "free-company-oa-practice",
+  "solve-dsa-oa-problems",
+  "dsa-oa-practice",
+  "how-to-solve-oa-coding-problems",
+  "amazon-oa-practice",
+  "google-oa-practice",
+  "company-oa-questions",
+  "off-campus-oa-practice",
 ] as const;
 
 /** Company-style DSA / OA prompts. Original practice titles, not leaked papers. */
@@ -126,6 +129,9 @@ export const DEVPRO_COMPANIES = [
   { name: "Uber", question: "Course Schedule", pattern: "Graph, topological order" },
   { name: "Flipkart", question: "Count Subarrays with XOR K", pattern: "Prefix XOR · OA pack" },
   { name: "Atlassian", question: "Hit Counter", pattern: "Queue inside a window" },
-  { name: "TCS", question: "Rotate Array", pattern: "Reverse in three parts" },
-  { name: "Infosys", question: "Anagram Groups", pattern: "Sorted-key map" },
+  { name: "TCS", question: "Pair Sum Indices", pattern: "Hash map, one pass" },
+  { name: "Infosys", question: "Longest Unique Window", pattern: "Sliding window" },
+  { name: "LinkedIn", question: "Course Order Possible", pattern: "Topological sort" },
+  { name: "Oracle", question: "Subarray Sum Equals K", pattern: "Prefix frequency map" },
+  { name: "Deloitte", question: "Majority Vote", pattern: "Boyer-Moore" },
 ] as const;

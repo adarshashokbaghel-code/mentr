@@ -10,7 +10,7 @@ import { getPublicNavGroups, type PublicNavGroup } from "@/lib/public-nav";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Crown, Megaphone, Menu, Search } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 
 function NavDropdown({
   group,
@@ -132,15 +132,25 @@ export function Navbar() {
 
         <nav className="hidden items-center gap-0.5 lg:flex">
           {navGroups.map((group) => (
-            <NavDropdown
-              key={group.id}
-              group={group}
-              open={desktopOpen === group.id}
-              onOpen={() => setDesktopOpen(group.id)}
-              onClose={() =>
-                setDesktopOpen((cur) => (cur === group.id ? null : cur))
-              }
-            />
+            <Fragment key={group.id}>
+              <NavDropdown
+                group={group}
+                open={desktopOpen === group.id}
+                onOpen={() => setDesktopOpen(group.id)}
+                onClose={() =>
+                  setDesktopOpen((cur) => (cur === group.id ? null : cur))
+                }
+              />
+              {group.id === "learn" ? (
+                <Link
+                  href="/loop"
+                  title="Solve company OA/DSA problems"
+                  className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-cream-band hover:text-ink"
+                >
+                  Loop
+                </Link>
+              ) : null}
+            </Fragment>
           ))}
           <Link href="/premiummentors" className="ml-0.5">
             <Button

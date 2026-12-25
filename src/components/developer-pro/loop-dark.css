@@ -423,7 +423,7 @@ html[data-loop-theme="dark"] [class*="hover:bg-[#f3f2ef]"]:hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Preloader is always light — never follow data-loop-theme. */
+/* Preloader follows data-loop-theme — dark tokens live in devpro-preloader.css. */
 
 /* Company pack list */
 html[data-loop-theme="dark"] #company-band-title,

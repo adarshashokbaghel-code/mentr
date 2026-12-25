@@ -1,0 +1,30 @@
+/* Brand marks sit on a light plate so black / navy wordmarks stay readable in dark mode. */
+.company-mark {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(20, 19, 17, 0.08);
+}
+
+html[data-loop-theme="dark"] .company-mark,
+html[data-loop-theme="dark"] .pack-logo-face {
+  background: #f4f1ea;
+  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, 0.35);
+}
+
+html[data-loop-theme="dark"] .pack-logo-face {
+  border-color: rgba(244, 241, 234, 0.28);
+}
+
+.devpro-tile-logo,
+html[data-loop-theme="dark"] .devpro-tile-logo,
+html[data-loop-theme="dark"] .devpro-tile-oa-mark {
+  background: #f4f1ea;
+}
+
+html[data-loop-theme="dark"] .hero-oa__logos img,
+html[data-loop-theme="dark"] .logo-stripe-item img,
+html[data-loop-theme="dark"] .logo-stripe--band .logo-stripe-item img {
+  background: #f4f1ea;
+  border-radius: 6px;
+  padding: 2px 4px;
+  box-sizing: content-box;
+}

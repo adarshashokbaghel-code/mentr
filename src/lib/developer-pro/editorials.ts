@@ -1,6 +1,13 @@
 /** Full problem + editorial bodies for Loop edutorial / solve pages. */
 
 import type { SolveTestCase } from "@/lib/developer-pro/js-runner";
+import { buildOaBankEditorials } from "@/lib/developer-pro/oa-bank/build";
+import {
+  DEVELOPER_PRO_EDUTORIAL_BASE,
+  DEVELOPER_PRO_SOLVE_BASE,
+  edutorialPath,
+  solvePath,
+} from "@/lib/developer-pro/loop-paths";
 import { IITBBS_2025_PROBLEMS } from "@/lib/developer-pro/editorials-iitbbs-2025";
 import { IBM_2025_PROBLEMS } from "@/lib/developer-pro/editorials-ibm-2025";
 import { ADOBE_PROBLEMS } from "@/lib/developer-pro/editorials-adobe";
@@ -21,15 +28,12 @@ import { TOWERRESEARCH_PROBLEMS } from "@/lib/developer-pro/editorials-towerrese
 import { RAZORPAY_PROBLEMS } from "@/lib/developer-pro/editorials-razorpay";
 import { PHONEPE_PROBLEMS } from "@/lib/developer-pro/editorials-phonepe";
 
-export const DEVELOPER_PRO_EDUTORIAL_BASE = "/loop/edutorial";
-export const DEVELOPER_PRO_SOLVE_BASE = "/loop/solve";
-export function edutorialPath(slug: string) {
-  return `${DEVELOPER_PRO_EDUTORIAL_BASE}/${slug}`;
-}
-
-export function solvePath(slug: string) {
-  return `${DEVELOPER_PRO_SOLVE_BASE}/${slug}`;
-}
+export {
+  DEVELOPER_PRO_EDUTORIAL_BASE,
+  DEVELOPER_PRO_SOLVE_BASE,
+  edutorialPath,
+  solvePath,
+};
 
 /** Fixed teaching order — keep TOC + section ids in sync. */
 export const EDUTORIAL_TOC = [
@@ -824,6 +828,7 @@ function maximumXorValue(arr, queries) {
   ...TOWERRESEARCH_PROBLEMS,
   ...RAZORPAY_PROBLEMS,
   ...PHONEPE_PROBLEMS,
+  ...buildOaBankEditorials(),
 ];
 
 export function editorialBySlug(slug: string): EditorialProblem | undefined {

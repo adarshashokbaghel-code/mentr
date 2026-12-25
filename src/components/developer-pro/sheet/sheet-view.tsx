@@ -3,6 +3,7 @@
 import { signalLoopSheetReady } from "@/components/developer-pro/loop-sheet-cinema";
 import { brandCssVars, companyBrand } from "@/components/developer-pro/sheet/company-brand";
 import "@/components/developer-pro/sheet/pack-hero.css";
+import "@/components/developer-pro/sheet/company-mark.css";
 import {
   LOOP_EASY,
   LOOP_HARD,
@@ -17,7 +18,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/components/auth/auth-provider";
 import { DEVELOPER_PRO_PATH } from "@/lib/developer-pro";
+import { fetchLoopProgress } from "@/lib/developer-pro/loop-client";
 import {
   DEFAULT_SHEET_FILTERS,
   SHEET_COMPANIES,
@@ -76,6 +79,24 @@ export function SheetView({
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [page, setPage] = useState(1);
+  const { user } = useAuth();
+  const [solvedSlugs, setSolvedSlugs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!user) {
+      setSolvedSlugs(new Set());
+      return;
+    }
+    let cancelled = false;
+    void fetchLoopProgress()
+      .then((progress) => {
+        if (!cancelled) setSolvedSlugs(new Set(progress.dsaSolved));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (deepLinkApplied.current || !searchParams) return;
@@ -136,6 +157,10 @@ export function SheetView({
     [problems, company.id],
   );
   const packCount = companyProblemCount(problems, company.id);
+  const packSolved = useMemo(
+    () => packProblems.filter((problem) => solvedSlugs.has(problem.slug)).length,
+    [packProblems, solvedSlugs],
+  );
 
   const packStats = useMemo(() => {
     let easy = 0;
@@ -231,7 +256,7 @@ export function SheetView({
       <div
         className={cn(
           "fixed inset-y-0 left-0 z-40 w-[min(300px,88vw)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-[transform,width] duration-200 min-[1025px]:static min-[1025px]:z-0 min-[1025px]:shrink-0 min-[1025px]:translate-x-0 min-[1025px]:pt-0 min-[1025px]:pb-0",
-          sidebarExpanded ? "min-[1025px]:w-[320px]" : "min-[1025px]:w-[72px]",
+          sidebarExpanded ? "min-[1025px]:w-[320px]" : "min-[1025px]:w-[88px]",
           mobileNav ? "translate-x-0" : "-translate-x-full min-[1025px]:translate-x-0",
         )}
       >
@@ -276,7 +301,7 @@ export function SheetView({
               className="inline-flex min-w-0 flex-1 items-center gap-2 rounded-full bg-field px-2.5 py-1.5 text-left ring-1 ring-rule/80 transition hover:ring-rule"
               aria-label="Open companies"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-loop-card">
+              <span className="company-mark flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={company.logo} alt="" className="h-[70%] w-[70%] object-contain" />
               </span>
@@ -329,6 +354,11 @@ export function SheetView({
                   <p className="mt-1 line-clamp-1 font-loop text-[12px] leading-snug text-quiet sm:mt-1.5 sm:line-clamp-2 sm:text-[13px]">
                     {company.focus}
                   </p>
+                  {user ? (
+                    <p className="mt-1 font-loop-mono text-[11px] tabular-nums text-cobalt-500">
+                      {packSolved}/{packCount} solved
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -613,7 +643,11 @@ export function SheetView({
           ) : (
             <ul>
               {pageSlice.map((problem) => (
-                <SheetRow key={problem.id} problem={problem} />
+                <SheetRow
+                  key={problem.id}
+                  problem={problem}
+                  solved={solvedSlugs.has(problem.slug)}
+                />
               ))}
             </ul>
           )}

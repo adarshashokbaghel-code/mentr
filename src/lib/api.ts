@@ -137,6 +137,7 @@ export interface AuthUser {
   profileCompleted: boolean;
   profile?: Partial<FacultyProfile>;
   parentProfile?: Partial<ParentProfile>;
+  loopName?: string;
   learn?: {
     starter?: {
       courseId: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoopTheme } from "@/lib/developer-pro/theme-store";
 import { cn } from "@/lib/utils";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import type { editor as MonacoEditor } from "monaco-editor";
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
+  const { isDark } = useLoopTheme();
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const runRef = useRef(onRun);
   runRef.current = onRun;
@@ -54,16 +56,25 @@ export function MonacoJsEditor({ value, onChange, onRun, className }: Props) {
   return (
     <div
       data-lenis-prevent
-      className={cn("relative h-full min-h-[200px] w-full overflow-hidden overscroll-contain bg-[#0f1115]", className)}
+      className={cn(
+        "relative h-full min-h-[200px] w-full overflow-hidden overscroll-contain",
+        isDark ? "bg-[#0f1115]" : "bg-white",
+        className,
+      )}
     >
       <Editor
         language="javascript"
-        theme="vs-dark"
+        theme={isDark ? "vs-dark" : "vs"}
         value={value}
         onChange={(next) => onChange(next ?? "")}
         onMount={onMount}
         loading={
-          <div className="flex h-full items-center justify-center font-loop text-[13px] text-white/45">
+          <div
+            className={cn(
+              "flex h-full items-center justify-center font-loop text-[13px]",
+              isDark ? "text-white/45" : "text-quiet",
+            )}
+          >
             Loading editor…
           </div>
         }

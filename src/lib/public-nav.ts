@@ -31,6 +31,11 @@ export function getPublicNavGroups(): PublicNavGroup[] {
         href: "/learnpython",
         description: "Free Python course — Beginner is live",
       },
+      {
+        label: "Loop",
+        href: "/loop",
+        description: "Solve company OA/DSA problems",
+      },
       ...COMPILER_LINKS,
     ],
   };
@@ -144,6 +149,7 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
     ],
     Learn: [
       { label: "Learn Python", href: "/learnpython" },
+      { label: "Loop", href: "/loop" },
       ...COMPILER_LINKS.map(({ label, href }) => ({ label, href })),
     ],
     Resources: [

@@ -69,6 +69,7 @@ export function serializeUser(user: IUser) {
         }
       : profileObj,
     parentProfile: user.parentProfile,
+    loopName: user.loopName,
     learn: user.learn
       ? {
           starter: user.learn.starter

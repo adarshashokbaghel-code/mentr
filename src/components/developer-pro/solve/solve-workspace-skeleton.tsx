@@ -31,28 +31,28 @@ export function SolveWorkspaceSkeleton() {
           </div>
         </aside>
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#0f1115]">
-          <div className="flex h-10 items-center gap-2 border-b border-white/10 px-3">
-            <Skeleton className="h-6 w-28 rounded-md bg-white/10" />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-loop-card">
+          <div className="flex h-10 items-center gap-2 border-b border-rule px-3">
+            <Skeleton className="h-6 w-28 rounded-md bg-rule/50" />
             <div className="flex-1" />
-            <Skeleton className="h-7 w-16 rounded-md bg-white/10" />
-            <Skeleton className="h-7 w-20 rounded-md bg-white/15" />
+            <Skeleton className="h-7 w-16 rounded-md bg-rule/50" />
+            <Skeleton className="h-7 w-20 rounded-md bg-rule/60" />
           </div>
           <div className="min-h-0 flex-1 space-y-2 p-4">
             {Array.from({ length: 12 }).map((_, i) => (
               <Skeleton
                 key={i}
-                className="h-3 bg-white/10"
+                className="h-3 bg-rule/45"
                 style={{ width: `${58 + ((i * 17) % 40)}%` }}
               />
             ))}
           </div>
-          <div className="h-40 border-t border-white/10 p-3">
+          <div className="h-40 border-t border-rule p-3">
             <div className="mb-3 flex gap-2">
-              <Skeleton className="h-4 w-20 bg-white/10" />
-              <Skeleton className="h-4 w-16 bg-white/10" />
+              <Skeleton className="h-4 w-20 bg-rule/50" />
+              <Skeleton className="h-4 w-16 bg-rule/50" />
             </div>
-            <Skeleton className="h-24 w-full bg-white/10" />
+            <Skeleton className="h-24 w-full bg-rule/40" />
           </div>
         </div>
       </div>

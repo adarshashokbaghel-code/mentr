@@ -24,7 +24,7 @@ export function DeveloperProLayoutClient({ children }: { children: ReactNode }) 
   const immersiveSolve = pathname?.startsWith("/loop/solve") ?? false;
   /** Sheet is pack-first chrome — logo strip / sidebar only, no top nav. */
   const sheetImmersive = pathname?.startsWith("/loop/sheet") ?? false;
-  /** Aptitude Mac desk + solve/edutorial — full-bleed, no Loop top nav. */
+  /** Aptitude sheet + solve — own chrome, no Loop top nav. */
   const aptitudeImmersive = pathname?.startsWith("/loop/aptitude") ?? false;
   const hideChrome = immersiveSolve || sheetImmersive || aptitudeImmersive;
   const landing = isDevProLanding(pathname);
@@ -58,7 +58,7 @@ export function DeveloperProLayoutClient({ children }: { children: ReactNode }) 
         {!hideChrome && <DevProNav />}
         {children}
         <LoopSheetCinema />
-        <LoopThemeFab />
+        {immersiveSolve || pathname?.startsWith("/loop/aptitude/solve") ? null : <LoopThemeFab />}
       </div>
     </DevProSmoothScroll>
   );

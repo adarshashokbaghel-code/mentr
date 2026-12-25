@@ -195,6 +195,19 @@ export function MobileNavDrawer({
               </p>
             </Link>
             <Link
+              href="/loop"
+              onClick={onClose}
+              className="col-span-2 flex items-center justify-between rounded-2xl bg-white px-4 py-3.5 ring-1 ring-hairline transition hover:ring-ink/20"
+            >
+              <div>
+                <p className="text-sm font-bold leading-tight text-ink">Loop</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                  Solve company OA/DSA problems
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-coral" />
+            </Link>
+            <Link
               href="/mentrpricing"
               onClick={onClose}
               className="col-span-2 flex items-center justify-between rounded-2xl bg-ink px-4 py-3.5 text-white transition hover:bg-ink/90"
