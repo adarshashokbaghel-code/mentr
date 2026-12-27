@@ -23,7 +23,7 @@ function serialize(n: {
     type: n.type,
     title: n.title,
     body: n.body,
-    href: n.href ?? "/parent/dashboard",
+    href: n.href ?? (n.type === "demo_request" ? "/dashboard" : "/parent/dashboard"),
     meta: n.meta,
     read: Boolean(n.readAt),
     createdAt: n.createdAt,
@@ -33,8 +33,8 @@ function serialize(n: {
 /** Parent: in-app notification feed */
 router.get("/", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    if (req.auth!.role !== "parent") {
-      res.status(403).json({ error: "Only parent accounts have notifications" });
+    if (req.auth!.role !== "parent" && req.auth!.role !== "faculty") {
+      res.status(403).json({ error: "Notifications are for parent and tutor accounts" });
       return;
     }
 
@@ -61,8 +61,8 @@ router.get("/", async (req: AuthenticatedRequest, res: Response) => {
 
 router.post("/read-all", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    if (req.auth!.role !== "parent") {
-      res.status(403).json({ error: "Only parent accounts have notifications" });
+    if (req.auth!.role !== "parent" && req.auth!.role !== "faculty") {
+      res.status(403).json({ error: "Notifications are for parent and tutor accounts" });
       return;
     }
 
@@ -81,8 +81,8 @@ router.post("/read-all", async (req: AuthenticatedRequest, res: Response) => {
 
 router.post("/:id/read", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    if (req.auth!.role !== "parent") {
-      res.status(403).json({ error: "Only parent accounts have notifications" });
+    if (req.auth!.role !== "parent" && req.auth!.role !== "faculty") {
+      res.status(403).json({ error: "Notifications are for parent and tutor accounts" });
       return;
     }
 

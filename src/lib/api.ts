@@ -1088,7 +1088,8 @@ export type ParentNotificationType =
   | "instant_connect_mentor_found"
   | "instant_connect_expired"
   | "guest_requirement"
-  | "demo_update";
+  | "demo_update"
+  | "demo_request";
 
 export interface ParentNotification {
   id: string;

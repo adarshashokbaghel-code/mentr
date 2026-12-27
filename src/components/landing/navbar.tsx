@@ -201,6 +201,9 @@ export function Navbar() {
             </Link>
           )}
           {!loading && user?.role === "parent" && <ParentNotificationsBell />}
+          {!loading && user && user.role !== "parent" && (
+            <ParentNotificationsBell role="faculty" />
+          )}
           {!loading && user && <UserMenu />}
         </div>
 
@@ -216,6 +219,11 @@ export function Navbar() {
           {!loading && user?.role === "parent" && (
             <span className="md:hidden">
               <ParentNotificationsBell />
+            </span>
+          )}
+          {!loading && user && user.role !== "parent" && (
+            <span className="md:hidden">
+              <ParentNotificationsBell role="faculty" />
             </span>
           )}
           <button

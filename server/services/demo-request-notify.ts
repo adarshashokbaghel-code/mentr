@@ -1,5 +1,6 @@
 import { config } from "../config";
-import type { IDemoRequest } from "../models/DemoRequest";
+import { DemoRequest, type IDemoRequest } from "../models/DemoRequest";
+import { Notification } from "../models/Notification";
 import { User } from "../models/User";
 import { sendAdminEmail } from "./mail";
 import { notifyParent } from "./parent-notifications";
@@ -74,6 +75,57 @@ function detailRow(label: string, value: string): string {
             <td style="padding: 7px 12px 7px 0; font-family: ${SANS}; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a847a; vertical-align: top; white-space: nowrap;">${escapeHtml(label)}</td>
             <td style="padding: 7px 0; font-family: ${SANS}; font-size: 14px; line-height: 1.45; color: #1a231c;">${escapeHtml(value)}</td>
           </tr>`;
+}
+
+/** Dummy values only — never put real parent details in a Free tutor email. */
+function blurredDetailRow(label: string, dummy: string): string {
+  return `
+          <tr>
+            <td style="padding: 7px 12px 7px 0; font-family: ${SANS}; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a847a; vertical-align: top; white-space: nowrap;">${escapeHtml(label)}</td>
+            <td style="padding: 7px 0; font-family: ${SANS}; font-size: 14px; line-height: 1.45; color: #1a231c;"><span style="display:inline-block;filter:blur(6px);-webkit-filter:blur(6px);">${escapeHtml(dummy)}</span> <span style="font-size:12px;color:#8a847a;">Hidden until Premium</span></td>
+          </tr>`;
+}
+
+function tutorDemoHref(demoId: string): string {
+  return siteUrl(`/dashboard?demo=${encodeURIComponent(demoId)}`);
+}
+
+function tutorDemoPath(demoId: string): string {
+  return `/dashboard?demo=${encodeURIComponent(demoId)}`;
+}
+
+async function pendingDemoCount(teacherId: IDemoRequest["teacher"]): Promise<number> {
+  return DemoRequest.countDocuments({
+    teacher: teacherId,
+    status: { $in: ["pending", "proposed"] },
+  });
+}
+
+async function notifyTutorInApp(opts: {
+  teacherId: string;
+  title: string;
+  body: string;
+  href: string;
+  demoId: string;
+  subject?: string;
+  classLevel?: string;
+}) {
+  try {
+    await Notification.create({
+      user: opts.teacherId,
+      type: "demo_request",
+      title: opts.title,
+      body: opts.body,
+      href: opts.href,
+      meta: {
+        demoId: opts.demoId,
+        subject: opts.subject,
+        classLevel: opts.classLevel,
+      },
+    });
+  } catch (err) {
+    console.error("tutor demo notification failed:", err);
+  }
 }
 
 type Tone = "coral" | "sage" | "muted";
@@ -174,54 +226,83 @@ function subjectLine(row: IDemoRequest): string {
   return [row.subject, row.classLevel, row.board].filter(Boolean).join(" · ");
 }
 
-/** Email the tutor a copy of a new demo, with a link to the full request. */
+/** Email + in-app alert when a parent books a demo with this tutor. */
 export async function notifyTutorDemoRequest(row: IDemoRequest): Promise<void> {
   const tutor = await teacherInfo(row.teacher);
-  if (!tutor.email) return;
-
   const when = formatWhen(row.preferredDate, row.preferredTime);
   const place = [row.parentArea, row.parentCity].filter(Boolean).join(", ");
-  const href = siteUrl("/dashboard#demos");
+  const demoId = row._id.toString();
+  const href = tutorDemoHref(demoId);
+  const path = tutorDemoPath(demoId);
   const firstName = tutor.name.split(" ")[0];
   const premium = await tutorHasInboundPremium(row.teacher.toString());
+  const pending = await pendingDemoCount(row.teacher);
   const parentLabel = premium ? row.parentName : "A parent";
+  const countLabel =
+    pending <= 1
+      ? "1 parent requested a demo"
+      : `${pending} parents requested a demo`;
+
+  await notifyTutorInApp({
+    teacherId: row.teacher.toString(),
+    title: premium ? `${row.parentName} requested a demo` : countLabel,
+    body: premium
+      ? `${subjectLine(row)} · ${when}. Open the request to accept, call, or WhatsApp.`
+      : "See the demo on your dashboard. Upgrade to Premium to see who asked and reply.",
+    href: path,
+    demoId,
+    subject: row.subject,
+    classLevel: row.classLevel,
+  });
+
+  if (!tutor.email) return;
 
   await sendAdminEmail(
     tutor.email,
-    `New demo request — ${row.subject}, ${when}`,
+    premium
+      ? `New demo request — ${row.parentName}, ${row.subject}, ${when}`
+      : `New demo request — ${row.subject}, ${when}`,
     textEmail([
       `Hi ${firstName},`,
       "",
       `${parentLabel} requested an online demo with you.`,
       `Subject: ${subjectLine(row)}`,
       `When: ${when}`,
-      premium ? `Phone: ${row.parentPhone}` : "See who asked with Premium at ₹199/month.",
-      place ? `Area: ${place}` : null,
+      premium ? `Parent: ${row.parentName}` : "Parent: hidden until Premium",
+      premium ? `Phone: ${row.parentPhone}` : "Phone: hidden until Premium",
+      premium && row.parentEmail ? `Email: ${row.parentEmail}` : null,
+      premium && place ? `Area: ${place}` : premium ? null : "Area: hidden until Premium",
       premium && row.note ? `Note: ${row.note}` : null,
       "",
       premium
-        ? "Accept, decline, or propose another time:"
-        : "Open the request. See who asked and reply with Premium:",
+        ? "Open the demo to accept, decline, or propose another time:"
+        : "See the demo on your dashboard. Parent details stay hidden until Premium at ₹199/month:",
       href,
     ]),
     demoEmailHtml({
-      preheader: `${parentLabel} wants a ${row.subject} demo on ${when}`,
+      preheader: premium
+        ? `${row.parentName} wants a ${row.subject} demo on ${when}`
+        : `A parent wants a ${row.subject} demo on ${when}. Details stay hidden until Premium.`,
       badge: "New demo request",
       tone: "coral",
-      title: premium ? `${row.parentName} wants a demo` : "New parent request",
+      title: premium ? `${row.parentName} wants a demo` : "A parent requested a demo",
       intro: premium
-        ? `Hi ${escapeHtml(firstName)}, a parent picked a slot from your hours. Accept it, decline, or propose another time — they get an email either way.`
-        : `Hi ${escapeHtml(firstName)}, a parent asked for you. Subject, class, area and time are below. See who asked and reply with Premium at ₹199/month.`,
+        ? `Hi ${escapeHtml(firstName)}, a parent picked a slot from your hours. Open the demo to accept, decline, or propose another time — they get an email either way.`
+        : `Hi ${escapeHtml(firstName)}, a parent asked for you. Open the demo on your dashboard. Name, phone, email, and area stay hidden until Premium at ₹199/month.`,
       whenLabel: "Requested slot",
       when,
       rows: [
         detailRow("Subject", subjectLine(row)),
-        premium ? detailRow("Parent", row.parentName) : "",
-        premium ? detailRow("Phone", row.parentPhone) : "",
-        detailRow("Area", place),
+        premium ? detailRow("Parent", row.parentName) : blurredDetailRow("Parent", "Parent name"),
+        premium ? detailRow("Phone", row.parentPhone) : blurredDetailRow("Phone", "98XXXXXX00"),
+        premium ? detailRow("Email", row.parentEmail || "") : blurredDetailRow("Email", "parent@email"),
+        premium ? detailRow("Area", place) : blurredDetailRow("Area", "Area, city"),
         premium ? detailRow("Note", row.note || "") : "",
       ].join(""),
-      cta: { label: premium ? "Respond on Mentr" : "See who asked · ₹199/month", href },
+      cta: {
+        label: premium ? "See demo" : "See demo · unlock with Premium",
+        href,
+      },
       footer:
         "You're getting this because a parent booked a demo with you on Mentr. Fees stay between you and the parent — Mentr takes nothing.",
     }),
@@ -356,9 +437,10 @@ export async function notifyTutorDemoReply(
   kind: "parent_accepted" | "parent_declined",
 ): Promise<void> {
   const tutor = await teacherInfo(row.teacher);
-  if (!tutor.email) return;
   const tutorFirst = tutor.name.split(" ")[0];
-  const href = siteUrl("/dashboard#demos");
+  const demoId = row._id.toString();
+  const href = tutorDemoHref(demoId);
+  const path = tutorDemoPath(demoId);
   const accepted = kind === "parent_accepted";
   const premium = await tutorHasInboundPremium(row.teacher.toString());
   const parentLabel = premium ? row.parentName : "The parent";
@@ -378,6 +460,22 @@ export async function notifyTutorDemoReply(
         })
       : null;
 
+  await notifyTutorInApp({
+    teacherId: row.teacher.toString(),
+    title: accepted
+      ? `${parentLabel} accepted your demo time`
+      : `${parentLabel} declined your proposed time`,
+    body: premium
+      ? `${row.subject} · ${when}`
+      : "Open the demo on your dashboard. Upgrade to Premium to see who asked.",
+    href: path,
+    demoId,
+    subject: row.subject,
+    classLevel: row.classLevel,
+  });
+
+  if (!tutor.email) return;
+
   await sendAdminEmail(
     tutor.email,
     accepted
@@ -390,7 +488,7 @@ export async function notifyTutorDemoReply(
         ? `${parentLabel} accepted your proposed time. The demo is confirmed.`
         : `${parentLabel} declined the time you proposed.`,
       `When: ${when}`,
-      premium ? `Phone: ${row.parentPhone}` : "See who asked with Premium at ₹199/month.",
+      premium ? `Phone: ${row.parentPhone}` : "Phone: hidden until Premium",
       "",
       href,
       calendar ? `Add to Google Calendar: ${calendar}` : null,
@@ -407,16 +505,16 @@ export async function notifyTutorDemoReply(
       intro: accepted
         ? premium
           ? `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. Message them on WhatsApp with the class link before it starts.`
-          : `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. See who asked with Premium at ₹199/month.`
+          : `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. Parent details stay hidden until Premium at ₹199/month.`
         : `Hi ${escapeHtml(tutorFirst)}, this demo is closed. No action needed.`,
       whenLabel: accepted ? "Confirmed slot" : "Proposed slot",
       when,
       rows: [
         detailRow("Subject", subjectLine(row)),
-        premium ? detailRow("Parent", row.parentName) : "",
-        premium ? detailRow("Phone", row.parentPhone) : "",
+        premium ? detailRow("Parent", row.parentName) : blurredDetailRow("Parent", "Parent name"),
+        premium ? detailRow("Phone", row.parentPhone) : blurredDetailRow("Phone", "98XXXXXX00"),
       ].join(""),
-      cta: { label: "Open my demos", href },
+      cta: { label: "See demo", href },
       secondary: calendar ? { label: "Add to Google Calendar", href: calendar } : undefined,
       footer:
         "You're getting this because a parent booked a demo with you on Mentr. Fees stay between you and the parent — Mentr takes nothing.",

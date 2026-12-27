@@ -176,7 +176,9 @@ export function FacultyAuthForm({
             ? safeNext
             : data.profileCompleted
               ? safeNext || "/dashboard"
-              : "/profiling",
+              : safeNext
+                ? `/profiling?next=${encodeURIComponent(safeNext)}`
+                : "/profiling",
         );
       }
     } catch (err) {

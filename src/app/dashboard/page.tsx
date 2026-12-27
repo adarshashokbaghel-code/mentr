@@ -23,7 +23,6 @@ import {
   ArrowRight,
   CalendarDays,
   Crown,
-  Eye,
   Video,
   Loader2,
   Plus,
@@ -33,7 +32,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 const DAY_SHORT: Record<AvailabilitySlot["day"], string> = {
   monday: "Mon",
@@ -114,13 +113,6 @@ export default function DashboardPage() {
   );
   const [demoAttention, setDemoAttention] = useState(0);
   const [parentListCheckoutOpen, setParentListCheckoutOpen] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (["#demos", "#inbox"].includes(window.location.hash)) {
-      setDashTab("demos");
-    }
-  }, []);
 
   useEffect(() => {
     setSlots(user?.profile?.availability ?? []);
@@ -220,7 +212,10 @@ export default function DashboardPage() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      router.replace("/faculty");
+      const { pathname, search, hash } = window.location;
+      router.replace(
+        `/faculty?next=${encodeURIComponent(pathname + search + hash)}`,
+      );
       return;
     }
     // Dashboard is faculty-only; parents go straight to search
@@ -229,7 +224,10 @@ export default function DashboardPage() {
       return;
     }
     if (!user.profileCompleted) {
-      router.replace("/profiling");
+      const { pathname, search, hash } = window.location;
+      router.replace(
+        `/profiling?next=${encodeURIComponent(pathname + search + hash)}`,
+      );
       return;
     }
     const premiumExp = user.mentrPremium?.expiresAt;
@@ -239,7 +237,10 @@ export default function DashboardPage() {
       : user.premiumMentorStatus === "verified" &&
         user.mentrPremium?.type !== "premium";
 
-    if (!isPremium && !premiumUpgradeDismissed.current) {
+    const openedFromDemo =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).has("demo");
+    if (!isPremium && !premiumUpgradeDismissed.current && !openedFromDemo) {
       setPhotoNudgeOpen(false);
       const timer = window.setTimeout(() => setPremiumUpgradeOpen(true), 700);
       return () => window.clearTimeout(timer);
@@ -248,7 +249,7 @@ export default function DashboardPage() {
     const hasPhoto = Boolean(
       user.profileImageUrl || user.profile?.profileImageUrl,
     );
-    if (hasPhoto) {
+    if (hasPhoto || openedFromDemo) {
       setPhotoNudgeOpen(false);
       return;
     }
@@ -441,41 +442,41 @@ export default function DashboardPage() {
           </section>
 
           <div className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
-            <div className="relative min-h-[108px] px-3 py-3 pb-10 text-left sm:min-h-[118px] sm:px-4 sm:py-4 sm:pb-4">
+            <div className="relative min-h-[108px] px-3 py-3 text-left sm:min-h-[118px] sm:px-4 sm:py-4">
               <button
                 type="button"
                 onClick={() => setDashTab("demos")}
                 className="block w-full text-left"
                 aria-label={
-                  premiumActive
-                    ? `Parent looking ${demoAttention} Booking and demo`
-                    : "Parent looking, count hidden. Booking and demo"
+                  demoAttention > 0
+                    ? `Parent looking, ${demoAttention} demo booked`
+                    : "Parent looking"
                 }
               >
                 <p className="text-[11px] font-semibold text-muted">Parent looking</p>
-                <p
-                  className={cn(
-                    "mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]",
-                    !premiumActive && "select-none blur-[8px]",
-                  )}
-                  aria-hidden={!premiumActive}
-                >
-                  {demoAttention}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-muted">
-                  Booking · Demo
-                </p>
+                {demoAttention > 0 ? (
+                  <div className="mt-1 flex items-center gap-2">
+                    <p
+                      className={cn(
+                        "text-2xl font-semibold tabular-nums text-ink sm:text-[28px]",
+                        !premiumActive && "select-none blur-[7px]",
+                      )}
+                      aria-hidden={!premiumActive}
+                    >
+                      {demoAttention}
+                    </p>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-80 motion-reduce:animate-none" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
+                      </span>
+                      <span className="text-[11px] font-bold leading-tight text-red-600">
+                        Demo booked
+                      </span>
+                    </span>
+                  </div>
+                ) : null}
               </button>
-              {!premiumActive ? (
-                <button
-                  type="button"
-                  onClick={() => setDashTab("demos")}
-                  className="absolute bottom-2 right-2 inline-flex h-6 items-center gap-1 rounded-md bg-ink px-1.5 text-[10px] font-semibold text-white sm:bottom-2.5 sm:right-2.5 sm:h-7 sm:px-2 sm:text-[11px]"
-                >
-                  <Eye className="h-3 w-3" />
-                  View
-                </button>
-              ) : null}
             </div>
             <button
               type="button"
@@ -510,7 +511,9 @@ export default function DashboardPage() {
               className="mt-3 flex w-full items-center justify-between rounded-2xl bg-coral px-4 py-3 text-left text-white shadow-sm"
             >
               <span className="text-sm font-bold">
-                {demoAttention} parent {demoAttention === 1 ? "request is" : "requests are"} waiting
+                {premiumActive
+                  ? `${demoAttention} parent ${demoAttention === 1 ? "request is" : "requests are"} waiting`
+                  : `${demoAttention} parent${demoAttention === 1 ? "" : "s"} requested a demo. Upgrade to see who and reply.`}
               </span>
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -595,10 +598,12 @@ export default function DashboardPage() {
 
               <div className="mt-4 space-y-5">
                 <div className={dashTab === "demos" ? "" : "hidden"}>
-                  <TutorDemos
-                    onAttentionChange={setDemoAttention}
-                    premiumActive={premiumActive}
-                  />
+                  <Suspense fallback={null}>
+                    <TutorDemos
+                      onAttentionChange={setDemoAttention}
+                      premiumActive={premiumActive}
+                    />
+                  </Suspense>
                 </div>
 
                 {dashTab === "schedule" ? (

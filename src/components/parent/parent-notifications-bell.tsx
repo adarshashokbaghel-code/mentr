@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const POLL_MS = 60_000;
@@ -33,6 +34,7 @@ function iconForType(type: ParentNotificationType) {
       return { Icon: UserPlus, className: "bg-coral-wash text-coral" };
     case "tutor_slots_open":
     case "demo_update":
+    case "demo_request":
       return { Icon: Calendar, className: "bg-coral-wash text-coral" };
     default:
       return { Icon: Bell, className: "bg-cream-band text-ink" };
@@ -59,12 +61,17 @@ function useDismiss(open: boolean, onClose: () => void) {
   return ref;
 }
 
-/** Parent in-app notification bell — backed by `/api/notifications`. */
-export function ParentNotificationsBell() {
+/** In-app notification bell for parents and tutors — backed by `/api/notifications`. */
+export function ParentNotificationsBell({
+  role = "parent",
+}: {
+  role?: "parent" | "faculty";
+}) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<ParentNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const router = useRouter();
 
   const refresh = useCallback(async () => {
     try {
@@ -147,8 +154,9 @@ export function ParentNotificationsBell() {
             </div>
           ) : items.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-muted">
-              No updates yet — connect with tutors or post a requirement to get
-              notified here.
+              {role === "faculty"
+                ? "No updates yet — parent demo requests will show up here."
+                : "No updates yet — connect with tutors or post a requirement to get notified here."}
             </p>
           ) : (
             <ul className="max-h-[320px] overflow-y-auto py-1">
@@ -159,11 +167,13 @@ export function ParentNotificationsBell() {
                     <Link
                       href={n.href}
                       role="menuitem"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         close();
                         if (!n.read) {
                           void notificationsApi.markRead(n.id);
                         }
+                        router.push(n.href);
                       }}
                       className={cn(
                         "flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-cream",
@@ -198,7 +208,7 @@ export function ParentNotificationsBell() {
 
           <div className="border-t border-hairline px-3 py-2">
             <Link
-              href="/parent/dashboard"
+              href={role === "faculty" ? "/dashboard" : "/parent/dashboard"}
               className="text-xs font-semibold text-coral hover:underline"
               onClick={close}
             >

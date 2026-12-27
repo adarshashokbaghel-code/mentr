@@ -18,5 +18,10 @@ export function homeFor(user: AuthUser, next?: string | null): string {
     return next || "/search";
   }
   if (next && skipsProfiling(next)) return next;
-  return user.profileCompleted ? "/dashboard" : "/profiling";
+  const safeNext =
+    next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  if (user.profileCompleted) return safeNext || "/dashboard";
+  return safeNext
+    ? `/profiling?next=${encodeURIComponent(safeNext)}`
+    : "/profiling";
 }

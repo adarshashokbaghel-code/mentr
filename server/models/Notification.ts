@@ -14,6 +14,7 @@ export const PARENT_NOTIFICATION_TYPES = [
   "instant_connect_expired",
   "guest_requirement",
   "demo_update",
+  "demo_request",
 ] as const;
 
 export type ParentNotificationType = (typeof PARENT_NOTIFICATION_TYPES)[number];
