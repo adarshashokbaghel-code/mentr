@@ -34,7 +34,7 @@ import {
 } from "@/lib/python/config";
 import { trackPythonRun } from "@/lib/python-compiler-track";
 import type { TraceStep } from "@/lib/python/trace";
-import { getPythonEngine, supportsInteractiveInput, type OutputChunk, type RunResult } from "@/lib/python/engine";
+import { getPythonEngine, type OutputChunk, type RunResult } from "@/lib/python/engine";
 import { usePythonRuntime } from "@/lib/python/use-python-runtime";
 import { cn } from "@/lib/utils";
 import {
@@ -46,6 +46,7 @@ import {
   Play,
   FolderPlus,
   Moon,
+  PanelLeft,
   Square,
   Sun,
   Terminal,
@@ -61,7 +62,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -183,8 +183,6 @@ function workspaceSnapshot(entries: PythonFileEntry[], activePath: string, code:
   };
 }
 
-const noopSubscribe = () => () => undefined;
-
 function readSplit(): number {
   if (typeof window === "undefined") return DEFAULT_SPLIT;
   const saved = Number(window.localStorage.getItem(SPLIT_KEY));
@@ -235,9 +233,9 @@ export function PyCompiler({
   const stdinRef = useRef(stdin);
   stdinRef.current = stdin;
   const rt = usePythonRuntime();
-  const interactive = useSyncExternalStore(noopSubscribe, supportsInteractiveInput, () => false);
   const [tabState, setTab] = useState<Tab>("code");
-  const tab = (interactive && tabState === "input") || (!showTree && tabState === "files") ? "code" : tabState;
+  const showMobileTree = files.enabled;
+  const tab = !showMobileTree && tabState === "files" ? "code" : tabState;
   const [chunks, setChunks] = useState<OutputChunk[]>([]);
   const [result, setResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -298,15 +296,11 @@ export function PyCompiler({
   const gridRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const needsInput = USES_INPUT.test(code);
-  const inputMissing = !interactive && needsInput && !stdin.trim();
+  const inputMissing = needsInput && !stdin.trim();
 
   useEffect(() => {
     void getPythonEngine().preload().catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    if (files.ready && files.entries.length > 0) setFilesOpen(true);
-  }, [files.ready, files.entries.length]);
 
   const seededMain = useRef(false);
   useEffect(() => {
@@ -352,6 +346,7 @@ export function PyCompiler({
     load(template.code, template.stdin ?? "");
     skipActiveLoad.current = true;
     files.ensureFile(files.activePath || "main.py", template.code);
+    setInputOpen(Boolean(template.stdin) || /\binput\s*\(/.test(template.code));
     setTab("code");
     setView("output");
     setChunks([]);
@@ -588,8 +583,7 @@ export function PyCompiler({
     const linked = workspaceSnapshot(filesRef.current, files.activePath, code);
     const r = await getPythonEngine().run(code, {
       stdin,
-      interactive: true,
-      onInputRequest: () => setAwaitingInput(true),
+      interactive: false,
       timeoutMs: powerMode ? COMPILER_POWER_TIMEOUT_MS : COMPILER_TIMEOUT_MS,
       maxOutput: powerMode ? COMPILER_POWER_MAX_OUTPUT_CHARS : MAX_OUTPUT_CHARS,
       packages: true,
@@ -683,13 +677,9 @@ export function PyCompiler({
     setAwaitingInput(false);
     const linked = workspaceSnapshot(filesRef.current, files.activePath, code);
     const result = await getPythonEngine().traceCode(code, stdin, {
-      interactive,
+      interactive: false,
       files: linked?.files,
       filename: linked?.filename,
-      onInputRequest: () => {
-        setAwaitingInput(true);
-        setTab("output");
-      },
       onOutput: (chunk) => setVizChunks((list) => mergeChunk(list, chunk)),
     });
     setAwaitingInput(false);
@@ -930,7 +920,7 @@ export function PyCompiler({
         className={cn(
           "grid shrink-0 border-b lg:hidden",
           light ? "border-hairline bg-white" : "border-white/10",
-          showTree ? (interactive ? "grid-cols-3" : "grid-cols-4") : interactive ? "grid-cols-2" : "grid-cols-3",
+          showMobileTree ? "grid-cols-4" : "grid-cols-3",
         )}
         role="tablist"
         aria-label="Compiler views"
@@ -943,7 +933,7 @@ export function PyCompiler({
             { id: "output", label: view === "viz" ? (tracing ? "Visualize…" : "Visualize") : awaitingInput ? "Output •" : running ? "Output…" : "Output" },
           ] as const
         )
-          .filter((t) => !(interactive && t.id === "input") && !(!showTree && t.id === "files"))
+          .filter((t) => !(!showMobileTree && t.id === "files"))
           .map((t) => (
           <button
             key={t.id}
@@ -972,7 +962,7 @@ export function PyCompiler({
 
       <div ref={gridRef} className="flex min-h-0 flex-1" style={{ ["--py-split" as string]: `${split}%` }}>
         <div className={cn("min-h-0 w-full min-w-0 flex-row lg:flex lg:w-[var(--py-split)] lg:shrink-0", tab === "output" ? "hidden" : "flex")}>
-          {showTree && files.ready && (
+          {files.enabled && files.ready && (showTree || tab === "files") && (
             <PythonExplorer
               light={light}
               email={files.email}
@@ -982,6 +972,7 @@ export function PyCompiler({
               error={files.error}
               folderRequest={folderRequest}
               localHint={files.mode === "local"}
+              onCollapse={() => setFilesOpen(false)}
               onOpen={(path) => {
                 files.openFile(path);
                 setTab("code");
@@ -993,6 +984,21 @@ export function PyCompiler({
               className={cn("w-full lg:w-52", tab === "files" ? "flex" : "hidden lg:flex")}
             />
           )}
+          {files.enabled && files.ready && !filesOpen ? (
+            <button
+              type="button"
+              onClick={() => setFilesOpen(true)}
+              aria-label="Open explorer"
+              title="Open explorer"
+              className={cn(
+                "hidden w-8 shrink-0 flex-col items-center gap-2 border-r py-3 lg:flex",
+                light ? "border-hairline bg-white text-muted hover:text-ink" : "border-white/10 bg-[#15202c] text-white/55 hover:text-white",
+              )}
+            >
+              <PanelLeft className="h-3.5 w-3.5" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] [writing-mode:vertical-rl]">Explorer</span>
+            </button>
+          ) : null}
           <div className={cn("min-h-0 min-w-0 flex-1 flex-col", tab === "files" ? "hidden lg:flex" : "flex")}>
           <PaneTitle className="hidden lg:flex">
             {files.activePath || "main.py"}
@@ -1011,7 +1017,6 @@ export function PyCompiler({
             />
           </section>
 
-          {!interactive && (
           <section className={cn("shrink-0 border-t lg:block", light ? "border-hairline bg-[#e7f1fb]" : "border-white/10", tab === "input" ? "flex min-h-0 flex-1 flex-col" : "hidden")}>
             <button
               type="button"
@@ -1039,7 +1044,7 @@ export function PyCompiler({
                 aria-label="Program input, one line per input() call"
                 placeholder={"Aarav\n12"}
                 className={cn(
-                  "min-h-[96px] w-full flex-1 resize-none border px-3 py-2 font-mono text-[16px] leading-[1.6] outline-none sm:text-[13px] lg:h-[110px] lg:flex-none",
+                  "min-h-[96px] w-full flex-1 resize-none rounded-none border px-3 py-2 font-mono text-[16px] leading-[1.6] outline-none sm:text-[13px] lg:h-[110px] lg:flex-none",
                   light
                     ? "border-hairline bg-white text-ink placeholder:text-muted/50 focus:border-ink/30"
                     : "border-white/15 bg-[#121a24] text-white placeholder:text-white/25 focus:border-white/40",
@@ -1047,7 +1052,6 @@ export function PyCompiler({
               />
             </div>
           </section>
-          )}
           </div>
         </div>
 
@@ -1156,7 +1160,7 @@ export function PyCompiler({
               chunks={chunks}
               result={result}
               running={running}
-              interactive={interactive}
+              interactive={false}
               awaitingInput={awaitingInput}
               onSubmitInput={submitInput}
               onGoToLine={(l) => {
@@ -1378,8 +1382,8 @@ function Console({
         {running
           ? ""
           : interactive
-            ? "Press Run for output and plots. Try Examples → Matplotlib plot. Power = longer ML runs. input() answers type here."
-            : "Press Run for output and plots. Try Examples → Matplotlib plot."}
+            ? "Press Run for output and plots. Try Examples → Matplotlib plot."
+            : "Press Run for output and plots. Try Examples → Matplotlib plot. Put input() answers in Input, one per line."}
       </p>
     );
   }
