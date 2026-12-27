@@ -34,6 +34,7 @@ import {
   Send,
   X,
 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type View = "requests" | "upcoming" | "past";
@@ -73,10 +74,20 @@ export function TutorDemos({
   const [demos, setDemos] = useState<TutorDemoRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<View | null>(null);
-  const [popup, setPopup] = useState<TutorDemoRequest | null>(null);
+  const [openedId, setOpenedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const demoFromLink = searchParams?.get("demo") ?? null;
+  const popupId = openedId ?? demoFromLink;
+  const popup = popupId ? demos.find((d) => d.id === popupId) ?? null : null;
+
+  const closePopup = useCallback(() => {
+    setOpenedId(null);
+    if (demoFromLink) router.replace("/dashboard", { scroll: false });
+  }, [demoFromLink, router]);
 
   const reload = useCallback(() => {
     demoRequestsApi
@@ -90,13 +101,16 @@ export function TutorDemos({
 
   useEffect(() => {
     if (loading || typeof window === "undefined") return;
-    if (["#demos", "#inbox"].includes(window.location.hash)) {
+    if (
+      demoFromLink ||
+      ["#demos", "#inbox"].includes(window.location.hash)
+    ) {
       document.getElementById("demos")?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
     }
-  }, [loading]);
+  }, [loading, demoFromLink]);
 
   const grouped = useMemo(() => {
     const today = todayKey();
@@ -133,7 +147,7 @@ export function TutorDemos({
     try {
       const { demo } = await demoRequestsApi.respond(popup.id, body);
       setDemos((prev) => prev.map((r) => (r.id === demo.id ? demo : r)));
-      setPopup(demo);
+      setOpenedId(demo.id);
       return true;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not update the demo — try again.");
@@ -197,9 +211,8 @@ export function TutorDemos({
           premiumActive={premiumActive}
           onOpen={() => {
             setError("");
-            setPopup(latest);
+            setOpenedId(latest.id);
           }}
-          onUnlock={() => setCheckoutOpen(true)}
         />
       ) : null}
 
@@ -219,9 +232,7 @@ export function TutorDemos({
           ))}
         </ul>
       ) : list.length === 0 ? (
-        latest && active === "requests" ? null : active === "requests" && !premiumActive ? (
-          <LockedDemoPreview onUnlock={() => setCheckoutOpen(true)} />
-        ) : (
+        latest && active === "requests" ? null : (
           <EmptyState view={active} />
         )
       ) : (
@@ -233,9 +244,8 @@ export function TutorDemos({
               view={active}
               onOpen={() => {
                 setError("");
-                setPopup(demo);
+                setOpenedId(demo.id);
               }}
-              onUnlock={() => setCheckoutOpen(true)}
             />
           ))}
         </ul>
@@ -246,10 +256,10 @@ export function TutorDemos({
           demo={popup}
           busy={busyId === popup.id}
           error={error}
-          onClose={() => setPopup(null)}
+          onClose={closePopup}
           onRespond={respond}
           onUnlock={() => {
-            setPopup(null);
+            closePopup();
             setCheckoutOpen(true);
           }}
         />
@@ -297,54 +307,14 @@ function EmptyState({ view }: { view: View }) {
   );
 }
 
-function LockedDemoPreview({ onUnlock }: { onUnlock: () => void }) {
-  const today = todayKey();
-  return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
-      <div className="flex items-center justify-between px-4 py-3">
-        <p className="text-sm font-medium text-ink">A parent booked a demo</p>
-      </div>
-      <button
-        type="button"
-        onClick={onUnlock}
-        className="relative block w-full px-4 pb-3 text-left"
-      >
-        <div
-          className="pointer-events-none flex select-none items-start gap-3 blur-[10px]"
-          aria-hidden
-        >
-          <DateTile iso={today} />
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold text-ink">Parent name</p>
-            <p className="mt-0.5 text-sm text-ink/80">
-              6:00 PM · Maths · Class 10
-            </p>
-            <p className="mt-0.5 text-xs text-muted">
-              Nearby · Waiting on you · sent just now
-            </p>
-            <p className="mt-2 text-sm font-semibold text-sage">
-              98XXXXXX00 · WhatsApp
-            </p>
-          </div>
-        </div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <UpgradeUnlockCta label="Unlock to see booked demo" />
-        </div>
-      </button>
-    </div>
-  );
-}
-
 function LatestDemoCard({
   demo,
   premiumActive,
   onOpen,
-  onUnlock,
 }: {
   demo: TutorDemoRequest;
   premiumActive: boolean;
   onOpen: () => void;
-  onUnlock: () => void;
 }) {
   const locked = Boolean(demo.contactLocked);
   const place = demo.parentArea || demo.parentCity;
@@ -357,7 +327,7 @@ function LatestDemoCard({
         </p>
         <StatusPill demo={demo} view={demo.status === "pending" ? "requests" : "upcoming"} />
       </div>
-      <button type="button" onClick={locked ? onUnlock : onOpen} className="relative block w-full px-4 pb-3 text-left">
+      <button type="button" onClick={onOpen} className="relative block w-full px-4 pb-3 text-left">
         <div
           className={cn(
             "flex items-start gap-3",
@@ -393,11 +363,11 @@ function LatestDemoCard({
         {locked ? (
           <button
             type="button"
-            onClick={onUnlock}
+            onClick={onOpen}
             className={cn(upgradeUnlockButtonClass, "h-11 w-full text-sm")}
           >
             <Lock className="h-3.5 w-3.5" />
-            Upgrade to unlock · ₹199
+            See demo · unlock with Premium
           </button>
         ) : (
           <button
@@ -462,12 +432,10 @@ function DemoRow({
   demo,
   view,
   onOpen,
-  onUnlock,
 }: {
   demo: TutorDemoRequest;
   view: View;
   onOpen: () => void;
-  onUnlock: () => void;
 }) {
   const place = demo.parentArea || demo.parentCity;
   const dim = view === "past";
@@ -486,7 +454,7 @@ function DemoRow({
         </div>
         <button
           type="button"
-          onClick={locked ? onUnlock : onOpen}
+          onClick={onOpen}
           className="min-w-0 flex-1 text-left after:absolute after:inset-0 after:content-['']"
         >
           <div className={cn(locked && "pointer-events-none select-none blur-[8px]")}>
@@ -530,7 +498,7 @@ function DemoRow({
           {showUnlock ? (
             <button
               type="button"
-              onClick={onUnlock}
+              onClick={onOpen}
               className={cn(upgradeUnlockButtonClass, "h-8 px-3 text-[11.5px]")}
             >
               <Lock className="h-3.5 w-3.5" />
@@ -562,7 +530,7 @@ function DemoRow({
       {showUnlock ? (
         <button
           type="button"
-          onClick={onUnlock}
+          onClick={onOpen}
           className={cn(upgradeUnlockButtonClass, "relative z-10 mt-2.5 w-full sm:hidden")}
         >
           <Lock className="h-3.5 w-3.5" />
@@ -736,10 +704,10 @@ function DemoPopup({
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              Free demo · Online
+              Demo booked by a parent
             </p>
             <h2 id="demo-popup-title" className="text-lg font-bold text-ink">
-              {locked ? "Demo request" : demo.parentName}
+              {locked ? "A parent booked a demo with you" : demo.parentName}
             </h2>
             {place && !locked ? <p className="text-xs text-muted">{place}</p> : null}
           </div>
