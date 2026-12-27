@@ -1957,6 +1957,7 @@ function ProfilingContent() {
 
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="profiling"
         onOpenChange={onCheckoutOpenChange}
         onSuccess={() => {
           premiumPaidRef.current = true;

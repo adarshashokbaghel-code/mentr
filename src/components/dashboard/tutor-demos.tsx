@@ -257,6 +257,7 @@ export function TutorDemos({
 
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="tutor_demos"
         onOpenChange={setCheckoutOpen}
         onSuccess={() => {
           setCheckoutOpen(false);

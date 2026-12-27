@@ -1,8 +1,9 @@
 "use client";
 
+import { trackPremiumFunnel } from "@/lib/premium-funnel";
 import { cn } from "@/lib/utils";
 import { Check, Crown, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const LOCK_MS = 5000;
@@ -136,11 +137,21 @@ export function PremiumUpgradePopup({
   const [canClose, setCanClose] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(5);
   const copy = COPY[variant];
+  const source =
+    variant === "board" ? "board_upgrade_popup" : "dashboard_upgrade_popup";
+  const trackedShow = useRef(false);
 
   const tryClose = useCallback(() => {
     if (!canClose) return;
+    trackPremiumFunnel("offer_dismissed", source);
     onClose();
-  }, [canClose, onClose]);
+  }, [canClose, onClose, source]);
+
+  useEffect(() => {
+    if (trackedShow.current) return;
+    trackedShow.current = true;
+    trackPremiumFunnel("offer_shown", source);
+  }, [source]);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -274,7 +285,10 @@ export function PremiumUpgradePopup({
         <div className="border-t border-hairline bg-cream px-4 py-3 sm:px-8 sm:py-4">
           <button
             type="button"
-            onClick={onUpgrade}
+            onClick={() => {
+              trackPremiumFunnel("offer_upgrade", source);
+              onUpgrade();
+            }}
             className="flex h-12 w-full items-center justify-center rounded-lg bg-coral text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(255,154,77,0.22)] transition hover:bg-coral-dark sm:text-base"
           >
             Upgrade to Premium · ₹199
@@ -283,7 +297,10 @@ export function PremiumUpgradePopup({
           {canClose ? (
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                trackPremiumFunnel("offer_dismissed", source);
+                onClose();
+              }}
               className="mt-3 flex h-10 w-full items-center justify-center text-sm font-medium text-muted transition hover:text-ink"
             >
               Not now

@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import {
   fetchAdminPremiumCheckoutLeads,
   type AdminPremiumCheckoutLead,
+  type AdminPremiumFunnelSource,
   type PremiumCheckoutStage,
 } from "@/lib/admin-api";
+import { premiumFunnelLabel } from "@/lib/premium-funnel";
 import { cn } from "@/lib/utils";
 import { Loader2, MessageCircle, Phone, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -14,14 +16,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type Filter = "abandoned" | "all" | "paid";
 
 const STAGE_LABEL: Record<PremiumCheckoutStage, string> = {
-  opened: "Opened popup",
-  dismissed: "Closed popup",
+  offer_shown: "Saw Premium popup",
+  offer_dismissed: "Closed Premium popup",
+  offer_upgrade: "Clicked Upgrade",
+  opened: "Opened payment",
+  dismissed: "Closed payment",
   pay_clicked: "Clicked Pay",
   failed: "Payment failed",
   paid: "Paid",
 };
 
 const STAGE_TONE: Record<PremiumCheckoutStage, string> = {
+  offer_shown: "bg-cream-band text-ink",
+  offer_dismissed: "bg-butter/70 text-ink",
+  offer_upgrade: "bg-coral-wash text-coral",
   opened: "bg-cream-band text-ink",
   dismissed: "bg-butter/70 text-ink",
   pay_clicked: "bg-coral-wash text-coral",
@@ -47,8 +55,10 @@ function whatsappHref(phone: string, name: string | null) {
 
 export function AdminPremiumCheckoutLeads({ adminKey }: { adminKey: string }) {
   const [leads, setLeads] = useState<AdminPremiumCheckoutLead[]>([]);
+  const [sources, setSources] = useState<AdminPremiumFunnelSource[]>([]);
   const [stats, setStats] = useState<{
     users: number;
+    offerShown: number;
     opened: number;
     payClicked: number;
     paid: number;
@@ -73,6 +83,7 @@ export function AdminPremiumCheckoutLeads({ adminKey }: { adminKey: string }) {
       .then((data) => {
         if (cancelled) return;
         setLeads(data.leads);
+        setSources(data.sources ?? []);
         setStats(data.stats);
       })
       .catch((e) => {
@@ -98,7 +109,7 @@ export function AdminPremiumCheckoutLeads({ adminKey }: { adminKey: string }) {
     <AdminSection
       id="premium-checkout-leads"
       title="Premium checkout leads"
-      description="Everyone who opened the Premium payment popup. Follow up with those who closed it without paying."
+      description="Which popup or CTA people saw, whether they opened payment, and who paid for Premium. Follow up with those who did not finish."
       actions={
         <div className="flex items-center gap-2">
           <select
@@ -138,12 +149,52 @@ export function AdminPremiumCheckoutLeads({ adminKey }: { adminKey: string }) {
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-4">
-        <Tile label="Opened popup" value={stats?.opened ?? 0} />
+      <div className="grid gap-3 sm:grid-cols-5">
+        <Tile label="Saw Premium popup" value={stats?.offerShown ?? 0} />
+        <Tile label="Opened payment" value={stats?.opened ?? 0} />
         <Tile label="Clicked Pay" value={stats?.payClicked ?? 0} />
         <Tile label="Paid" value={stats?.paid ?? 0} tone="sage" />
         <Tile label="To follow up" value={stats?.abandoned ?? 0} tone="coral" />
       </div>
+
+      {sources.length > 0 ? (
+        <div className="mt-4 overflow-x-auto rounded-xl border border-hairline bg-white">
+          <table className="min-w-full text-left text-xs">
+            <thead className="bg-cream-band text-[10px] font-bold uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2">Place / popup</th>
+                <th className="px-3 py-2 text-right">Saw popup</th>
+                <th className="px-3 py-2 text-right">Upgrade</th>
+                <th className="px-3 py-2 text-right">Payment</th>
+                <th className="px-3 py-2 text-right">Pay click</th>
+                <th className="px-3 py-2 text-right">Paid</th>
+                <th className="px-3 py-2 text-right">Popup → paid</th>
+                <th className="px-3 py-2 text-right">Payment → paid</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {sources.map((row) => (
+                <tr key={row.source}>
+                  <td className="px-3 py-2 font-semibold text-ink">{row.label}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.offerShown}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.offerUpgrade}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.checkoutOpened}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.payClicked}</td>
+                  <td className="px-3 py-2 text-right tabular-nums font-semibold text-sage">
+                    {row.paid}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {row.offerToPaidPct == null ? "—" : `${row.offerToPaidPct}%`}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {row.checkoutToPaidPct == null ? "—" : `${row.checkoutToPaidPct}%`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
 
       <div className="mt-4 flex gap-1 rounded-lg border border-hairline bg-white p-1 text-xs font-bold">
         {(
@@ -203,11 +254,12 @@ export function AdminPremiumCheckoutLeads({ adminKey }: { adminKey: string }) {
                   {l.phone ? ` · ${l.phone}` : " · no phone"}
                 </p>
                 <p className="mt-1 text-[11px] text-muted">
-                  Last {formatWhen(l.lastSeenAt)} · opened {l.opens}× · pay
-                  clicked {l.payClicks}×
+                  Last {formatWhen(l.lastSeenAt)} · popup {l.offerShows ?? 0}× ·
+                  payment {l.opens}× · pay clicked {l.payClicks}×
                   {l.lastMonths ? ` · ${l.lastMonths} mo` : ""}
                   {l.lastCurrency ? ` · ${l.lastCurrency}` : ""}
-                  {l.lastSource ? ` · ${l.lastSource}` : ""}
+                  {l.lastSource ? ` · ${premiumFunnelLabel(l.lastSource)}` : ""}
+                  {l.lastPath ? ` · ${l.lastPath}` : ""}
                 </p>
               </div>
               {l.phone ? (

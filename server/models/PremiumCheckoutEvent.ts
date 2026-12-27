@@ -1,6 +1,9 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
 export const PREMIUM_CHECKOUT_EVENTS = [
+  "offer_shown",
+  "offer_dismissed",
+  "offer_upgrade",
   "opened",
   "pay_clicked",
   "dismissed",
@@ -23,6 +26,7 @@ export interface IPremiumCheckoutEvent extends Document {
   currency?: string;
   orderId?: string;
   source?: string;
+  path?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -39,12 +43,15 @@ const premiumCheckoutEventSchema = new Schema<IPremiumCheckoutEvent>(
     currency: { type: String, trim: true },
     orderId: { type: String, trim: true },
     source: { type: String, trim: true, maxlength: 200 },
+    path: { type: String, trim: true, maxlength: 200 },
   },
   { timestamps: true },
 );
 
 premiumCheckoutEventSchema.index({ createdAt: -1 });
 premiumCheckoutEventSchema.index({ user: 1, createdAt: -1 });
+premiumCheckoutEventSchema.index({ source: 1, createdAt: -1 });
+premiumCheckoutEventSchema.index({ orderId: 1, createdAt: -1 });
 
 export const PremiumCheckoutEvent =
   mongoose.models.PremiumCheckoutEvent ||

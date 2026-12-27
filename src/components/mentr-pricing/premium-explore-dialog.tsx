@@ -418,6 +418,7 @@ export function PremiumExploreDialog({
 
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="pricing"
         onOpenChange={setCheckoutOpen}
         onSuccess={(p) => {
           setPremium(p);

@@ -3,11 +3,12 @@
 import { useAuth } from "@/components/auth/auth-provider";
 import { MentorPhoto } from "@/components/ui/mentor-photo";
 import { PremiumMentorBadge } from "@/components/ui/mentor-status-badges";
+import { trackPremiumFunnel } from "@/lib/premium-funnel";
 import { formatHourlyRate, type Teacher } from "@/lib/teachers";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Clock3, X, Zap } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const STORAGE_KEY = "mentr_home_premium_popup_dismissed_at";
@@ -170,6 +171,7 @@ export function HomePremiumPopup() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [mentors, setMentors] = useState<Teacher[]>([]);
+  const trackedShow = useRef(false);
 
   useEffect(() => {
     setMounted(true);
@@ -181,7 +183,13 @@ export function HomePremiumPopup() {
     if (user?.role === "parent") return;
     if (!canShowPopup()) return;
 
-    const timer = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    const timer = window.setTimeout(() => {
+      setOpen(true);
+      if (!trackedShow.current) {
+        trackedShow.current = true;
+        trackPremiumFunnel("offer_shown", "home_popup");
+      }
+    }, SHOW_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [loading, mounted, user?.role]);
 
@@ -197,6 +205,7 @@ export function HomePremiumPopup() {
   }, [open]);
 
   const dismiss = useCallback(() => {
+    trackPremiumFunnel("offer_dismissed", "home_popup");
     markDismissed();
     setOpen(false);
   }, []);
@@ -283,7 +292,11 @@ export function HomePremiumPopup() {
             <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:gap-3">
               <Link
                 href="/premiummentors"
-                onClick={dismiss}
+                onClick={() => {
+                  trackPremiumFunnel("offer_upgrade", "home_popup");
+                  markDismissed();
+                  setOpen(false);
+                }}
                 className={cn(
                   "group relative flex h-10 items-center justify-center gap-2 overflow-hidden rounded-lg sm:h-12",
                   "bg-coral text-[13px] font-semibold text-white sm:text-[14px]",
@@ -297,7 +310,9 @@ export function HomePremiumPopup() {
               <button
                 type="button"
                 onClick={() => {
-                  dismiss();
+                  trackPremiumFunnel("offer_upgrade", "home_popup");
+                  markDismissed();
+                  setOpen(false);
                   openRoleChooser("/search");
                 }}
                 className={cn(

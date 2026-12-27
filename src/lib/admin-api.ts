@@ -1006,6 +1006,9 @@ export function fetchAdminPremiumMentors(key: string) {
 }
 
 export type PremiumCheckoutStage =
+  | "offer_shown"
+  | "offer_dismissed"
+  | "offer_upgrade"
   | "opened"
   | "pay_clicked"
   | "dismissed"
@@ -1018,6 +1021,7 @@ export type AdminPremiumCheckoutLead = {
   email: string | null;
   phone: string | null;
   role: string;
+  offerShows: number;
   opens: number;
   payClicks: number;
   furthestStage: PremiumCheckoutStage;
@@ -1027,14 +1031,29 @@ export type AdminPremiumCheckoutLead = {
   lastMonths: number | null;
   lastCurrency: string | null;
   lastSource: string | null;
+  lastPath: string | null;
   paid: boolean;
+};
+
+export type AdminPremiumFunnelSource = {
+  source: string;
+  label: string;
+  offerShown: number;
+  offerUpgrade: number;
+  checkoutOpened: number;
+  payClicked: number;
+  paid: number;
+  offerToPaidPct: number | null;
+  checkoutToPaidPct: number | null;
 };
 
 export function fetchAdminPremiumCheckoutLeads(key: string, days = 30) {
   return adminFetch<{
     leads: AdminPremiumCheckoutLead[];
+    sources: AdminPremiumFunnelSource[];
     stats: {
       users: number;
+      offerShown: number;
       opened: number;
       payClicked: number;
       paid: number;

@@ -774,6 +774,7 @@ export function RequirementsFeed() {
         open={checkoutOpen}
         onOpenChange={setCheckoutOpen}
         intent="board"
+        source="board_unlock"
         onSuccess={() => {
           setCheckoutOpen(false);
           reload();

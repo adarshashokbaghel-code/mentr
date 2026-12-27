@@ -484,6 +484,7 @@ export function WhoViewedCard({
       <PremiumCheckoutDialog
         open={checkoutOpen}
         intent={checkoutIntent}
+        source="who_viewed"
         onOpenChange={setCheckoutOpen}
         onSuccess={() => {
           setCheckoutOpen(false);

@@ -106,6 +106,7 @@ export default function BoardPage() {
       <PremiumCheckoutDialog
         open={upgradeCheckoutOpen}
         intent="board"
+        source="board_upgrade_popup"
         onOpenChange={setUpgradeCheckoutOpen}
         onSuccess={() => {
           setUpgradeCheckoutOpen(false);

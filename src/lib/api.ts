@@ -416,6 +416,7 @@ export const premiumMentorApi = {
       legalVersion?: string;
       currency?: PremiumCurrency;
       source?: string;
+      path?: string;
       couponCode?: string | null;
     },
   ) =>
@@ -442,6 +443,7 @@ export const premiumMentorApi = {
         legalVersion: opts?.legalVersion,
         currency: opts?.currency,
         source: opts?.source,
+        path: opts?.path,
         couponCode: opts?.couponCode || undefined,
       }),
       timeoutMs: 30_000,
@@ -461,6 +463,7 @@ export const premiumMentorApi = {
     razorpay_order_id: string;
     razorpay_payment_id: string;
     razorpay_signature: string;
+    source?: string;
   }) =>
     request<{
       alreadyApplied: boolean;
@@ -473,17 +476,27 @@ export const premiumMentorApi = {
       timeoutMs: 45_000,
     }),
 
-  cancel: (orderId: string, reason: "dismissed" | "failed" = "dismissed") =>
+  cancel: (
+    orderId: string,
+    reason: "dismissed" | "failed" = "dismissed",
+    source?: string,
+  ) =>
     request<{ ok: boolean }>("/premium-mentor/cancel", {
       method: "POST",
-      body: JSON.stringify({ orderId, reason }),
+      body: JSON.stringify({ orderId, reason, source }),
     }),
 
   trackCheckout: (body: {
-    event: "opened" | "dismissed";
+    event:
+      | "offer_shown"
+      | "offer_dismissed"
+      | "offer_upgrade"
+      | "opened"
+      | "dismissed";
     months?: number;
     currency?: PremiumCurrency;
     source?: string;
+    path?: string;
   }) =>
     request<{ ok: boolean }>("/premium-mentor/checkout-event", {
       method: "POST",

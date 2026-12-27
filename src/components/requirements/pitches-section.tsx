@@ -165,6 +165,7 @@ export function PitchesSection() {
       )}
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="dashboard_pitches"
         onOpenChange={setCheckoutOpen}
         onSuccess={() => {
           setCheckoutOpen(false);

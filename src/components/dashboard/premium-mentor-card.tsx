@@ -78,6 +78,7 @@ export function PremiumMentorCard({
         razorpay_order_id: string;
         razorpay_payment_id: string;
         razorpay_signature: string;
+        source?: string;
       };
       if (!payload.razorpay_order_id || !payload.razorpay_payment_id) return;
       void premiumMentorApi.verify(payload).then((res) => {
@@ -90,6 +91,7 @@ export function PremiumMentorCard({
             months: res.payment.months,
             currency: res.payment.currency,
             value: res.payment.amountCharged,
+            source: payload.source,
           });
         }
         sessionStorage.removeItem("mentr_premium_pending_payment");
@@ -137,6 +139,7 @@ export function PremiumMentorCard({
     <>
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="premium_card"
         onOpenChange={setCheckoutOpen}
         onSuccess={(p) => {
           setPremium(p);

@@ -22,6 +22,10 @@ import {
 } from "@/lib/api";
 import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 import { LEGAL_DOCS_VERSION } from "@/lib/legal";
+import {
+  trackPremiumFunnel,
+  type PremiumFunnelSource,
+} from "@/lib/premium-funnel";
 import { cn } from "@/lib/utils";
 import { Check, Loader2, Tag, X } from "lucide-react";
 import Link from "next/link";
@@ -122,6 +126,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   onSuccess?: (premium: PremiumMentorState) => void;
   intent?: "default" | "parent-list" | "board";
+  source?: PremiumFunnelSource;
 };
 
 export function PremiumCheckoutDialog({
@@ -129,7 +134,9 @@ export function PremiumCheckoutDialog({
   onOpenChange,
   onSuccess,
   intent = "default",
+  source = "unknown",
 }: Props) {
+  const funnelSource = source;
   const { user, setUser } = useAuth();
   const [plans, setPlans] = useState<PremiumPlanOption[]>([]);
   const [usdPerMonth, setUsdPerMonth] = useState(5);
@@ -246,23 +253,14 @@ export function PremiumCheckoutDialog({
     }
     if (!isLoggedIn || checkoutSession.current.tracked) return;
     checkoutSession.current.tracked = true;
-    void premiumMentorApi
-      .trackCheckout({ event: "opened", source: window.location.pathname })
-      .catch(() => {});
-  }, [open, isLoggedIn]);
+    trackPremiumFunnel("opened", funnelSource, { months, currency });
+  }, [open, isLoggedIn, funnelSource, months, currency]);
 
   function handleOpenChange(next: boolean) {
     if (paying) return;
     const s = checkoutSession.current;
     if (!next && s.tracked && !s.orderStarted && !s.paid) {
-      void premiumMentorApi
-        .trackCheckout({
-          event: "dismissed",
-          months,
-          currency,
-          source: window.location.pathname,
-        })
-        .catch(() => {});
+      trackPremiumFunnel("dismissed", funnelSource, { months, currency });
     }
     onOpenChange(next);
   }
@@ -312,7 +310,8 @@ export function PremiumCheckoutDialog({
         acceptedLegal: true,
         legalVersion: LEGAL_DOCS_VERSION,
         currency: "INR",
-        source: window.location.pathname,
+        source: funnelSource,
+        path: window.location.pathname,
         couponCode: activeCoupon?.code ?? null,
       });
       orderId = order.orderId;
@@ -325,13 +324,14 @@ export function PremiumCheckoutDialog({
           order.currency === "INR"
             ? order.amountInr
             : (order.amountMinor ?? 0) / 100,
+        source: funnelSource,
       });
 
       const ok = await loadRazorpayScript();
       if (!ok || !window.Razorpay) {
         setError("Payment window could not load. Please try again.");
         setPaying(false);
-        if (orderId) void premiumMentorApi.cancel(orderId);
+        if (orderId) void premiumMentorApi.cancel(orderId, "failed", funnelSource);
         return;
       }
 
@@ -356,7 +356,7 @@ export function PremiumCheckoutDialog({
           ondismiss: () => {
             setRazorpayOpen(false);
             setPaying(false);
-            if (orderId) void premiumMentorApi.cancel(orderId);
+            if (orderId) void premiumMentorApi.cancel(orderId, "dismissed", funnelSource);
           },
         },
         handler: async (response: unknown) => {
@@ -369,6 +369,7 @@ export function PremiumCheckoutDialog({
             razorpay_order_id: r.razorpay_order_id,
             razorpay_payment_id: r.razorpay_payment_id,
             razorpay_signature: r.razorpay_signature,
+            source: funnelSource,
           };
           try {
             sessionStorage.setItem(
@@ -404,6 +405,7 @@ export function PremiumCheckoutDialog({
                   (order.currency === "INR"
                     ? order.amountInr
                     : (order.amountMinor ?? 0) / 100),
+                source: funnelSource,
               });
               checkoutSession.current.paid = true;
               onSuccess?.(verified.premium);
@@ -436,7 +438,7 @@ export function PremiumCheckoutDialog({
       rzp.on("payment.failed", () => {
         setError("Payment did not go through. You were not charged.");
         setPaying(false);
-        if (orderId) void premiumMentorApi.cancel(orderId, "failed");
+        if (orderId) void premiumMentorApi.cancel(orderId, "failed", funnelSource);
       });
 
       setRazorpayOpen(true);

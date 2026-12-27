@@ -961,6 +961,7 @@ export default function DashboardPage() {
       <PremiumCheckoutDialog
         open={parentListCheckoutOpen}
         intent="parent-list"
+        source="dashboard_parent_list"
         onOpenChange={setParentListCheckoutOpen}
         onSuccess={() => {
           setParentListCheckoutOpen(false);
@@ -969,6 +970,7 @@ export default function DashboardPage() {
       />
       <PremiumCheckoutDialog
         open={upgradeCheckoutOpen}
+        source="dashboard_upgrade_popup"
         onOpenChange={setUpgradeCheckoutOpen}
         onSuccess={() => {
           setUpgradeCheckoutOpen(false);
