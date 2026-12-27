@@ -3,7 +3,7 @@ import { LAUNCH_HUB_CITY, SITE_BRAND, absoluteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Request a feature & contact us — Mentr by Paprly",
+  title: "Request a feature & contact us",
   description: `Request a feature on ${SITE_BRAND}, send feedback, and rate us out of 5. Built with parents and tutors in ${LAUNCH_HUB_CITY}, India, and worldwide.`,
   keywords: [
     "request a feature Mentr",

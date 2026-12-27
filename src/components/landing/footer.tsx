@@ -13,9 +13,9 @@ export function Footer() {
           <div>
             <MentrBrand variant="light" logoClassName="h-8" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
-              Free tutor and mentor finder, plus learning
-              resources. Search locally or online, connect on WhatsApp after
-              both sides accept — zero fees, zero commission.
+              Find verified tutors and mentors nearby or online. Parents search
+              and book for free. Tutors list free and keep 100% of tuition.
+              Premium is ₹199/month when a tutor wants to see who asked and reply.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold text-butter">
@@ -28,7 +28,7 @@ export function Footer() {
                 Free tools
               </span>
               <span className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold text-butter">
-                ₹0 forever
+                Parents pay ₹0
               </span>
             </div>
             <div className="mt-6">
@@ -81,7 +81,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} Mentr.
           </p>
-          <p>Parents find teachers. Faculty get found. Free.</p>
+          <p>Parents never pay. Tutors can list free.</p>
         </div>
       </div>
     </footer>

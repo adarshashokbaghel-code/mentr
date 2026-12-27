@@ -23,9 +23,9 @@ const STEPS = [
 ] as const;
 
 const field =
-  "mt-1.5 h-11 w-full rounded-lg border-2 border-ink/10 bg-white px-3 text-sm font-medium text-ink outline-none placeholder:text-muted/70 focus:border-ink/40 focus:ring-2 focus:ring-ink/5";
+  "mt-1.5 h-11 w-full rounded-lg border border-hairline/10 bg-white px-3 text-sm font-medium text-ink outline-none placeholder:text-muted/70 focus:border-ink/40 focus:ring-2 focus:ring-ink/5";
 const area =
-  "mt-1.5 w-full resize-none rounded-lg border-2 border-ink/10 bg-white px-3 py-2.5 text-sm leading-relaxed text-ink outline-none placeholder:text-muted/70 focus:border-ink/40 focus:ring-2 focus:ring-ink/5";
+  "mt-1.5 w-full resize-none rounded-lg border border-hairline/10 bg-white px-3 py-2.5 text-sm leading-relaxed text-ink outline-none placeholder:text-muted/70 focus:border-ink/40 focus:ring-2 focus:ring-ink/5";
 
 const KIND_PANEL: Record<
   ContactKindId,
@@ -270,7 +270,7 @@ export function FeedbackForm({
     return (
       <div
         className={cn(
-          "rounded-2xl border-2 border-ink bg-white px-6 py-12 text-center sm:px-10",
+          "rounded-2xl border border-hairline bg-white px-6 py-12 text-center sm:px-10",
           hardShadowSm,
         )}
       >
@@ -297,7 +297,7 @@ export function FeedbackForm({
     <form
       onSubmit={isStep2 ? handleSubmit : (e) => e.preventDefault()}
       className={cn(
-        "rounded-2xl border-2 border-ink bg-white p-5 sm:p-7",
+        "rounded-2xl border border-hairline bg-white p-5 sm:p-7",
         hardShadowSm,
       )}
     >
@@ -313,9 +313,9 @@ export function FeedbackForm({
               disabled={i > step}
               onClick={() => i < step && onStepChange(i)}
               className={cn(
-                "flex min-w-0 flex-1 flex-col rounded-xl border-2 px-3 py-2.5 text-left transition-all sm:px-4 sm:py-3",
+                "flex min-w-0 flex-1 flex-col rounded-xl border px-3 py-2.5 text-left transition-all sm:px-4 sm:py-3",
                 active
-                  ? "border-ink bg-cream shadow-[3px_3px_0_0_#1c1a17]"
+                  ? "border-ink bg-cream shadow-[0_8px_24px_rgba(26,35,28,0.06)]"
                   : done
                     ? "border-sage/30 bg-sage-wash/50 cursor-pointer"
                     : "border-ink/10 bg-white opacity-60",
@@ -450,7 +450,7 @@ export function FeedbackForm({
         {isStep2 && (
           <div
             className={cn(
-              "rounded-xl border-2 p-4 sm:p-5 transition-colors",
+              "rounded-xl border p-4 sm:p-5 transition-colors",
               panel.panel,
             )}
           >
@@ -544,7 +544,7 @@ export function FeedbackForm({
                           onMouseEnter={() => setHoverRating(n)}
                           onClick={() => setRating(n)}
                           className={cn(
-                            "flex h-12 w-12 items-center justify-center rounded-xl border-2 transition hover:scale-105",
+                            "flex h-12 w-12 items-center justify-center rounded-xl border transition hover:scale-105",
                             active
                               ? "border-butter bg-white"
                               : "border-ink/10 bg-white/80 hover:border-ink/25",
@@ -599,7 +599,7 @@ export function FeedbackForm({
             variant="secondary"
             size="lg"
             onClick={handleBack}
-            className="h-11 gap-2 border-2 border-ink/15"
+            className="h-11 gap-2 border border-hairline/15"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
@@ -613,7 +613,7 @@ export function FeedbackForm({
             type="button"
             size="lg"
             onClick={handleContinue}
-            className="h-12 w-full gap-2 border-2 border-ink shadow-[3px_3px_0_0_#1c1a17] sm:w-auto sm:min-w-[180px]"
+            className="h-12 w-full gap-2 border border-hairline shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto sm:min-w-[180px]"
           >
             Continue
             <ArrowRight className="h-4 w-4" />
@@ -623,7 +623,7 @@ export function FeedbackForm({
             type="submit"
             size="lg"
             disabled={sending}
-            className="h-12 w-full gap-2 border-2 border-ink shadow-[3px_3px_0_0_#1c1a17] sm:w-auto sm:min-w-[220px]"
+            className="h-12 w-full gap-2 border border-hairline shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto sm:min-w-[220px]"
           >
             {sending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

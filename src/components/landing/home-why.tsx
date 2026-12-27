@@ -31,7 +31,7 @@ export function HomeWhy() {
         <div
           role="tablist"
           aria-label="Why Mentr"
-          className="flex flex-wrap gap-1 rounded-xl border-2 border-ink bg-white p-1"
+          className="flex flex-wrap gap-1 rounded-xl border border-hairline bg-white p-1"
         >
           {TABS.map((item) => (
             <button

@@ -16,6 +16,8 @@ const PRIVATE_PATHS = [
   "/login",
   "/tmp-wa-preview",
   "/learnpython/lms",
+  "/parentslist",
+  "/looking/",
 ];
 
 /** Answer engines and AI crawlers may read public pages. Private app routes stay closed. */

@@ -32,13 +32,11 @@ export function parsePremiumCurrency(raw: unknown): PremiumCurrency | null {
  * Server decides the charge currency. Both prices are fixed server-side, so a
  * client override only picks which fixed price applies — never the amount.
  */
-export function resolvePremiumCurrency(opts: {
+export function resolvePremiumCurrency(_opts: {
   country: string | null;
   requested?: PremiumCurrency | null;
 }): PremiumCurrency {
-  if (!isInternationalBillingEnabled()) return "INR";
-  if (opts.requested) return opts.requested;
-  if (opts.country && opts.country !== "IN") return "USD";
+  // India launch: every tutor checkout is charged in rupees.
   return "INR";
 }
 
@@ -130,8 +128,8 @@ export async function buildPremiumBillingContext(
   return {
     country,
     currency,
-    internationalEnabled,
-    availableCurrencies: internationalEnabled ? ["INR", "USD"] : ["INR"],
-    local,
+    internationalEnabled: false,
+    availableCurrencies: ["INR"],
+    local: null,
   };
 }

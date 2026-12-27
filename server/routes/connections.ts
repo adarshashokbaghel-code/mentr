@@ -10,6 +10,12 @@ import {
   notifyParentConnectionDeclined,
   notifyParentTeacherOutreach,
 } from "../services/parent-notifications";
+import {
+  lockedParentLabel,
+  NEED_PREMIUM,
+  NEED_PREMIUM_MESSAGE,
+  tutorHasInboundPremium,
+} from "../lib/premium-inbound";
 
 const router = Router();
 
@@ -51,12 +57,15 @@ function serializeForParent(
   };
 }
 
-function serializeForTeacher(c: IConnection) {
+function serializeForTeacher(c: IConnection, locked = false) {
   return {
     id: c._id.toString(),
-    parentName: c.parentName?.trim() || "Deleted user",
+    contactLocked: locked,
+    parentName: locked
+      ? lockedParentLabel()
+      : c.parentName?.trim() || "Deleted user",
     parentArea: c.parentArea ?? null,
-    message: c.message,
+    message: locked ? "" : c.message,
     status: c.status,
     sentAt: c.createdAt,
     respondedAt: c.respondedAt ?? null,
@@ -377,10 +386,11 @@ router.get("/requests", async (req: AuthenticatedRequest, res: Response) => {
       .limit(100)) as IConnection[];
 
     const pending = connections.filter((c) => c.status === "pending");
+    const premium = await tutorHasInboundPremium(req.auth!.sub);
 
     res.json({
       pendingCount: pending.length,
-      requests: connections.map(serializeForTeacher),
+      requests: connections.map((c) => serializeForTeacher(c, !premium)),
     });
   } catch (error) {
     console.error("list connection requests error:", error);
@@ -413,6 +423,16 @@ router.post(
       }
 
       const isParent = req.auth!.role === "parent";
+      if (!isParent) {
+        const premium = await tutorHasInboundPremium(req.auth!.sub);
+        if (!premium) {
+          res.status(402).json({
+            error: NEED_PREMIUM_MESSAGE,
+            code: NEED_PREMIUM,
+          });
+          return;
+        }
+      }
       // Only the recipient may respond, never the sender
       const connection = (await Connection.findOne(
         isParent

@@ -10,7 +10,6 @@ import {
 } from "@/lib/faqs";
 import { cn } from "@/lib/utils";
 import {
-  ArrowRight,
   BookOpen,
   ChevronDown,
   HelpCircle,
@@ -38,10 +37,10 @@ import {
 } from "./shared";
 
 const faqStats = [
-  { value: "100%", label: "Free for both sides", tint: "bg-lavender", icon: Wallet },
+  { value: "₹0", label: "Parents never pay", tint: "bg-lavender", icon: Wallet },
   { value: "₹0", label: "Platform fee", tint: "bg-butter", icon: ShieldCheck },
   { value: "Verified", label: "Every teacher", tint: "bg-sage-wash", icon: ShieldCheck },
-  { value: "Direct", label: "WhatsApp contact", tint: "bg-coral-wash", icon: MessageCircle },
+  { value: "After", label: "Tutor accepts, then WhatsApp", tint: "bg-coral-wash", icon: MessageCircle },
 ];
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -59,7 +58,7 @@ function FaqAccordion({ category }: { category: FaqCategoryId }) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border-2 border-dashed border-ink/20 bg-cream py-12 text-center text-muted">
+      <p className="rounded-xl border border-dashed border-ink/20 bg-cream py-12 text-center text-muted">
         No questions in this category yet.
       </p>
     );
@@ -73,7 +72,7 @@ function FaqAccordion({ category }: { category: FaqCategoryId }) {
           <article
             key={faq.question}
             className={cn(
-              "overflow-hidden rounded-2xl border-2 bg-white transition-all duration-200",
+              "overflow-hidden rounded-2xl border bg-white transition-all duration-200",
               isOpen
                 ? cn("border-ink", hardShadowSm)
                 : "border-ink/10 hover:border-ink/30",
@@ -87,9 +86,9 @@ function FaqAccordion({ category }: { category: FaqCategoryId }) {
             >
               <span
                 className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-bold transition",
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-bold transition",
                   isOpen
-                    ? "border-ink bg-coral text-white shadow-[2px_2px_0_0_#1c1a17]"
+                    ? "border-ink bg-coral text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                     : "border-ink/20 bg-cream text-ink",
                 )}
               >
@@ -115,7 +114,7 @@ function FaqAccordion({ category }: { category: FaqCategoryId }) {
               )}
             >
               <div className="overflow-hidden">
-                <div className="border-t-2 border-ink/10 bg-butter/25 px-5 py-5 sm:px-6 sm:pl-[4.5rem]">
+                <div className="border-t border-hairline/10 bg-butter/25 px-5 py-5 sm:px-6 sm:pl-[4.5rem]">
                   <p className="text-[15px] leading-relaxed text-ink/80">{faq.answer}</p>
                 </div>
               </div>
@@ -151,19 +150,18 @@ function FaqHero() {
 
         <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
           {FAQS.length} answers on demo bookings, WhatsApp contact, tutor
-          verification, and why Mentr stays 100% free for parents and faculty
-          worldwide.
+          verification, parent booking, and how Free and Premium work for tutors.
         </p>
 
         <div className="mx-auto mt-8 flex max-w-lg flex-wrap justify-center gap-2">
           <LpPill tint="lavender">{FAQS.length} answers</LpPill>
-          <LpPill tint="sage">100% free</LpPill>
+          <LpPill tint="sage">Parents never pay</LpPill>
           <LpPill tint="butter">No hidden fees</LpPill>
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link href="/parents">
-            <Button size="lg" className="gap-2 shadow-[3px_3px_0_0_#1c1a17]">
+            <Button size="lg" className="gap-2 shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
               <Search className="h-4 w-4" />
               For parents
             </Button>
@@ -203,7 +201,7 @@ function AudienceCards() {
       bg: "bg-butter",
       title: "List free. Keep 100%.",
       desc: "No coins, no lead packs, no commission. Create a profile, set availability, review demo bookings, and pitch on the requirements board.",
-      perks: ["Free to list & get contacted", "Confirm demos in your inbox", "0% cut on tuition fees", "Requirements board access"],
+      perks: ["List free", "2 pitches a day", "0% cut on tuition fees", "Premium to see who asked"],
       href: "/for-faculty",
       cta: "Faculty — full guide",
       icon: UserPlus,
@@ -214,23 +212,23 @@ function AudienceCards() {
   return (
     <section className="bg-white py-12 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
-        <SectionHeader number="02" eyebrow="Pick your path" title="Parents and faculty." accent="Both completely free." />
+        <SectionHeader number="02" eyebrow="Pick your path" title="Parents stay free." accent="Tutors can list free." />
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           {cards.map((card) => (
             <div
               key={card.tag}
               className={cn(
-                "group relative flex flex-col overflow-hidden rounded-2xl border-2 border-ink p-7 sm:p-9",
+                "group relative flex flex-col overflow-hidden rounded-2xl border border-hairline p-7 sm:p-9",
                 card.bg,
                 hardShadow,
                 "transition-transform duration-200 hover:-translate-y-1",
               )}
             >
               <div className="relative flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ink bg-white text-lg font-bold text-coral shadow-[2px_2px_0_0_#1c1a17]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-hairline bg-white text-lg font-bold text-coral shadow-[0_4px_12px_rgba(26,35,28,0.06)]">
                   {card.step}
                 </span>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ink bg-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-hairline bg-white">
                   <card.icon className="h-5 w-5 text-ink" />
                 </span>
                 <span className={cn("text-xs font-bold uppercase tracking-wider", card.tagColor)}>{card.tag}</span>
@@ -240,7 +238,7 @@ function AudienceCards() {
               <ul className="relative mt-6 space-y-2.5">
                 {card.perks.map((perk) => (
                   <li key={perk} className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-ink bg-white text-[9px] font-bold">✓</span>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-md border border-hairline bg-white text-[9px] font-bold">✓</span>
                     {perk}
                   </li>
                 ))}
@@ -291,7 +289,7 @@ function FlowPreview() {
         <SectionHeader number="03" eyebrow="How it works" title="One connector." accent="Both sides win." />
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           {flows.map((flow) => (
-            <div key={flow.label} className={cn("overflow-hidden rounded-2xl border-2 border-ink bg-white", hardShadowSm)}>
+            <div key={flow.label} className={cn("overflow-hidden rounded-2xl border border-hairline bg-white", hardShadowSm)}>
               <BrowserFrame url={flow.url} headerClassName="bg-cream" className="rounded-none border-0 shadow-none">
                 <div className="space-y-2.5 bg-cream p-4 sm:p-5">
                   <p
@@ -305,11 +303,11 @@ function FlowPreview() {
                   {flow.steps.map((step, i) => (
                     <div
                       key={step}
-                      className="flex items-center gap-3.5 rounded-xl border-2 border-ink/10 bg-white px-4 py-3 transition hover:border-ink/25"
+                      className="flex items-center gap-3.5 rounded-xl border border-hairline/10 bg-white px-4 py-3 transition hover:border-ink/25"
                     >
                       <span
                         className={cn(
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-sm font-bold text-white shadow-[2px_2px_0_0_#1c1a17]",
+                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline text-sm font-bold text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]",
                           flow.color === "coral" ? "bg-coral" : "bg-sage",
                         )}
                       >
@@ -352,10 +350,10 @@ function ComparisonSection() {
           </p>
         </div>
 
-        <div className={cn("mt-12 overflow-hidden rounded-2xl border-2 border-white/20 bg-white text-ink", hardShadow)}>
-          <div className="grid grid-cols-3 border-b-2 border-ink bg-cream text-center text-[11px] font-bold">
+        <div className={cn("mt-12 overflow-hidden rounded-2xl border border-white/20 bg-white text-ink", hardShadow)}>
+          <div className="grid grid-cols-3 border-b border-hairline bg-cream text-center text-[11px] font-bold">
             <div className="px-3 py-4 text-muted">Feature</div>
-            <div className="border-x-2 border-ink bg-coral-wash px-3 py-4 text-coral">Mentr</div>
+            <div className="border-x border-hairline bg-coral-wash px-3 py-4 text-coral">Mentr</div>
             <div className="px-3 py-4 text-muted">UrbanPro / Agencies</div>
           </div>
           {rows.map((row) => (
@@ -368,7 +366,7 @@ function ComparisonSection() {
             >
               <div className="flex items-center px-4 py-4 text-sm font-medium">{row.label}</div>
               <div className="flex items-center justify-center border-x border-hairline px-3 py-4">
-                <span className="rounded-lg border-2 border-ink bg-sage-wash px-3 py-1 text-sm font-bold text-sage">{row.mentr}</span>
+                <span className="rounded-lg border border-hairline bg-sage-wash px-3 py-1 text-sm font-bold text-sage">{row.mentr}</span>
               </div>
               <div className="flex items-center justify-center px-3 py-4 text-sm text-muted line-through decoration-muted/50">
                 {row.other}
@@ -411,7 +409,7 @@ export function FaqLanding() {
                   type="button"
                   onClick={() => setCategory(cat.id)}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-all duration-200",
+                    "inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all duration-200",
                     category === cat.id
                       ? cn("border-ink bg-coral text-white -translate-y-0.5", hardShadowSm)
                       : "border-ink/15 bg-white text-ink hover:border-ink/35 hover:bg-cream",
@@ -450,12 +448,12 @@ export function FaqLanding() {
       <LpFinalCta
         eyebrow="Still have a question?"
         title="Try it — searching and listing are both free."
-        description="Browse verified tutors worldwide or create a free faculty profile. No credit card, no coins, no commission."
+        description="Browse verified tutors worldwide or create a free faculty profile. Parents never pay. Tutors list free. Premium is ₹199/month to see who asked."
         primaryLabel="Find a teacher — free"
         primaryHref="/search"
         secondaryLabel="Contact us"
         secondaryHref="/contact"
-        perks={["Free forever", "Verified tutors", "Direct WhatsApp", "No commission"]}
+        perks={["Parents never pay", "Verified tutors", "Tutors list free", "No commission"]}
       />
     </main>
   );

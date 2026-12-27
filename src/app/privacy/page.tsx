@@ -8,8 +8,21 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy policy",
   description:
-    "How Mentr collects, uses, and shares data for parents, students, and mentors — including when phone numbers and emails are visible.",
+    "How Mentr collects, uses, and shares data for parents, students, and mentors — including Free vs Premium visibility of parent contact details.",
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: "Privacy policy",
+    description:
+      "How Mentr collects, uses, and shares data for parents, students, and mentors.",
+    url: "/privacy",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy policy",
+    description:
+      "How Mentr collects, uses, and shares data for parents, students, and mentors.",
+  },
 };
 
 const sections = [
@@ -58,7 +71,7 @@ const sections = [
       "To offer connectivity between people interested in tutoring/mentoring and mentors — including Premium directory tools for eligible mentors.",
       "To verify email ownership (for Mentr accounts), reduce spam and abuse, and investigate safety reports.",
       "To send transactional messages (OTP, important account notices). Marketing emails, if any, will follow applicable law and opt-out options.",
-      "To improve the product using aggregated analytics on public pages (Google Analytics) and to fund free use via ads on public pages (Google AdSense), as described below.",
+      "To improve the product using aggregated analytics (Google Analytics) on public pages and logged-in product pages except admin surfaces. When ads are enabled, public pages may also show Google AdSense ads, as described below.",
     ],
   },
   {
@@ -74,31 +87,34 @@ const sections = [
     ],
   },
   {
-    title: "What Premium is (and is not)",
+    title: "Free and Premium for tutors",
     body: [
-      "Premium is an optional paid plan for mentors. It is meant for serious, verified mentors who want extra connectivity tools.",
-      "What Premium is: access to tools such as a parent/enquiry directory and a limited number of daily contact “reveals” so you can introduce yourself about tutoring or mentoring. Reveal parent on the requirements (pitch) board and a reveal in the parent directory share one daily cap. They are not separate allowances.",
-      "What Premium is not: a placement agency, a staffing service, a guaranteed-hire product, or a promise of students, replies, trials, fees, or income.",
-      "Mentr only offers connectivity. Whether a parent replies or hires you depends on your outreach, fit, timing, and their choice — not on Premium payment alone.",
-      "Reveal limits, unlock time windows, and who appears in the directory can change as the product evolves. Paying for Premium buys access to the tools described at purchase — not a conversion result.",
-      "When you unlock a contact: introduce yourself clearly, confirm interest, and do not harass. Misuse can lead to suspension under our Terms.",
+      "Parents, guardians, and adult students never pay Mentr to search, post a requirement, or book a demo.",
+      "A tutor may list a profile on the Free plan at ₹0. Free tutors can appear in search, keep a live listing, and pitch up to 2 parent posts a day, unless a different fair-use cap is shown in the product.",
+      "Premium is an optional prepaid plan for tutors, priced in Indian rupees: ₹199 for 1 month, ₹499 for 3 months, or ₹1,499 for 12 months. The displayed price is the amount charged. Mentr does not add GST on top of that displayed price. Payment is processed by Razorpay. Mentr does not store full card numbers.",
+      "Premium is prepaid for the months selected. It does not auto-renew. When the paid period ends, Premium tools stop and the tutor returns to Free rules. A tutor who already paid keeps Premium until the expiry already recorded on the account. We do not shorten a paid term that is still running.",
+      "What Premium includes: seeing the parent’s name, phone, email, and WhatsApp on inbound requests (demo bookings, accepted pitches, and similar parent-to-tutor requests); accepting or replying to those requests; unlimited board pitches; the parent directory and related outbound reveal tools; and the other Premium listing perks shown at checkout (badge, featured placement, and SPOC where offered).",
+      "What Premium is not: a placement agency, a staffing service, a guaranteed-hire product, or a promise of students, replies, trials, fees, or income. Mentr sells access to the tools described at purchase.",
+      "Directory and requirements-board outbound reveals remain a separate Premium tool from inbound requests. An inbound parent who already asked for a Premium tutor stays visible for that tutor while Premium is active, and that inbound view does not consume the daily directory reveal cap. Outbound directory reveals currently share a daily cap of 5 parent contacts and an unlock window of about two hours, resetting at midnight IST, unless the product later changes those limits with notice on this page or in the product.",
     ],
   },
   {
     title: "When your phone number and email are visible",
     body: [
       "Contacts are never a public open list for anonymous website visitors. Visibility depends on the situation:",
-      "Standard connect / pitch: a mentor’s WhatsApp is shown to a parent only after the mentor accepts that parent’s request (or the parent accepts the mentor’s pitch). A parent’s full contact unlocks for a mentor only after that acceptance, unless the mentor uses a Premium reveal (directory or Reveal parent on the requirements board) under the daily cap below. Decline or ignore → no full contact either way.",
-      "Premium directory: entries (from Mentr signup or multi-source enquiries above) may show name, area/city, and interest signals with contact masked. A Premium mentor may use a daily reveal to see phone and/or email for a limited unlock window (currently about two hours per reveal, with a daily cap of 5 parent contacts, resetting at midnight IST). After that, it locks again for that mentor unless product rules say otherwise.",
-      "Requirements board (pitch board): a Premium mentor may also use Reveal parent on a posted requirement to see that parent’s contact. That action is a parent-contact reveal. It counts toward the same daily cap of 5 as a reveal in the Premium directory. Using it on the board does not add extra reveals, and using the directory does not add a separate board allowance. The same unlock window applies.",
-      "Guest requirement forms: what you submit may go to the mentors you chose and to Mentr admins for delivery and abuse control.",
-      "Admins may access data to run the service and safety — not to sell contacts as a data-broker product.",
+      "Inbound requests: if a parent books a demo, accepts a pitch, or otherwise asks for a tutor, a Free tutor can see that a request exists. The product keeps the request locked on Free: the tutor does not see the parent’s name, phone, email, WhatsApp, or free-text notes, and cannot accept, call, or WhatsApp until Premium is active. Premium shows the parent so the tutor can reply.",
+      "Tutor contact shown to parents: a tutor’s public listing may show the details the tutor chose to publish. After a tutor with Premium accepts a demo or a parent accepts a Premium tutor’s pitch, the parties can use the contact details the product then shows, as described in the dashboard.",
+      "Premium directory and outbound board reveals: directory entries (from Mentr signup or multi-source enquiries above) may show name, area/city, and interest signals with contact masked. A Premium mentor may use a daily reveal to see phone and/or email for a limited unlock window. Reveal parent on the requirements board counts toward the same daily cap. These outbound tools are separate from inbound requests a parent already sent to that tutor.",
+      "Guest requirement forms: what you submit may go to the mentors you chose and to Mentr admins for delivery and abuse control. A Free mentor still does not receive the parent’s name or phone from that inbound flow until Premium is active.",
+      "Admins may access data to run the service, payments, and safety — not to sell contacts as a data-broker product.",
     ],
   },
   {
     title: "If you are a parent or student on Mentr",
     body: [
-      "By registering (or if your enquiry was lawfully shared with us for tutoring/mentoring connectivity), you understand name, location, and contact details may be used so verified and Premium mentors can reach people who may need help — under the visibility rules above.",
+      "Booking, searching, and posting stay free for you. You do not pay Mentr to contact a tutor.",
+      "By registering (or if your enquiry was lawfully shared with us for tutoring/mentoring connectivity), you understand name, location, and contact details may be used so tutors can be matched and so a tutor with active Premium can reply to a request you sent — under the visibility rules above.",
+      "If you request a Free tutor, that tutor can see that a request arrived. Mentr does not show them your name or number until they have Premium. Your dashboard is the place to track the request.",
       "We may also show internal seed/backfill directory rows for product density; those are not a substitute for rules on real or partner-sourced records.",
       "Edit your Mentr profile in the dashboard. For deletion or correction, email hello@mentr.in (we aim for 7 days, subject to legal retention such as payments).",
     ],
@@ -116,8 +132,8 @@ const sections = [
     title: "Cookies & sessions",
     body: [
       "We use a session cookie / token to keep you signed in.",
-      "We use Google Analytics (gtag.js) on public adult/parent marketing and guide pages to understand traffic. Analytics may set cookies such as _ga.",
-      "We use Google AdSense on public marketing and guide pages aimed at parents and tutors. Google and partners may use cookies for ads, including personalised ads where applicable. We do not load AdSense on logged-in dashboards.",
+      "We use Google Analytics (gtag.js) on public pages and on logged-in product pages, including dashboards and checkout, to understand traffic and the signup-to-payment funnel. Analytics may set cookies such as _ga. We do not load Google Analytics on admin surfaces.",
+      "When advertising is switched on, public marketing and guide pages aimed at parents and tutors may load Google AdSense. Google and partners may then use cookies for ads, including personalised ads where applicable. We do not load AdSense on logged-in dashboards. Ads are not loaded unless advertising is switched on in the product.",
       "You can manage ad personalisation in Google Ad Settings and control cookies in your browser. See also our Cookie policy.",
     ],
   },
@@ -126,14 +142,23 @@ const sections = [
     body: [
       "Edit profile details anytime from your dashboard.",
       "Delete your account from the bottom of your dashboard. You must type delete to confirm. You can also email hello@mentr.in from your registered address. Razorpay may keep the payment record for a charge that already went through.",
-      "Public pages show a cookie notice; your choice is stored on your device.",
+      "Public pages show a cookie notice; dismissing it stores that preference on your device. That notice does not currently switch Google Analytics or AdSense on or off.",
+    ],
+  },
+  {
+    title: "Privacy rights in India",
+    body: [
+      "Mentr is operated from Bengaluru, India. Depending on applicable law, including the Digital Personal Data Protection Act, 2023 and rules notified under it, you may have rights to access, correct, or erase personal data we hold about you, and to raise a grievance.",
+      "To make a request, email hello@mentr.in from your registered address, or with enough information for us to find your record. We review access, correction, and deletion requests. Account deletion is also available from the dashboard. Payment records may be retained where a charge already went through.",
+      "This section describes how requests are handled in the product today. It is not legal advice. Counsel should confirm DPDP duties, notices, consent for partner-sourced leads, and grievance-officer requirements before this page is treated as a complete compliance statement.",
+      "We do not currently publish a separate named grievance officer on this page. Privacy requests go to hello@mentr.in.",
     ],
   },
   {
     title: "Changes",
     body: [
       "Material changes will be noted on this page with an updated date. Continued use after changes means you accept the updated policy where permitted by law. Significant changes may also be flagged at next login or by email.",
-      `Last substantive update: ${LEGAL_LAST_UPDATED_LABEL} — Premium parent reveals on the requirements board share the same daily cap as directory reveals.`,
+      `Last substantive update: ${LEGAL_LAST_UPDATED_LABEL} — inbound parent identity is shown to a tutor only while that tutor has active Premium. Free request cards stay locked. Existing paid Premium remains active until its recorded expiry.`,
     ],
   },
 ];

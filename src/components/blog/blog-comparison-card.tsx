@@ -15,7 +15,7 @@ export function BlogComparisonCard({ post }: { post: BlogPost }) {
       <Link
         href={`/blog/${post.slug}`}
         className={cn(
-          "flex flex-col gap-3 rounded-2xl border-2 border-ink bg-white p-5 transition active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6 touch-manipulation hover:-translate-y-0.5",
+          "flex flex-col gap-3 rounded-2xl border border-hairline bg-white p-5 transition active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6 touch-manipulation hover:-translate-y-0.5",
           hardShadowSm,
         )}
       >

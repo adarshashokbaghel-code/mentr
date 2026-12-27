@@ -1,5 +1,6 @@
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
+import { LEGAL_LAST_UPDATED_LABEL } from "@/lib/legal";
 import {
   PARENT_COMPANY_NAME,
   PUBLISHER_LOCATION,
@@ -14,8 +15,21 @@ import { Mail, ShieldCheck, UserCheck } from "lucide-react";
 export const metadata: Metadata = {
   title: "Safety & trust — verification, reporting, child safety",
   description:
-    "How Mentr verifies tutors, keeps contacts private until both sides accept, and handles safety reports. Accounts are for adults; under-13 use is parent-supervised.",
+    "How Mentr verifies tutors, keeps parent contact private on Free, and handles safety reports. Accounts are for adults; under-13 use is parent-supervised.",
   alternates: { canonical: "/safety" },
+  openGraph: {
+    title: "Safety & trust — verification, reporting, child safety",
+    description:
+      "How Mentr verifies tutors, keeps parent contact private on Free, and handles safety reports.",
+    url: "/safety",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Safety & trust — verification, reporting, child safety",
+    description:
+      "How Mentr verifies tutors, keeps parent contact private on Free, and handles safety reports.",
+  },
 };
 
 export default function SafetyPage() {
@@ -31,11 +45,14 @@ export default function SafetyPage() {
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               Safety on Mentr
             </h1>
+            <p className="mt-3 text-sm font-semibold text-muted">
+              Last updated: {LEGAL_LAST_UPDATED_LABEL}
+            </p>
             <p className="mt-5 text-base leading-relaxed text-muted">
               {SITE_BRAND} is built for parents, guardians, adult students, and
-              tutors. We verify faculty before profiles go live, keep phone
-              numbers private until both sides accept a connect, and take
-              reports seriously. This page summarises how safety works.
+              tutors. We verify faculty before profiles go live. A parent’s
+              name and number show to a tutor only while that tutor has
+              Premium. This page summarises how safety works.
             </p>
           </div>
         </section>
@@ -73,9 +90,10 @@ export default function SafetyPage() {
                   Contact privacy
                 </h2>
                 <p className="mt-2 text-base leading-relaxed text-muted">
-                  A demo shares your number with the tutor you chose. On the
-                  requirements board, your name stays hidden until you accept a
-                  pitch. Contact stays free either way.
+                  Booking a demo is free. The tutor you chose sees the class and
+                  time. Your name and number are shown to that tutor only while
+                  they have Premium. On the requirements board, you choose which
+                  pitch to accept.
                 </p>
               </div>
             </div>

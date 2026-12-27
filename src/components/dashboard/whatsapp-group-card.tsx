@@ -47,21 +47,14 @@ export function WhatsappGroupCard({
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2
-              className={cn(
-                "font-bold text-ink",
-                compact ? "text-[13px]" : "text-sm",
-              )}
-            >
-              {compact ? "Mentors WhatsApp group" : "Official WhatsApp group"}
-            </h2>
-            {!compact ? (
-              <span className="rounded-md bg-sage-wash px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sage">
-                Free
-              </span>
-            ) : null}
-          </div>
+          <h2
+            className={cn(
+              "font-bold text-ink",
+              compact ? "text-[13px]" : "text-sm",
+            )}
+          >
+            {compact ? "Mentors WhatsApp group" : "Official mentor WhatsApp group"}
+          </h2>
           {!compact ? (
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
               {description}

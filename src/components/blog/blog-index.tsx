@@ -54,7 +54,7 @@ export function BlogIndex({ pillar = "all" }: Props) {
         {/* Mobile category links — sidebar is desktop-only */}
         <nav
           aria-label="Browse by topic"
-          className="mt-10 border-t-2 border-ink/10 pt-8 xl:hidden"
+          className="mt-10 border-t border-hairline/10 pt-8 xl:hidden"
         >
           <p className="text-xs font-bold uppercase tracking-wider text-muted">
             Browse by topic
@@ -64,7 +64,7 @@ export function BlogIndex({ pillar = "all" }: Props) {
               <li key={p.id}>
                 <Link
                   href={`/blog/category/${p.id}`}
-                  className="flex min-h-11 items-center justify-center rounded-xl border-2 border-ink/15 bg-white px-3 py-2.5 text-center text-sm font-semibold text-ink touch-manipulation active:scale-[0.98] hover:border-ink/40"
+                  className="flex min-h-11 items-center justify-center rounded-xl border border-hairline/15 bg-white px-3 py-2.5 text-center text-sm font-semibold text-ink touch-manipulation active:scale-[0.98] hover:border-ink/40"
                 >
                   {p.shortLabel}
                 </Link>

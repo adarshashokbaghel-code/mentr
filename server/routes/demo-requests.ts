@@ -11,6 +11,12 @@ import {
   notifyTutorDemoReply,
   notifyTutorDemoRequest,
 } from "../services/demo-request-notify";
+import {
+  lockedParentLabel,
+  NEED_PREMIUM,
+  NEED_PREMIUM_MESSAGE,
+  tutorHasInboundPremium,
+} from "../lib/premium-inbound";
 
 const router = Router();
 
@@ -256,15 +262,21 @@ async function postContexts(
   return out;
 }
 
-function serializeTutor(row: IDemoRequest, contexts?: Map<string, PostContext>) {
+function serializeTutor(
+  row: IDemoRequest,
+  contexts?: Map<string, PostContext>,
+  locked = false,
+) {
+  const fromPost = row.requirement
+    ? (contexts?.get(row.requirement.toString()) ?? null)
+    : null;
   return {
-    fromPost: row.requirement
-      ? (contexts?.get(row.requirement.toString()) ?? null)
-      : null,
+    fromPost: fromPost && locked ? { ...fromPost, details: "" } : fromPost,
     id: row._id.toString(),
-    parentName: row.parentName,
-    parentPhone: row.parentPhone,
-    parentEmail: row.parentEmail,
+    contactLocked: locked,
+    parentName: locked ? lockedParentLabel() : row.parentName,
+    parentPhone: locked ? "" : row.parentPhone,
+    parentEmail: locked ? "" : row.parentEmail,
     parentCity: row.parentCity || null,
     parentArea: row.parentArea || null,
     subject: row.subject,
@@ -272,7 +284,7 @@ function serializeTutor(row: IDemoRequest, contexts?: Map<string, PostContext>) 
     board: row.board || null,
     preferredDate: row.preferredDate,
     preferredTime: row.preferredTime,
-    note: row.note || "",
+    note: locked ? "" : row.note || "",
     status: row.status,
     tutorNote: row.tutorNote || null,
     sentAt: row.createdAt.toISOString(),
@@ -286,7 +298,7 @@ function serializeTutor(row: IDemoRequest, contexts?: Map<string, PostContext>) 
       action: h.action,
       date: h.date || null,
       time: h.time || null,
-      note: h.note || null,
+      note: locked ? null : h.note || null,
       at: h.at.toISOString(),
     })),
   };
@@ -519,7 +531,10 @@ router.get("/inbox", async (req: AuthenticatedRequest, res: Response) => {
       .sort({ createdAt: -1 })
       .limit(100);
     const contexts = await postContexts(rows, req.auth!.sub);
-    res.json({ demos: rows.map((row) => serializeTutor(row, contexts)) });
+    const premium = await tutorHasInboundPremium(req.auth!.sub);
+    res.json({
+      demos: rows.map((row) => serializeTutor(row, contexts, !premium)),
+    });
   } catch (err) {
     console.error("list tutor demos error:", err);
     res.status(500).json({ error: "Could not load demo requests" });
@@ -557,12 +572,20 @@ router.post(
         res.status(404).json({ error: "Demo request not found" });
         return;
       }
+      const premium = await tutorHasInboundPremium(req.auth!.sub);
+      if (!premium) {
+        res.status(402).json({
+          error: NEED_PREMIUM_MESSAGE,
+          code: NEED_PREMIUM,
+        });
+        return;
+      }
       const contexts = await postContexts([row], req.auth!.sub);
       const open =
         row.status === "pending" || (row.status === "proposed" && action !== "accept");
       if (!open) {
         res.json({
-          demo: serializeTutor(row, contexts),
+          demo: serializeTutor(row, contexts, false),
           message: "This demo was already answered",
         });
         return;
@@ -610,7 +633,7 @@ router.post(
       ).catch((err) => console.error("demo update email failed:", err));
 
       res.json({
-        demo: serializeTutor(row, contexts),
+        demo: serializeTutor(row, contexts, false),
         message:
           action === "accept"
             ? "Demo confirmed. We emailed the parent."

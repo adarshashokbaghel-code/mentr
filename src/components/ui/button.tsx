@@ -11,18 +11,18 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-coral text-white hover:bg-coral-dark active:scale-[0.98] shadow-sm",
+    "bg-coral text-white hover:bg-coral-dark active:scale-[0.98] shadow-[0_8px_20px_rgba(255,154,77,0.22)]",
   secondary:
-    "bg-cream text-ink border border-hairline hover:bg-cream-band active:scale-[0.98]",
-  ghost: "bg-transparent text-coral hover:bg-coral-wash active:scale-[0.98]",
+    "bg-white text-ink border border-hairline hover:bg-cream-band active:scale-[0.98]",
+  ghost: "bg-transparent text-ink hover:bg-cream-band active:scale-[0.98]",
   whatsapp:
-    "bg-coral text-white hover:bg-coral-dark active:scale-[0.98] shadow-sm text-base",
+    "bg-coral text-white hover:bg-coral-dark active:scale-[0.98] shadow-[0_8px_20px_rgba(255,154,77,0.22)] text-base",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "h-9 px-4 text-sm rounded-md",
-  md: "h-11 px-5 text-base rounded-lg",
-  lg: "h-12 px-6 text-base rounded-lg",
+  sm: "h-9 px-3.5 text-[13px] rounded-lg",
+  md: "h-10 px-4 text-sm rounded-lg",
+  lg: "h-11 px-5 text-sm rounded-lg",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

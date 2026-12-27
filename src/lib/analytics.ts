@@ -81,18 +81,21 @@ function premiumItems({ months, value, currency }: PremiumItem) {
   ];
 }
 
-export function trackBeginCheckout(opts: PremiumItem & { orderId: string }) {
+export function trackBeginCheckout(
+  opts: PremiumItem & { orderId: string; source?: string },
+) {
   if (!once(`begin_checkout:${opts.orderId}`)) return;
   gtagSafe("event", "begin_checkout", {
     currency: opts.currency,
     value: opts.value,
     items: premiumItems(opts),
+    ...(opts.source ? { funnel_source: opts.source } : {}),
   });
 }
 
 /** Call only after the backend has verified the Razorpay payment. */
 export function trackPurchase(
-  opts: PremiumItem & { transactionId: string },
+  opts: PremiumItem & { transactionId: string; source?: string },
 ) {
   if (!opts.transactionId || !once(`purchase:${opts.transactionId}`)) return;
   gtagSafe("event", "purchase", {
@@ -100,5 +103,6 @@ export function trackPurchase(
     currency: opts.currency,
     value: opts.value,
     items: premiumItems(opts),
+    ...(opts.source ? { funnel_source: opts.source } : {}),
   });
 }

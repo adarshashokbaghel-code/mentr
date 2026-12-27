@@ -29,6 +29,10 @@ type LocationFieldsProps = {
   areaOptional?: boolean;
   required?: boolean;
   compact?: boolean;
+  cityFieldId?: string;
+  areaFieldId?: string;
+  invalidCity?: boolean;
+  invalidArea?: boolean;
 };
 
 /**
@@ -43,6 +47,10 @@ export function LocationFields({
   areaOptional = true,
   required = true,
   compact = true,
+  cityFieldId,
+  areaFieldId,
+  invalidCity = false,
+  invalidArea = false,
 }: LocationFieldsProps) {
   const countrySelect = countrySelectValue(value.country);
   const datasetCountry =
@@ -143,8 +151,12 @@ export function LocationFields({
 
   return (
     <div className="space-y-4">
-      <div className={cn(compact ? "grid grid-cols-2 gap-3" : "space-y-4")}>
-        <label className="block">
+      <div
+        className={cn(
+          compact ? "grid grid-cols-1 gap-3 sm:grid-cols-2" : "space-y-4",
+        )}
+      >
+        <label className="block min-w-0">
           <span className="text-[13px] font-semibold text-ink">Country</span>
           <select
             required={required}
@@ -174,13 +186,15 @@ export function LocationFields({
           )}
         </label>
 
-        <label className="block">
+        <label className="block min-w-0">
           <span className="text-[13px] font-semibold text-ink">City</span>
           <select
+            id={cityOther ? undefined : cityFieldId}
             required={required && !cityOther}
+            aria-invalid={invalidCity}
             value={citySelect}
             onChange={(e) => setCity(e.target.value)}
-            className={ctrl}
+            className={cn(ctrl, invalidCity && "border-coral ring-2 ring-coral/20")}
           >
             {cities.map((c) => (
               <option key={c} value={c}>
@@ -191,12 +205,18 @@ export function LocationFields({
           </select>
           {cityOther && (
             <input
+              id={cityFieldId}
               type="text"
               required={required}
+              aria-invalid={invalidCity}
               value={value.city}
               onChange={(e) => onChange({ ...value, city: e.target.value })}
               placeholder="Your city"
-              className={cn(ctrl, "mt-2")}
+              className={cn(
+                ctrl,
+                "mt-2",
+                invalidCity && "border-coral ring-2 ring-coral/20",
+              )}
               autoComplete="address-level2"
             />
           )}
@@ -204,7 +224,7 @@ export function LocationFields({
       </div>
 
       {showArea && (
-        <label className="block">
+        <label className="block min-w-0">
           <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
             <MapPin className="h-3.5 w-3.5 text-muted" />
             Area / locality
@@ -215,10 +235,12 @@ export function LocationFields({
           {areas.length > 0 ? (
             <>
               <select
+                id={areaOther ? undefined : areaFieldId}
                 required={required && !areaOptional && !areaOther}
+                aria-invalid={invalidArea}
                 value={areaSelect}
                 onChange={(e) => setArea(e.target.value)}
-                className={ctrl}
+                className={cn(ctrl, invalidArea && "border-coral ring-2 ring-coral/20")}
               >
                 <option value="">
                   {areaOptional ? "Select area (optional)" : "Select area"}
@@ -232,22 +254,30 @@ export function LocationFields({
               </select>
               {areaOther && (
                 <input
+                  id={areaFieldId}
                   type="text"
                   required={required && !areaOptional}
+                  aria-invalid={invalidArea}
                   value={value.area}
                   onChange={(e) =>
                     onChange({ ...value, area: e.target.value })
                   }
                   placeholder="Your area / locality"
-                  className={cn(ctrl, "mt-2")}
+                  className={cn(
+                    ctrl,
+                    "mt-2",
+                    invalidArea && "border-coral ring-2 ring-coral/20",
+                  )}
                   autoComplete="address-level3"
                 />
               )}
             </>
           ) : (
             <input
+              id={areaFieldId}
               type="text"
               required={required && !areaOptional}
+              aria-invalid={invalidArea}
               value={value.area}
               onChange={(e) => onChange({ ...value, area: e.target.value })}
               placeholder={
@@ -255,7 +285,7 @@ export function LocationFields({
                   ? "Optional — leave blank for online"
                   : "e.g. neighbourhood or suburb"
               }
-              className={ctrl}
+              className={cn(ctrl, invalidArea && "border-coral ring-2 ring-coral/20")}
               autoComplete="address-level3"
             />
           )}

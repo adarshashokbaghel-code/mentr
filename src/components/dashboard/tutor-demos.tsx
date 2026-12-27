@@ -1,6 +1,11 @@
 "use client";
 
 import { timeAgo } from "@/components/dashboard/widgets";
+import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
+import {
+  UpgradeUnlockCta,
+  upgradeUnlockButtonClass,
+} from "@/components/dashboard/upgrade-unlock-cta";
 import { SlotPicker } from "@/components/demo/book-demo-button";
 import { DemoTimeline, googleCalendarHref, slotText } from "@/components/demo/demo-timeline";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -21,6 +26,7 @@ import {
   Check,
   ChevronRight,
   Loader2,
+  Lock,
   Mail,
   Megaphone,
   MessageCircle,
@@ -33,8 +39,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type View = "requests" | "upcoming" | "past";
 
 const VIEWS: { id: View; label: string }[] = [
-  { id: "requests", label: "Requests" },
-  { id: "upcoming", label: "Upcoming" },
+  { id: "requests", label: "Incoming" },
+  { id: "upcoming", label: "Confirmed" },
   { id: "past", label: "Past" },
 ];
 
@@ -59,8 +65,10 @@ function viewOf(demo: TutorDemoRequest, today: string): View {
 
 export function TutorDemos({
   onAttentionChange,
+  premiumActive = false,
 }: {
   onAttentionChange?: (count: number) => void;
+  premiumActive?: boolean;
 }) {
   const [demos, setDemos] = useState<TutorDemoRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,6 +76,7 @@ export function TutorDemos({
   const [popup, setPopup] = useState<TutorDemoRequest | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const reload = useCallback(() => {
     demoRequestsApi
@@ -110,16 +119,12 @@ export function TutorDemos({
     onAttentionChange?.(attention);
   }, [attention, onAttentionChange]);
 
-  const active: View =
-    view ??
-    (grouped.requests.length
-      ? "requests"
-      : grouped.upcoming.length
-        ? "upcoming"
-        : grouped.past.length
-          ? "past"
-          : "requests");
-  const list = grouped[active];
+  const active: View = premiumActive ? (view ?? "requests") : "requests";
+  const latest = grouped.requests[0] || (premiumActive ? grouped.upcoming[0] : null) || null;
+  const list =
+    active === "requests" && latest
+      ? grouped.requests.filter((d) => d.id !== latest.id)
+      : grouped[active];
 
   async function respond(body: RespondBody): Promise<boolean> {
     if (!popup) return false;
@@ -140,43 +145,45 @@ export function TutorDemos({
 
   return (
     <section id="demos" className="scroll-mt-24">
-      <div
-        role="tablist"
-        aria-label="Demo filter"
-        className="inline-flex w-full gap-0.5 rounded-full bg-cream-band p-0.5 sm:w-auto"
-      >
-        {VIEWS.map((v) => {
-          const count = grouped[v.id].length;
-          const on = active === v.id;
-          return (
-            <button
-              key={v.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setView(v.id)}
-              className={cn(
-                "flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition sm:flex-none",
-                on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink",
-              )}
-            >
-              {v.label}
-              {count ? (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 text-[10.5px] font-bold tabular-nums",
-                    v.id === "requests" && count
-                      ? "bg-coral text-white"
-                      : "bg-cream text-muted",
-                  )}
-                >
-                  {count}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      {premiumActive ? (
+        <div
+          role="tablist"
+          aria-label="Demo filter"
+          className="inline-flex w-full gap-0.5 rounded-full border border-hairline bg-white p-0.5 sm:w-auto"
+        >
+          {VIEWS.map((v) => {
+            const count = grouped[v.id].length;
+            const on = active === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setView(v.id)}
+                className={cn(
+                  "flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition sm:flex-none",
+                  on ? "bg-cream text-ink" : "text-muted hover:text-ink",
+                )}
+              >
+                {v.label}
+                {count ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 text-[10.5px] font-bold tabular-nums",
+                      v.id === "requests" && count
+                        ? "bg-coral text-white"
+                        : "bg-cream text-muted",
+                    )}
+                  >
+                    {count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
 
       {error && !popup ? (
         <p className="mt-3 rounded-md border border-coral/40 bg-coral-wash px-3 py-2 text-[13px] font-medium text-coral-dark">
@@ -184,12 +191,24 @@ export function TutorDemos({
         </p>
       ) : null}
 
+      {!loading && latest && active === "requests" ? (
+        <LatestDemoCard
+          demo={latest}
+          premiumActive={premiumActive}
+          onOpen={() => {
+            setError("");
+            setPopup(latest);
+          }}
+          onUnlock={() => setCheckoutOpen(true)}
+        />
+      ) : null}
+
       {loading ? (
         <ul className="mt-3 space-y-2.5">
           {[0, 1, 2].map((i) => (
             <li
               key={i}
-              className="flex gap-3 rounded-2xl border border-hairline bg-white p-3"
+              className="flex gap-3 rounded-2xl border border-hairline bg-white p-3 shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
             >
               <Skeleton className="h-14 w-12 rounded-xl" />
               <div className="flex-1">
@@ -200,7 +219,11 @@ export function TutorDemos({
           ))}
         </ul>
       ) : list.length === 0 ? (
-        <EmptyState view={active} />
+        latest && active === "requests" ? null : active === "requests" && !premiumActive ? (
+          <LockedDemoPreview onUnlock={() => setCheckoutOpen(true)} />
+        ) : (
+          <EmptyState view={active} />
+        )
       ) : (
         <ul className="mt-3 space-y-2.5">
           {list.map((demo) => (
@@ -212,6 +235,7 @@ export function TutorDemos({
                 setError("");
                 setPopup(demo);
               }}
+              onUnlock={() => setCheckoutOpen(true)}
             />
           ))}
         </ul>
@@ -224,8 +248,22 @@ export function TutorDemos({
           error={error}
           onClose={() => setPopup(null)}
           onRespond={respond}
+          onUnlock={() => {
+            setPopup(null);
+            setCheckoutOpen(true);
+          }}
         />
       ) : null}
+
+      <PremiumCheckoutDialog
+        open={checkoutOpen}
+        source="tutor_demos"
+        onOpenChange={setCheckoutOpen}
+        onSuccess={() => {
+          setCheckoutOpen(false);
+          reload();
+        }}
+      />
     </section>
   );
 }
@@ -233,27 +271,144 @@ export function TutorDemos({
 function EmptyState({ view }: { view: View }) {
   const copy: Record<View, { title: string; body: string }> = {
     requests: {
-      title: "No new demo requests",
-      body: "When a parent books a free demo with you — from your profile or your pitch — it lands here.",
+      title: "No demo booked yet",
+      body: "When a parent books, the request lands here. Share your listing to get the first one.",
     },
     upcoming: {
-      title: "Nothing scheduled",
-      body: "Demos you accept show up here with the parent's number.",
+      title: "No confirmed demo yet",
+      body: "After you accept a request, the confirmed demo sits here. Premium is needed before you can accept.",
     },
     past: {
       title: "No past demos yet",
       body: "Finished and declined demos are kept here.",
     },
   };
+
   return (
-    <div className="mt-3 rounded-2xl border border-dashed border-hairline bg-white px-4 py-8 text-center">
+    <div className="mt-3 rounded-2xl border border-hairline bg-white px-4 py-10 text-center shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
       <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-cream">
         <CalendarDays className="h-4 w-4 text-muted" />
       </span>
       <p className="mt-2.5 text-sm font-semibold text-ink">{copy[view].title}</p>
-      <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted">
+      <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted">
         {copy[view].body}
       </p>
+    </div>
+  );
+}
+
+function LockedDemoPreview({ onUnlock }: { onUnlock: () => void }) {
+  const today = todayKey();
+  return (
+    <div className="mt-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
+      <div className="flex items-center justify-between px-4 py-3">
+        <p className="text-sm font-medium text-ink">A parent booked a demo</p>
+      </div>
+      <button
+        type="button"
+        onClick={onUnlock}
+        className="relative block w-full px-4 pb-3 text-left"
+      >
+        <div
+          className="pointer-events-none flex select-none items-start gap-3 blur-[10px]"
+          aria-hidden
+        >
+          <DateTile iso={today} />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold text-ink">Parent name</p>
+            <p className="mt-0.5 text-sm text-ink/80">
+              6:00 PM · Maths · Class 10
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              Nearby · Waiting on you · sent just now
+            </p>
+            <p className="mt-2 text-sm font-semibold text-sage">
+              98XXXXXX00 · WhatsApp
+            </p>
+          </div>
+        </div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <UpgradeUnlockCta label="Unlock to see booked demo" />
+        </div>
+      </button>
+    </div>
+  );
+}
+
+function LatestDemoCard({
+  demo,
+  premiumActive,
+  onOpen,
+  onUnlock,
+}: {
+  demo: TutorDemoRequest;
+  premiumActive: boolean;
+  onOpen: () => void;
+  onUnlock: () => void;
+}) {
+  const locked = Boolean(demo.contactLocked);
+  const place = demo.parentArea || demo.parentCity;
+  const slot = slotOf(demo);
+  return (
+    <div className="mt-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
+      <div className="flex items-center justify-between px-4 py-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-coral-dark">
+          {locked ? "New demo request" : "Latest demo"}
+        </p>
+        <StatusPill demo={demo} view={demo.status === "pending" ? "requests" : "upcoming"} />
+      </div>
+      <button type="button" onClick={locked ? onUnlock : onOpen} className="relative block w-full px-4 pb-3 text-left">
+        <div
+          className={cn(
+            "flex items-start gap-3",
+            locked && "pointer-events-none select-none blur-[10px]",
+          )}
+          aria-hidden={locked}
+        >
+          <DateTile iso={slot.date} />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold text-ink">
+              {locked ? "Parent name" : demo.parentName}
+            </p>
+            <p className="mt-0.5 text-sm text-ink/80">
+              {slot.time === "Flexible" ? "Any time" : slot.time} · {demo.subject} · {demo.classLevel}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              {place ? `${place} · ` : ""}
+              {demo.status === "accepted" ? "Confirmed" : "Waiting on you"} · sent {timeAgo(demo.sentAt)}
+            </p>
+            <p className="mt-2 text-sm font-semibold text-sage">
+              {locked ? "98XXXXXX00 · WhatsApp" : demo.parentPhone}
+              {!locked && demo.parentEmail ? ` · ${demo.parentEmail}` : ""}
+            </p>
+          </div>
+        </div>
+        {locked ? (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <UpgradeUnlockCta />
+          </div>
+        ) : null}
+      </button>
+      <div className="border-t border-hairline px-4 py-3">
+        {locked ? (
+          <button
+            type="button"
+            onClick={onUnlock}
+            className={cn(upgradeUnlockButtonClass, "h-11 w-full text-sm")}
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Upgrade to unlock · ₹199
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpen}
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-sage text-sm font-semibold text-white"
+          >
+            {premiumActive ? "Open and reply" : "Review request"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -307,78 +462,121 @@ function DemoRow({
   demo,
   view,
   onOpen,
+  onUnlock,
 }: {
   demo: TutorDemoRequest;
   view: View;
   onOpen: () => void;
+  onUnlock: () => void;
 }) {
   const place = demo.parentArea || demo.parentCity;
   const dim = view === "past";
+  const locked = Boolean(demo.contactLocked);
+  const title = locked ? "Parent waiting" : demo.parentName;
+
+  const showUnlock = locked && (view === "requests" || view === "upcoming");
 
   return (
     <li
-      className={cn(
-        "group relative flex items-stretch gap-3 rounded-2xl border bg-white p-2.5 transition hover:shadow-[0_4px_14px_rgba(28,26,23,0.07)] sm:p-3",
-        view === "requests" ? "border-coral/30" : "border-hairline",
-      )}
+      className="group relative overflow-hidden rounded-2xl border border-hairline bg-white p-3 shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
     >
-      <DateTile iso={slotOf(demo).date} dim={dim} />
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-w-0 flex-1 text-left after:absolute after:inset-0 after:content-['']"
-      >
-        <div className="flex items-center gap-1.5">
-          <p className={cn("truncate text-sm font-bold", dim ? "text-ink/70" : "text-ink")}>
-            {demo.parentName}
-          </p>
-          <StatusPill demo={demo} view={view} />
+      <div className="flex items-stretch gap-3">
+        <div className={cn(locked && "pointer-events-none select-none blur-[8px]")}>
+          <DateTile iso={slotOf(demo).date} dim={dim} />
         </div>
-        <p className="mt-0.5 truncate text-[12.5px] text-ink/80">
-          {slotOf(demo).time === "Flexible" ? "Any time" : slotOf(demo).time} · {demo.subject} ·{" "}
-          {demo.classLevel}
-        </p>
-        <p className="mt-0.5 flex items-center gap-1 truncate text-[11.5px] text-muted">
-          {demo.fromPost ? (
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-coral-dark">
-              <Megaphone className="h-3 w-3" />
-              {demo.fromPost.pitch ? "Your pitch" : "Their post"}
-              <span className="text-muted">·</span>
+        <button
+          type="button"
+          onClick={locked ? onUnlock : onOpen}
+          className="min-w-0 flex-1 text-left after:absolute after:inset-0 after:content-['']"
+        >
+          <div className={cn(locked && "pointer-events-none select-none blur-[8px]")}>
+          <div className="flex items-center gap-1.5">
+            <p
+              className={cn(
+                "truncate text-sm font-semibold",
+                dim ? "text-ink/70" : "text-ink",
+              )}
+            >
+              {locked ? "Parent name" : title}
+            </p>
+            <StatusPill demo={demo} view={view} />
+          </div>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-ink/80">
+            {slotOf(demo).time === "Flexible" ? "Any time" : slotOf(demo).time} · {demo.subject} ·{" "}
+            {demo.classLevel}
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11.5px] text-muted">
+            {demo.fromPost ? (
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-coral-dark">
+                <Megaphone className="h-3 w-3" />
+                {demo.fromPost.pitch ? "Your pitch" : "Their post"}
+                <span className="text-muted">·</span>
+              </span>
+            ) : null}
+            <span>
+              {place ? `${place} · ` : ""}sent {timeAgo(demo.sentAt)}
             </span>
+          </p>
+          {locked ? (
+            <p className="mt-1 text-[12px] font-semibold tracking-wide text-ink/40">
+              98XXXXXX00 · WhatsApp
+            </p>
+          ) : demo.parentPhone ? (
+            <p className="mt-1 text-[12px] font-semibold text-sage">{demo.parentPhone}</p>
           ) : null}
-          <span className="truncate">
-            {place ? `${place} · ` : ""}sent {timeAgo(demo.sentAt)}
-          </span>
-        </p>
-      </button>
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-        {view === "upcoming" ? (
-          <a
-            href={`https://wa.me/${waPhone(demo.parentPhone)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`WhatsApp ${demo.parentName}`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sage text-white"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-          </a>
-        ) : null}
-        {view === "requests" ? (
-          <button
-            type="button"
-            onClick={onOpen}
-            className="hidden h-8 items-center rounded-full bg-ink px-3 text-[11.5px] font-bold text-white sm:inline-flex"
-          >
-            Review
-          </button>
-        ) : null}
-        <ChevronRight
-          className={cn(
-            "h-4 w-4 text-muted transition group-hover:translate-x-0.5",
-            view === "requests" && "sm:hidden",
-          )}
-        />
+          </div>
+        </button>
+        <div className="relative z-10 hidden shrink-0 items-center gap-1.5 sm:flex">
+          {showUnlock ? (
+            <button
+              type="button"
+              onClick={onUnlock}
+              className={cn(upgradeUnlockButtonClass, "h-8 px-3 text-[11.5px]")}
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Upgrade to unlock · ₹199
+            </button>
+          ) : view === "upcoming" && demo.parentPhone ? (
+            <a
+              href={`https://wa.me/${waPhone(demo.parentPhone)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`WhatsApp ${demo.parentName}`}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sage text-white"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+            </a>
+          ) : null}
+          {!locked && view === "requests" ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="inline-flex h-8 items-center rounded-full bg-ink px-3 text-[11.5px] font-bold text-white"
+            >
+              Review
+            </button>
+          ) : null}
+          <ChevronRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5" />
+        </div>
       </div>
+      {showUnlock ? (
+        <button
+          type="button"
+          onClick={onUnlock}
+          className={cn(upgradeUnlockButtonClass, "relative z-10 mt-2.5 w-full sm:hidden")}
+        >
+          <Lock className="h-3.5 w-3.5" />
+          Upgrade to unlock · ₹199
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="relative z-10 mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg border border-hairline bg-cream text-[12.5px] font-semibold text-ink sm:hidden"
+        >
+          Open request
+        </button>
+      )}
     </li>
   );
 }
@@ -459,16 +657,19 @@ function DemoPopup({
   error,
   onClose,
   onRespond,
+  onUnlock,
 }: {
   demo: TutorDemoRequest;
   busy: boolean;
   error: string;
   onClose: () => void;
   onRespond: (body: RespondBody) => Promise<boolean>;
+  onUnlock: () => void;
 }) {
   const { user } = useAuth();
+  const locked = Boolean(demo.contactLocked);
   const place = demo.parentArea || demo.parentCity;
-  const parentFirst = demo.parentName.split(" ")[0];
+  const parentFirst = locked ? "the parent" : demo.parentName.split(" ")[0];
   const [proposing, setProposing] = useState(false);
   const [pDate, setPDate] = useState("");
   const [pTime, setPTime] = useState("");
@@ -506,7 +707,7 @@ function DemoPopup({
   }
 
   const calendar =
-    demo.status === "accepted"
+    demo.status === "accepted" && !locked
       ? googleCalendarHref({
           title: `${demo.subject} demo with ${demo.parentName}`,
           details: `Online demo booked on Mentr. Parent: ${demo.parentName}, ${demo.parentPhone}.`,
@@ -530,16 +731,17 @@ function DemoPopup({
         aria-label="Close"
         onClick={onClose}
       />
-      <div className="relative z-10 max-h-[min(92dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-2xl border border-hairline bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:p-6">
+      <div className="relative z-10 flex max-h-[min(92dvh,100%)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-hairline bg-white shadow-xl sm:rounded-2xl">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-4 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
               Free demo · Online
             </p>
             <h2 id="demo-popup-title" className="text-lg font-bold text-ink">
-              {demo.parentName}
+              {locked ? "Demo request" : demo.parentName}
             </h2>
-            {place ? <p className="text-xs text-muted">{place}</p> : null}
+            {place && !locked ? <p className="text-xs text-muted">{place}</p> : null}
           </div>
           <button
             type="button"
@@ -551,11 +753,12 @@ function DemoPopup({
           </button>
         </div>
 
+        <div className={cn(locked && "pointer-events-none select-none blur-[10px]")}>
         {demo.fromPost ? <FromPostBanner post={demo.fromPost} /> : null}
 
         <SlotCard demo={demo} parentFirst={parentFirst} />
 
-        {demo.fromPost ? (
+        {demo.fromPost && demo.fromPost.details ? (
           <div className="mt-3">
             <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
               Their post
@@ -587,6 +790,18 @@ function DemoPopup({
           </div>
         ) : null}
 
+        {locked ? (
+          <div className="mt-3 rounded-xl border border-hairline bg-cream px-3 py-3">
+            <p className="text-sm font-semibold text-ink">Parent name</p>
+            <p className="mt-1 text-[13px] text-ink/80">
+              {demo.classLevel} {demo.subject}
+              {place ? ` · ${place}` : ""}
+            </p>
+            <p className="mt-2 text-sm font-semibold text-ink/40">
+              98XXXXXX00 · WhatsApp
+            </p>
+          </div>
+        ) : (
         <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
           <a
             href={`tel:${demo.parentPhone}`}
@@ -625,8 +840,10 @@ function DemoPopup({
             </a>
           ) : null}
         </div>
+        )}
+        </div>
 
-        {proposing ? (
+        {locked ? null : proposing ? (
           <div className="mt-4 rounded-2xl border border-coral/30 bg-coral-wash/30 p-3">
             <SlotPicker
               teacherId={user?.id ?? ""}
@@ -677,7 +894,7 @@ function DemoPopup({
             {error ? (
               <p className="mt-2 text-sm font-medium text-coral-dark">{error}</p>
             ) : null}
-            {open ? (
+            {open && !locked ? (
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {demo.status === "pending" ? (
                   <button
@@ -717,7 +934,7 @@ function DemoPopup({
           </>
         )}
 
-        {demo.history.length > 0 ? (
+        {!locked && demo.history.length > 0 ? (
           <details className="group mt-4 rounded-xl border border-hairline px-3 py-2">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[12px] font-semibold text-ink">
               Activity
@@ -727,12 +944,27 @@ function DemoPopup({
               <DemoTimeline
                 history={demo.history}
                 viewer="tutor"
-                parentName={demo.parentName}
+                parentName={locked ? "Parent" : demo.parentName}
                 tutorName="You"
               />
             </div>
           </details>
         ) : null}
+      </div>
+      {locked ? (
+        <div className="border-t border-hairline bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+            <button
+              type="button"
+              onClick={onUnlock}
+              className={cn(upgradeUnlockButtonClass, "h-11 w-full text-sm")}
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Upgrade to unlock · ₹199
+            </button>
+        </div>
+      ) : (
+        <div className="pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:hidden" />
+      )}
       </div>
     </div>
   );

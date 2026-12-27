@@ -4,9 +4,9 @@ import { ArrowRight, LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const hardShadow = "shadow-[4px_4px_0_0_#1c1a17]";
-export const hardShadowSm = "shadow-[3px_3px_0_0_#1c1a17]";
-export const hardShadowLg = "shadow-[6px_6px_0_0_#1c1a17]";
+export const hardShadow = "shadow-[0_10px_28px_rgba(26,35,28,0.07)]";
+export const hardShadowSm = "shadow-[0_8px_24px_rgba(26,35,28,0.06)]";
+export const hardShadowLg = "shadow-[0_14px_36px_rgba(26,35,28,0.08)]";
 
 /* ── Decorative backgrounds ─────────────────────────────────────── */
 
@@ -85,13 +85,13 @@ export function SectionHeader({
       {number && (
         <div
           className={cn(
-            "relative mb-4 inline-flex items-center gap-2.5 rounded-xl border-2 border-ink bg-white px-3.5 py-2",
+            "relative mb-4 inline-flex items-center gap-2.5 rounded-xl border border-hairline bg-white px-3.5 py-2",
             hardShadowSm,
             align === "center" && "mx-auto",
             align === "left" && "mx-auto md:mx-0",
           )}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-coral text-sm font-bold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-coral text-sm font-bold text-white">
             {number}
           </span>
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
@@ -236,7 +236,7 @@ export function LpStatsBand({
           >
             <span
               aria-hidden
-              className="pointer-events-none absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border-2 border-ink/15 bg-white/80 text-xs font-bold text-ink/50"
+              className="pointer-events-none absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border border-hairline/15 bg-white/80 text-xs font-bold text-ink/50"
             >
               {String(i + 1).padStart(2, "0")}
             </span>
@@ -287,7 +287,7 @@ export function LpStepTimeline({
               type="button"
               onClick={() => onSelect?.(i)}
               className={cn(
-                "flex w-full items-start gap-4 rounded-xl border-2 p-4 text-left transition-all duration-200",
+                "flex w-full items-start gap-4 rounded-xl border p-4 text-left transition-all duration-200",
                 isActive
                   ? cn("border-ink bg-white", hardShadowSm)
                   : "border-ink/15 bg-white/70 hover:border-ink/30 hover:bg-white",
@@ -296,7 +296,7 @@ export function LpStepTimeline({
             >
               <span
                 className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink text-base font-bold",
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline text-base font-bold",
                   isActive
                     ? cn(accentBg, "text-white", hardShadowSm)
                     : "bg-white text-ink",
@@ -369,7 +369,7 @@ export function LpDeltaRow({
         <ArrowRight className="h-4 w-4 text-coral opacity-0 transition-opacity group-hover:opacity-100" />
         <span
           className={cn(
-            "rounded-lg border-2 border-ink px-4 py-1.5 text-xl font-bold text-ink sm:text-2xl",
+            "rounded-lg border border-hairline px-4 py-1.5 text-xl font-bold text-ink sm:text-2xl",
             hardShadowSm,
             highlight ? "bg-butter" : "bg-white",
           )}
@@ -397,7 +397,7 @@ export function LpTestimonialCard({
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink p-6 sm:p-7",
+        "relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline p-6 sm:p-7",
         tint,
         hardShadowSm,
       )}
@@ -416,8 +416,8 @@ export function LpTestimonialCard({
         ))}
       </div>
       <p className="relative flex-1 text-base leading-relaxed text-ink">{quote}</p>
-      <div className="relative mt-8 flex items-center gap-4 border-t-2 border-ink/10 pt-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-white text-sm font-bold text-ink">
+      <div className="relative mt-8 flex items-center gap-4 border-t border-hairline/10 pt-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-white text-sm font-bold text-ink">
           {testimonialInitial(name)}
         </div>
         <div>
@@ -446,12 +446,12 @@ export function LpFaqLink({
     <Link
       href="/faq"
       className={cn(
-        "group flex items-center gap-4 rounded-xl border-2 border-ink/10 bg-white p-5 transition-all duration-200 hover:border-ink hover:bg-cream",
+        "group flex items-center gap-4 rounded-xl border border-hairline/10 bg-white p-5 transition-all duration-200 hover:border-ink hover:bg-cream",
         hardShadowSm,
         "hover:translate-y-[-2px]",
       )}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-butter text-sm font-bold text-ink">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-butter text-sm font-bold text-ink">
         {String(index).padStart(2, "0")}
       </span>
       <div className="min-w-0 flex-1">
@@ -484,7 +484,7 @@ export function LpMockStage({
         <div
           key={chip.label}
           className={cn(
-            "absolute z-10 hidden rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold shadow-[3px_3px_0_0_#1c1a17] sm:block short:sm:hidden",
+            "absolute z-10 hidden rounded-lg border border-hairline bg-white px-3 py-2 text-xs font-bold shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:block short:sm:hidden",
             chip.className,
           )}
           style={chip.style}
@@ -542,7 +542,7 @@ export function LpFinalCta({
       <div className={cn("relative mx-auto max-w-[1000px] px-4 sm:px-6 lg:px-8", innerClassName)}>
         <div
           className={cn(
-            "rounded-2xl border-2 p-5 text-center sm:p-8 lg:p-14",
+            "rounded-2xl border p-5 text-center sm:p-8 lg:p-14",
             dark
               ? cn("border-white/20 bg-white/[0.04]", hardShadow)
               : cn("border-ink bg-white", hardShadowLg),
@@ -584,7 +584,7 @@ export function LpFinalCta({
             <Link
               href={primaryHref}
               className={cn(
-                "inline-flex h-13 items-center gap-2 rounded-xl border-2 border-ink px-8 text-sm font-bold transition hover:translate-y-[-1px]",
+                "inline-flex h-13 items-center gap-2 rounded-xl border border-hairline px-8 text-sm font-bold transition hover:translate-y-[-1px]",
                 dark
                   ? cn("bg-butter text-ink hover:bg-butter-deep", hardShadowSm)
                   : cn("bg-coral text-white hover:bg-coral-dark", hardShadowSm),
@@ -598,7 +598,7 @@ export function LpFinalCta({
               <Link
                 href={secondaryHref}
                 className={cn(
-                  "inline-flex h-13 items-center rounded-xl border-2 border-ink px-8 text-sm font-bold transition hover:translate-y-[-1px]",
+                  "inline-flex h-13 items-center rounded-xl border border-hairline px-8 text-sm font-bold transition hover:translate-y-[-1px]",
                   dark
                     ? "bg-white/10 text-white hover:bg-white/15"
                     : "bg-cream text-ink hover:bg-cream-band",
@@ -637,7 +637,7 @@ export function LpSwitchTab({
       type="button"
       onClick={onClick}
       className={cn(
-        "relative flex w-full items-center gap-3.5 rounded-xl border-2 bg-white px-4 py-4 text-left transition-all duration-200",
+        "relative flex w-full items-center gap-3.5 rounded-xl border bg-white px-4 py-4 text-left transition-all duration-200",
         isActive
           ? cn("border-ink -translate-y-0.5", hardShadowSm)
           : "border-ink/15 hover:border-ink/35 hover:bg-cream/50",
@@ -650,7 +650,7 @@ export function LpSwitchTab({
       )}
       <span
         className={cn(
-          "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-base font-bold text-white",
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hairline text-base font-bold text-white",
           letterBg,
         )}
       >

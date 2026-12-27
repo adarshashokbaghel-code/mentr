@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, Code2, ListChecks, Terminal } from "lucide-react";
 import Link from "next/link";
 
-const hardShadow = "shadow-[4px_4px_0_0_#1c1a17]";
-const hardShadowSm = "shadow-[3px_3px_0_0_#1c1a17]";
+const hardShadow = "shadow-[0_10px_28px_rgba(26,35,28,0.07)]";
+const hardShadowSm = "shadow-[0_8px_24px_rgba(26,35,28,0.06)]";
 
 const highlights = [
   {
@@ -69,7 +69,7 @@ export function LearnPythonSpotlight({
           {highlights.map(({ Icon, label, blurb, bg }) => (
             <div
               key={label}
-              className="flex items-center gap-3 rounded-xl border-2 border-ink/20 bg-white px-3.5 py-3.5"
+              className="flex items-center gap-3 rounded-xl border border-hairline/20 bg-white px-3.5 py-3.5"
             >
               <span
                 className={cn(
@@ -93,7 +93,7 @@ export function LearnPythonSpotlight({
 
         <div
           className={cn(
-            "mt-8 overflow-hidden rounded-2xl border-2 border-ink bg-white lg:grid lg:grid-cols-2",
+            "mt-8 overflow-hidden rounded-2xl border border-hairline bg-white lg:grid lg:grid-cols-2",
             hardShadow,
           )}
         >
@@ -119,7 +119,7 @@ export function LearnPythonSpotlight({
               <Link
                 href={LEARN_PYTHON_PATH}
                 className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-lg border-2 border-ink bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
+                  "inline-flex h-11 items-center gap-1.5 rounded-lg border border-hairline bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
                   hardShadowSm,
                 )}
               >
@@ -129,7 +129,7 @@ export function LearnPythonSpotlight({
               <Link
                 href="/openpythoncompiler"
                 className={cn(
-                  "inline-flex h-11 items-center rounded-lg border-2 border-ink bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
+                  "inline-flex h-11 items-center rounded-lg border border-hairline bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
                   hardShadowSm,
                 )}
               >
@@ -138,7 +138,7 @@ export function LearnPythonSpotlight({
             </div>
           </div>
 
-          <div className="border-t-2 border-ink bg-white lg:border-l-2 lg:border-t-0">
+          <div className="border-t border-hairline bg-white lg:border-l lg:border-t-0">
             <ol className="grid sm:grid-cols-2">
               {PYTHON_BEGINNER_LESSONS.map((lesson) => (
                 <li

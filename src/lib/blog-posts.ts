@@ -641,29 +641,29 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "mentr-free-open-source-guide-students-parents",
     title:
-      "Why Mentr Is Free and Open Source — What Students and Parents Should Know",
-    keyword: "Mentr free open source tutoring platform",
+      "Why Mentr Is Free for Students and Parents — What to Know Before You Search",
+    keyword: "Mentr free tutoring platform students parents",
     intent: "commercial",
     funnel: "bottom",
     pillar: "for-students",
     description:
-      "Mentr charges ₹0 to search, connect, and list. The code is MIT licensed on GitHub. Here is what that means for students, parents, and tutors in India, UAE, and worldwide.",
+      "Parents search, book demos, and post requirements on Mentr at ₹0. Tutors list free. Premium is ₹199/month when a tutor wants to see who asked and reply.",
     publishWeek: 17,
-    cta: "View open source",
-    ctaHref: "/open-source",
+    cta: "See pricing",
+    ctaHref: "/pricing",
   },
   {
     slug: "contribute-to-mentr-open-source",
     title:
-      "Contribute to Mentr: Open Source EdTech for Developers (GitHub + Good First Issues)",
-    keyword: "contribute to open source tutoring platform github",
+      "How Mentr Works for Families and Tutors — Search, Demos, and Premium",
+    keyword: "how Mentr tutor platform works",
     intent: "informational",
     funnel: "top",
     pillar: "trust-safety",
     description:
-      "Fork Mentr on GitHub, fix bugs, ship PRs. MIT-licensed Next.js edtech used by parents and tutors — step-by-step contribute guide for open source developers.",
-    featured: true,
-    cta: "Open source page",
+      "Mentr is a proprietary Paprly product. Parents never pay. Tutors list free and can pitch 2 times a day. Premium at ₹199/month lets a tutor see who asked and reply.",
+    featured: false,
+    cta: "Product overview",
     ctaHref: "/open-source",
   },
   {
@@ -804,7 +804,7 @@ export const BLOG_POSTS: BlogPost[] = [
     funnel: "bottom",
     pillar: "for-parents",
     description:
-      "Book an online demo with a verified tutor: what to fill in, when they see your number, and how to track Waiting, Accepted, or Declined. Free on Mentr.",
+      "Book an online demo with a verified tutor: what to fill in, when a Premium tutor sees your number, and how to track Waiting, Accepted, or Declined. Free on Mentr.",
     publishWeek: 41,
     cta: "Book a demo",
     ctaHref: "/search",

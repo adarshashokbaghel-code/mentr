@@ -6,7 +6,7 @@ import { Check, X } from "lucide-react";
 const rows = [
   { label: "Platform fee from parents", champs: false, others: true },
   { label: "Cut from faculty earnings", champs: false, others: true },
-  { label: "Direct WhatsApp contact", champs: true, others: false },
+  { label: "No lead coins for tutors", champs: true, others: false },
   { label: "Flexible session length", champs: true, others: false },
   { label: "Faculty controls pricing", champs: true, others: false },
   { label: "Simple availability dashboard", champs: true, others: false },
@@ -32,14 +32,14 @@ export function ZeroFees({ embedded = false }: { embedded?: boolean }) {
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-white/75">
               Free for parents to search or post requirements. Free for faculty
-              to list, get requests, and pitch on the board. We&apos;re a
-              connector, not a middleman — ₹0 platform fee, 100% to faculty.
+              to list and pitch 2 times a day. We&apos;re a connector, not a
+              middleman — ₹0 platform fee, 100% to faculty.
             </p>
             <p className="mt-4 rounded-md border border-white/15 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white/70">
               <strong className="text-butter">How do we make money?</strong>{" "}
-              Mentr is free to list and free to contact. Later, teachers who
-              want to appear first can optionally boost their profile — but
-              contact is always free.
+              Optional tutor Premium is ₹199/month. A parent can still send a
+              request on Free; it stays locked until Premium shows the name and
+              number so the tutor can reply.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <ParentActionLink href="/search">

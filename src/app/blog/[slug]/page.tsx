@@ -3,6 +3,7 @@ import {
   ArticleCta,
   ArticleFaqSection,
   ArticleProse,
+  sectionHeadingId,
 } from "@/components/blog/article-prose";
 import { MarketplaceArticleCta } from "@/components/blog/marketplace-article-cta";
 import { BlogPostCard } from "@/components/blog/blog-post-card";
@@ -112,6 +113,10 @@ export default async function BlogPostPage({ params }: Props) {
     .slice(0, 3);
 
   const date = formatBlogDate(content.publishedAt, "long");
+  const updated =
+    content.updatedAt && content.updatedAt !== content.publishedAt
+      ? formatBlogDate(content.updatedAt, "long")
+      : null;
 
   const city = [
     "Mumbai",
@@ -282,7 +287,7 @@ export default async function BlogPostPage({ params }: Props) {
             ]}
           />
 
-          <header className="border-b-2 border-ink/10 pb-6 sm:pb-8">
+          <header className="border-b border-hairline/10 pb-6 sm:pb-8">
             <Link
               href={`/blog/category/${pillar.id}`}
               className="inline-flex min-h-11 items-center text-sm font-semibold text-coral touch-manipulation hover:underline active:opacity-80"
@@ -299,10 +304,42 @@ export default async function BlogPostPage({ params }: Props) {
               <span>{content.author}</span>
               <span aria-hidden>·</span>
               <time dateTime={content.publishedAt}>{date}</time>
+              {updated ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>
+                    Updated{" "}
+                    <time dateTime={content.updatedAt}>{updated}</time>
+                  </span>
+                </>
+              ) : null}
               <span aria-hidden>·</span>
               <span>{content.readTimeMinutes} min read</span>
             </div>
           </header>
+
+          {content.sections.length >= 3 ? (
+            <nav
+              aria-label="Table of contents"
+              className="mt-6 rounded-2xl border border-hairline bg-white p-4 sm:p-5"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral">
+                On this page
+              </p>
+              <ol className="mt-3 space-y-1.5 text-sm">
+                {content.sections.map((section) => (
+                  <li key={section.heading}>
+                    <a
+                      href={`#${sectionHeadingId(section.heading)}`}
+                      className="text-muted hover:text-ink hover:underline"
+                    >
+                      {section.heading}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : null}
 
           <div className="py-6 sm:py-8">
             <ArticleCta
@@ -316,7 +353,7 @@ export default async function BlogPostPage({ params }: Props) {
                   ? "Ready to grow your tutoring practice? List your profile on Mentr for free — no lead fees, no commission."
                   : post.pillar === "for-students"
                     ? "Need a tutor or mentor? Search on Mentr for free — connect on WhatsApp once they accept. No platform fees, ever."
-                    : "Looking for a verified tutor? Search on Mentr and connect directly on WhatsApp once they accept — completely free."
+                    : "Looking for a verified tutor? Search on Mentr for free. WhatsApp opens after the tutor accepts."
               }
             />
 
@@ -325,7 +362,7 @@ export default async function BlogPostPage({ params }: Props) {
             {content.relatedLinks.length > 0 && (
               <aside
                 className={cn(
-                  "my-8 rounded-2xl border-2 border-ink bg-white p-4 sm:my-10 sm:p-5",
+                  "my-8 rounded-2xl border border-hairline bg-white p-4 sm:my-10 sm:p-5",
                   hardShadowSm,
                 )}
               >
@@ -351,7 +388,7 @@ export default async function BlogPostPage({ params }: Props) {
               label={post.cta}
               href={post.ctaHref}
               slug={post.slug}
-              text="Take the next step — everything on Mentr is free for parents and faculty."
+              text="Take the next step. Parents never pay. Tutors list free. Premium is ₹199/month when a tutor wants to see who asked and reply."
             />
 
             <ArticleFaqSection faqs={content.faqs} />
@@ -359,7 +396,7 @@ export default async function BlogPostPage({ params }: Props) {
         </BlogShell>
 
         {related.length > 0 && (
-          <section className="w-full border-t-2 border-ink/10 bg-white">
+          <section className="w-full border-t border-hairline/10 bg-white">
             <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
               <h2 className="text-lg font-bold text-ink sm:text-xl">
                 More in {pillar.shortLabel}

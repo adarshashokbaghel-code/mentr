@@ -1,5 +1,7 @@
 "use client";
 
+import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
+import { UpgradeUnlockCta } from "@/components/dashboard/upgrade-unlock-cta";
 import { cn } from "@/lib/utils";
 import {
   ApiError,
@@ -9,7 +11,6 @@ import {
 } from "@/lib/api";
 import {
   Check,
-  ChevronDown,
   Eye,
   Loader2,
   Send,
@@ -18,7 +19,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 500;
@@ -68,27 +70,6 @@ function LetterAvatar({
       {name.charAt(0).toUpperCase()}
     </span>
   );
-}
-
-/** Click-outside + Escape for popovers */
-function useDismiss(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) onClose();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
-  return ref;
 }
 
 /* ------------------------------ stat card ------------------------------ */
@@ -337,170 +318,180 @@ export function WhoViewedCard({
   data,
   loading,
   onRefresh,
+  premiumActive = false,
+  embedded = false,
 }: {
   data: ProfileViewsResponse | null;
   loading: boolean;
   onRefresh?: () => void;
+  premiumActive?: boolean;
+  embedded?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
   const [outreachTarget, setOutreachTarget] = useState<ProfileViewer | null>(
     null,
   );
-  const ref = useDismiss(open, () => setOpen(false));
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutIntent, setCheckoutIntent] = useState<"default" | "parent-list">(
+    "default",
+  );
 
   const viewers = data?.views ?? [];
-  const preview = viewers.slice(0, 4);
+  const locked = !premiumActive && viewers.length > 0;
+  const lockedEmpty = !premiumActive && !loading && viewers.length === 0;
+  const visible = viewers.slice(0, 4);
 
   function handleOutreachSent() {
     onRefresh?.();
   }
 
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          "w-full rounded-xl border border-hairline bg-white p-4 text-left shadow-[0_1px_3px_rgba(28,26,23,0.05)] transition sm:p-5",
-          "hover:border-ink/15 hover:shadow-[0_4px_14px_rgba(28,26,23,0.08)]",
-          open && "border-ink/15 shadow-[0_4px_14px_rgba(28,26,23,0.08)]",
-        )}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[13px] font-medium text-muted">
-            Profile views
-            <span className="ml-1.5 rounded bg-cream px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">
-              7d
-            </span>
-          </p>
-          <span className="flex items-center gap-1">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-coral-wash">
-              <Eye className="h-4 w-4 text-coral" />
-            </span>
-            <ChevronDown
-              className={cn(
-                "h-3.5 w-3.5 text-muted transition-transform",
-                open && "rotate-180",
-              )}
-            />
+    <section
+      className={
+        embedded
+          ? "overflow-hidden bg-white"
+          : "overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
+      }
+    >
+      <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-coral-wash">
+            <Eye className="h-4 w-4 text-coral" />
           </span>
-        </div>
-
-        {loading ? (
-          <span className="mt-4 block h-8 w-14 animate-pulse rounded-md bg-cream-band" />
-        ) : (
-          <p className="mt-4 text-[32px] font-bold leading-none tracking-tight text-ink tabular-nums">
-            {data?.weekCount ?? 0}
-          </p>
-        )}
-
-        <div className="mt-4 flex min-h-[26px] items-center justify-between gap-2 border-t border-hairline pt-2.5">
-          {preview.length > 0 ? (
-            <>
-              <span className="flex -space-x-1.5">
-                {preview.map((v, i) => (
-                  <LetterAvatar
-                    key={v.id}
-                    name={v.name}
-                    index={i}
-                    className="h-5 w-5 text-[10px] ring-2 ring-white"
-                  />
-                ))}
-              </span>
-              <span className="truncate text-xs text-muted">
-                {data?.totalViewers ?? 0} parent
-                {(data?.totalViewers ?? 0) === 1 ? "" : "s"} all time
-              </span>
-            </>
-          ) : (
-            <span className="truncate text-xs text-muted">
-              {loading ? "Loading…" : "No views yet — share your listing"}
-            </span>
-          )}
-        </div>
-      </button>
-
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Who saw your profile"
-          className="champs-pop absolute left-0 top-[calc(100%+8px)] z-40 w-full min-w-[300px] rounded-xl border border-hairline bg-white p-1.5 shadow-[0_12px_32px_rgba(26,35,28,0.14)] sm:w-[340px]"
-        >
-          <div className="flex items-center justify-between rounded-lg bg-cream px-3 py-2.5">
-            <p className="text-sm font-bold text-ink">Who saw your profile</p>
-            <span className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-muted">
-              {data?.totalViewers ?? 0} parent{(data?.totalViewers ?? 0) === 1 ? "" : "s"}
-            </span>
+          <div>
+            <p className="text-sm font-semibold text-ink">Who viewed</p>
+            <p className="text-[11px] text-muted">Last 7 days</p>
           </div>
+        </div>
+        <p className="text-xl font-semibold tabular-nums text-ink">
+          {loading ? "—" : (data?.weekCount ?? 0)}
+        </p>
+      </div>
 
-          {viewers.length === 0 ? (
-            <div className="px-4 py-8 text-center">
-              <UsersRound className="mx-auto h-6 w-6 text-hairline" />
-              <p className="mt-2 text-sm font-medium text-ink">No views yet</p>
-              <p className="mt-1 text-xs text-muted">
-                When parents open your listing, they&apos;ll show up here.
-              </p>
-            </div>
-          ) : (
-            <ul className="max-h-[320px] overflow-y-auto py-1">
-              {viewers.map((v, i) => {
-                return (
-                  <li
-                    key={v.id}
-                    className="flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-cream"
-                  >
-                    <LetterAvatar
-                      name={v.name}
-                      index={i}
-                      className="h-9 w-9 text-sm"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink">
-                        {v.name}
-                      </p>
-                      <p className="truncate text-xs text-muted">
-                        {v.area ? `${v.area} · ` : ""}
-                        {v.count > 1 ? `${v.count} visits` : "1 visit"}
-                      </p>
-                    </div>
+      <div className="relative min-h-[168px] border-t border-hairline">
+        {loading ? (
+          <div className="space-y-3 px-4 py-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-3">
+                <span className="h-9 w-9 animate-pulse rounded-full bg-cream-band" />
+                <span className="h-3 flex-1 animate-pulse rounded bg-cream-band" />
+              </div>
+            ))}
+          </div>
+        ) : viewers.length === 0 ? (
+          <div className="flex min-h-[168px] flex-col items-center justify-center px-4 py-8 text-center">
+            <UsersRound className="h-6 w-6 text-hairline" />
+            <p className="mt-2 text-sm font-medium text-ink">No views yet</p>
+            <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-muted">
+              {lockedEmpty
+                ? "When a parent opens your listing, they show up here. Premium shows the name and contact."
+                : "When a parent opens your listing, they show up here."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <ul
+              className={cn(
+                "divide-y divide-hairline",
+                locked && "pointer-events-none select-none blur-[10px]",
+              )}
+              aria-hidden={locked}
+            >
+              {visible.map((v, i) => (
+                <li key={v.id} className="flex items-center gap-3 px-4 py-3">
+                  <LetterAvatar
+                    name={locked ? "Parent" : v.name}
+                    index={i}
+                    className="h-9 w-9 text-sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      {locked ? "Parent name" : v.name}
+                    </p>
+                    <p className="truncate text-xs text-muted">
+                      {locked
+                        ? "Area · visit"
+                        : `${v.area ? `${v.area} · ` : ""}${v.count > 1 ? `${v.count} visits` : "1 visit"}`}
+                    </p>
+                  </div>
+                  {!locked ? (
                     <div className="flex shrink-0 flex-col items-end gap-1.5">
                       <span className="text-[11px] font-medium text-muted">
                         {timeAgo(v.lastViewedAt)}
                       </span>
-                      {v.canReachOut && (
+                      {v.canReachOut ? (
                         <button
                           type="button"
                           onClick={() => setOutreachTarget(v)}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-coral px-2.5 text-[11px] font-bold text-white transition hover:bg-coral-dark"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-coral px-2.5 text-[11px] font-semibold text-white"
                         >
                           <UserPlus className="h-3 w-3" />
                           Message
                         </button>
-                      )}
+                      ) : null}
                     </div>
-                  </li>
-                );
-              })}
+                  ) : (
+                    <span className="text-[11px] text-muted">2h ago</span>
+                  )}
+                </li>
+              ))}
             </ul>
-          )}
+            {locked ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setCheckoutIntent("parent-list");
+                  setCheckoutOpen(true);
+                }}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <UpgradeUnlockCta />
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
 
-          <p className="border-t border-hairline px-3 py-2 text-[11px] text-muted">
-            Parents who opened your listing while signed in. Send a connect
-            request with a message — no lead fees.
-          </p>
-        </div>
-      )}
+      <div className="border-t border-hairline px-4 py-3">
+        {premiumActive ? (
+          <Link
+            href="/parentslist"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white"
+          >
+            Open parent list
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setCheckoutIntent("parent-list");
+              setCheckoutOpen(true);
+            }}
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-coral text-sm font-semibold text-white"
+          >
+            Open parent list
+          </button>
+        )}
+      </div>
 
-      {outreachTarget && (
+      {outreachTarget ? (
         <ViewerOutreachModal
           viewer={outreachTarget}
           onClose={() => setOutreachTarget(null)}
           onSent={handleOutreachSent}
         />
-      )}
-    </div>
+      ) : null}
+
+      <PremiumCheckoutDialog
+        open={checkoutOpen}
+        intent={checkoutIntent}
+        source="who_viewed"
+        onOpenChange={setCheckoutOpen}
+        onSuccess={() => {
+          setCheckoutOpen(false);
+          onRefresh?.();
+        }}
+      />
+    </section>
   );
 }
 

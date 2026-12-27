@@ -118,8 +118,8 @@ export function Navbar() {
       className={cn(
         "sticky top-0 z-50 transition-colors duration-200",
         scrolled
-          ? "border-b border-hairline bg-cream/95 backdrop-blur-md"
-          : "bg-transparent",
+          ? "border-b border-hairline bg-cream/90 backdrop-blur-[18px]"
+          : "border-b border-transparent bg-cream/70 backdrop-blur-[12px]",
       )}
     >
       <div className="mx-auto flex h-12 w-full min-w-0 max-w-[1400px] items-center justify-between gap-2 px-3 short:h-11 sm:h-14 sm:px-6 short:sm:h-12 lg:h-16 lg:px-8 short:lg:h-12">
@@ -158,7 +158,7 @@ export function Navbar() {
               variant="secondary"
               className="gap-1.5 border-0 bg-transparent font-medium text-muted shadow-none hover:bg-cream-band hover:text-ink"
             >
-              <Crown className="h-3.5 w-3.5 text-[#6b87f5]" />
+              <Crown className="h-3.5 w-3.5 text-coral" />
               Premium mentors
             </Button>
           </Link>
@@ -210,7 +210,7 @@ export function Navbar() {
             aria-label="Premium mentors"
             className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[12px] font-semibold text-muted transition hover:bg-cream-band hover:text-ink md:hidden"
           >
-            <Crown className="h-4 w-4 text-[#6b87f5]" />
+            <Crown className="h-4 w-4 text-coral" />
             Premium
           </Link>
           {!loading && user?.role === "parent" && (

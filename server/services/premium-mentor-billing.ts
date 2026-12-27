@@ -267,7 +267,7 @@ export async function createPremiumMentorOrder(
 
   const plan = getPremiumPlan(monthsRaw);
   if (!plan) {
-    return { error: "Pick a valid plan (2, 3, or 4 months)", code: "BAD_PLAN" as const };
+    return { error: "Pick a valid plan (1, 3, or 12 months)", code: "BAD_PLAN" as const };
   }
 
   const user = await User.findById(userId);

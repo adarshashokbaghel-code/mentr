@@ -11,14 +11,14 @@ export function BlogComparisonGlance() {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border-2 border-ink bg-white",
+        "overflow-hidden rounded-2xl border border-hairline bg-white",
         hardShadowSm,
       )}
     >
-      <div className="border-b-2 border-ink bg-butter/40 px-4 py-3 sm:px-5">
+      <div className="border-b border-hairline bg-butter/40 px-4 py-3 sm:px-5">
         <p className="text-sm font-bold text-ink">Quick glance — Mentr vs paid platforms</p>
       </div>
-      <div className="grid grid-cols-3 divide-x-2 divide-ink/10">
+      <div className="grid grid-cols-3 divide-x divide-hairline/10">
         {rows.map((row) => (
           <div key={row.label} className="px-3 py-4 sm:px-4 sm:py-5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted sm:text-[11px]">

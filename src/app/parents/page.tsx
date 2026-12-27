@@ -20,14 +20,14 @@ const PAGE_FAQS = FAQS.filter((item) =>
     "Can I post my requirement instead of searching?",
     "Are teachers verified?",
     "Does Mentr charge parents or faculty?",
-    "Is Mentr really 100% free?",
+    "Is Mentr free for parents?",
     "Where does Mentr work?",
     "Why can't I see a teacher's number right away?",
   ].includes(item.question),
 );
 
 export const metadata: Metadata = {
-  title: "Create an Account and Find Tutors — Free for Parents · Mentr",
+  title: "Create an Account and Find Tutors — Free for Parents",
   description:
     "Create a free parent account and find verified tutors. No commission. Choose subject, class, and city on the same page.",
   keywords: [
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/parents" },
   openGraph: {
-    title: "Create an Account and Find Tutors — Free for Parents · Mentr",
+    title: "Create an Account and Find Tutors — Free for Parents",
     description:
       "Create a free parent account and find verified tutors. No commission.",
     url: absoluteUrl("/parents"),
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Create an Account and Find Tutors — Free for Parents · Mentr",
+    title: "Create an Account and Find Tutors — Free for Parents",
     description:
       "Create a free parent account and find verified tutors. No commission.",
   },

@@ -283,7 +283,7 @@ export const MARKETING_PAGES = [
   { slug: "blog-index", title: "Blog index", path: "/blog" },
   { slug: "parents", title: "Parents landing", path: "/parents" },
   { slug: "for-faculty", title: "Faculty landing", path: "/for-faculty" },
-  { slug: "open-source", title: "Open source", path: "/open-source" },
+  { slug: "open-source", title: "Mentr product", path: "/open-source" },
   { slug: "contact", title: "Contact / request a feature", path: "/contact" },
   { slug: "request-feature", title: "Request a feature", path: "/request-feature" },
   { slug: "blog-category-for-parents", title: "Blog · For parents", path: "/blog/category/for-parents" },

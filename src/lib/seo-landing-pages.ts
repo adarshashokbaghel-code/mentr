@@ -406,17 +406,17 @@ export const ONLINE_TUTOR_JOBS_PAGE: LandingPageConfig = {
   h1: "Online Tutor Jobs — List Free on Mentr",
   eyebrow: "For tutors & mentors",
   intro:
-    "Looking for online tutor jobs without paying for leads? Mentr lets you list free, get verified, receive parent demo bookings, and pitch on the requirements board — you keep 100% of what you charge. No coins, no commission, ever.",
+    "Looking for online tutor jobs without paying for leads? Mentr lets you list free, get verified, receive parent demo requests, and pitch 2 times a day. Premium at ₹199/month lets you see who asked. You keep 100% of what you charge. No coins, no commission.",
   sections: [
     {
       heading: "How online tutor jobs work on Mentr",
       paragraphs: [
-        "Create a faculty profile with subjects, availability, and teaching modes (online, home visit). After verification, parents find you via search and SEO pages. They book demos with a message; you accept to share WhatsApp. You can also pitch on parent requirements posted to the board.",
+        "Create a faculty profile with subjects, availability, and teaching modes (online, home visit). After verification, parents find you via search and SEO pages. They can send a demo request. On Free the request stays locked until Premium, which lets you see the parent and reply. You can also pitch on parent requirements posted to the board.",
       ],
       bullets: [
-        "Free listing — no signup fee or monthly subscription",
+        "Free listing — Premium is optional at ₹199/month",
         "Verified badge after ID and credential review",
-        "Parents book demos — you review before sharing WhatsApp",
+        "Parents book demos — Premium to see who asked and reply",
         "Requirements board — pitch on posts matching your subjects",
         "Profile views dashboard — see which parents viewed your listing",
       ],

@@ -49,13 +49,14 @@ const COMPARE_ROWS: {
   premiumWin?: boolean;
 }[] = [
   {
-    label: "Profile & WhatsApp after accept",
-    free: "Yes",
-    premium: "Yes",
+    label: "See who asked and reply",
+    free: "Subject, class, area, time",
+    premium: "Name, phone, WhatsApp",
+    premiumWin: true,
   },
   {
     label: "Board pitches / day",
-    free: "3",
+    free: "2",
     premium: "Unlimited",
     premiumWin: true,
   },
@@ -91,8 +92,8 @@ const COMPARE_ROWS: {
   },
   {
     label: "Price",
-    free: "$0 forever",
-    premium: "$5/mo · ≈ ₹449",
+    free: "₹0 forever",
+    premium: "₹199/month",
     premiumWin: true,
   },
 ];
@@ -108,7 +109,7 @@ const STEPS = [
   {
     n: "02",
     title: "Pick months",
-    body: "Choose 2, 3, or 4 months. Longer plans show a volume discount. Price is shown in INR via Razorpay — no GST added on top.",
+    body: "Choose 1 month at ₹199, 3 months at ₹499, or 12 months at ₹1,499. Pay in rupees with Razorpay. No GST added on top.",
   },
   {
     n: "03",
@@ -118,9 +119,9 @@ const STEPS = [
   {
     n: "04",
     title: "Use Premium tools",
-    body: "Dashboard shows a Premium badge. Open /parentslist and pitch without a daily cap on the board.",
-    href: "/parentslist",
-    cta: "Open parent list",
+    body: "Dashboard shows a Premium badge. Open a parent request, see who asked, and reply.",
+    href: "/dashboard#demos",
+    cta: "Open requests",
   },
 ];
 
@@ -147,7 +148,7 @@ const FEATURES: {
   {
     id: "pitches",
     title: "Unlimited board pitches",
-    why: "Free mentors can pitch 3 parent posts per day. Premium removes the cap so you can respond to every fit on the requirements board.",
+    why: "Free mentors can pitch 2 parent posts per day. Premium removes the cap so you can respond to every fit on the requirements board.",
     where: [
       "URL: /board",
       "Dashboard → Pitch parents → Need board",
@@ -195,7 +196,7 @@ export function MentrPremiumGuide() {
   return (
     <article className="min-h-screen w-full overflow-x-hidden bg-cream">
       {/* Hero */}
-      <header className="relative w-full overflow-hidden border-b-2 border-ink bg-cream">
+      <header className="relative w-full overflow-hidden border-b border-hairline bg-cream">
         <LpGridBg className="opacity-25" />
         <LpBlob
           color="rgba(255,210,90,0.22)"
@@ -224,15 +225,14 @@ export function MentrPremiumGuide() {
               Mentr pricing
             </p>
             <h1 className="mt-2 text-balance text-3xl font-bold leading-[1.1] tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Premium for mentors —
+              Parents never pay.
               <span className="mt-1.5 block text-coral">
-                the full playbook.
+                You pay only when you want the parent’s number.
               </span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Why it exists, how Free compares, how to upgrade step by step, and
-              exactly where each Premium feature lives in the product — with UI
-              walkthroughs.
+              List free. Pitch 2 times a day. Premium is ₹199/month to see
+              parent requests and call or WhatsApp.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link href="/mentrpricing">
@@ -245,14 +245,14 @@ export function MentrPremiumGuide() {
                 <Button
                   size="lg"
                   variant="secondary"
-                  className="h-12 w-full border-2 border-ink sm:min-w-[180px]"
+                  className="h-12 w-full border border-hairline sm:min-w-[180px]"
                 >
                   Jump to features
                 </Button>
               </a>
             </div>
             <p className="mt-4 text-xs text-muted">
-              $5 / month · ≈ ₹449 · no GST on top · Razorpay · parents never pay
+              ₹199 / month · no GST on top · Razorpay · parents never pay
             </p>
           </div>
 
@@ -269,10 +269,10 @@ export function MentrPremiumGuide() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {[
+                  { label: "See who asked", value: "Yes" },
                   { label: "Pitches", value: "∞" },
                   { label: "Parent list", value: "Open" },
-                  { label: "Reveals", value: "5 / day" },
-                  { label: "Featured", value: "First" },
+                  { label: "Price", value: "₹199" },
                 ].map((x) => (
                   <div
                     key={x.label}
@@ -285,12 +285,12 @@ export function MentrPremiumGuide() {
                   </div>
                 ))}
               </div>
-              <div className="rounded-xl border-2 border-ink bg-white p-3">
+              <div className="rounded-xl border border-hairline bg-white p-3">
                 <p className="text-xs font-bold text-ink">Today&apos;s path</p>
                 <ol className="mt-2 space-y-1.5 text-[11px] text-muted">
-                  <li>1. Open /parentslist → reveal 1–3 fits</li>
-                  <li>2. Pitch matching board posts (unlimited)</li>
-                  <li>3. Follow up on WhatsApp the same day</li>
+                  <li>1. Open a parent request</li>
+                  <li>2. See who asked · ₹199/month</li>
+                  <li>3. Call or WhatsApp the same day</li>
                 </ol>
               </div>
             </div>
@@ -332,8 +332,8 @@ export function MentrPremiumGuide() {
         <section id="why" className="scroll-mt-24">
           <SectionHeader
             eyebrow="Why it exists"
-            title="Free forever for core mentoring. Premium when you want reach."
-            description="Mentr stays free for listing, receiving parent connects, and pitching a few posts a day. Premium is for mentors who treat the platform as a growth channel — more outreach, more visibility, less friction."
+            title="Free to list. Premium to see who asked."
+            description="Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month so you can see parent requests and reply."
             align="left"
           />
           <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -341,12 +341,12 @@ export function MentrPremiumGuide() {
               {
                 icon: Users,
                 title: "Parents never pay",
-                text: "Search, shortlist, and connect stay free for parents. Premium never blocks Free mentors from receiving requests.",
+                text: "Search, shortlist, and book a demo stay free for parents. The request still reaches the tutor.",
               },
               {
                 icon: Zap,
-                title: "Outbound reach",
-                text: "Directory unlocks + unlimited pitches let you proactively find parents — not only wait for inbound.",
+                title: "See who asked",
+                text: "On Free, a parent request stays locked. Premium shows the name and number so you can call or WhatsApp.",
               },
               {
                 icon: Star,
@@ -357,7 +357,7 @@ export function MentrPremiumGuide() {
               <div
                 key={c.title}
                 className={cn(
-                  "rounded-2xl border-2 border-ink bg-white p-5",
+                  "rounded-2xl border border-hairline bg-white p-5",
                   hardShadowSm,
                 )}
               >
@@ -387,11 +387,11 @@ export function MentrPremiumGuide() {
           />
           <div
             className={cn(
-              "mt-8 overflow-hidden rounded-2xl border-2 border-ink bg-white",
+              "mt-8 overflow-hidden rounded-2xl border border-hairline bg-white",
               hardShadowSm,
             )}
           >
-            <div className="grid grid-cols-[1.4fr_1fr_1fr] border-b-2 border-ink bg-cream-band px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted sm:px-5">
+            <div className="grid grid-cols-[1.4fr_1fr_1fr] border-b border-hairline bg-cream-band px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted sm:px-5">
               <span>Feature</span>
               <span>Free</span>
               <span className="flex items-center gap-1 text-ink">
@@ -449,7 +449,7 @@ export function MentrPremiumGuide() {
               <li
                 key={s.n}
                 className={cn(
-                  "flex gap-4 rounded-2xl border-2 border-ink bg-white p-5",
+                  "flex gap-4 rounded-2xl border border-hairline bg-white p-5",
                   hardShadowSm,
                 )}
               >
@@ -557,7 +557,7 @@ export function MentrPremiumGuide() {
                 steps: [
                   "Open /board",
                   "Filter your subjects",
-                  "Pitch every fit (no 3-cap)",
+                  "Pitch every fit (no 2-cap)",
                   "Track replies in Inbox",
                 ],
                 icon: MessageCircle,
@@ -566,9 +566,9 @@ export function MentrPremiumGuide() {
                 title: "Follow-up day",
                 steps: [
                   "Open Inbox",
-                  "Reply to accepted demos",
+                  "See who asked",
+                  "Call or WhatsApp",
                   "Confirm the first class",
-                  "Keep Free inbound flowing",
                 ],
                 icon: InfinityIcon,
               },
@@ -576,7 +576,7 @@ export function MentrPremiumGuide() {
               <div
                 key={col.title}
                 className={cn(
-                  "rounded-2xl border-2 border-ink bg-white p-5",
+                  "rounded-2xl border border-hairline bg-white p-5",
                   hardShadowSm,
                 )}
               >
@@ -609,7 +609,7 @@ export function MentrPremiumGuide() {
             {[
               {
                 q: "Is Free really free forever?",
-                a: "Yes. Core listing, inbound parent connects, and 3 board pitches/day stay free. Premium is optional growth tooling.",
+                a: "Yes. List free. Pitch 2 times a day. A parent can still send a request, but Free keeps it locked. Premium is ₹199/month to see who asked and reply.",
               },
               {
                 q: "Can I cancel anytime?",
@@ -621,7 +621,7 @@ export function MentrPremiumGuide() {
               },
               {
                 q: "Does Reveal parent on the pitch board use my daily limit?",
-                a: "Yes. You get 5 parent-contact reveals per day (IST). Reveal parent on the requirements board and a reveal in the parent directory share that same limit. A board reveal uses one of the 5. It is not an extra allowance.",
+                a: "Outbound directory reveals still have a daily limit. A parent who already asked for you stays visible while Premium is active and does not use that daily limit.",
               },
               {
                 q: "Will parents only see Premium mentors?",
@@ -653,7 +653,7 @@ export function MentrPremiumGuide() {
         </section>
 
         {/* Final CTA */}
-        <section className="mt-16 overflow-hidden rounded-3xl border-2 border-ink bg-ink px-6 py-10 text-white sm:mt-20 sm:px-10 sm:py-12">
+        <section className="mt-16 overflow-hidden rounded-3xl border border-hairline bg-ink px-6 py-10 text-white sm:mt-20 sm:px-10 sm:py-12">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-butter">
@@ -664,8 +664,7 @@ export function MentrPremiumGuide() {
                 Upgrade, then open the parent directory.
               </h2>
               <p className="mt-2 text-sm text-white/65">
-                From $5/mo · ≈ ₹449 · Razorpay · Free plan stays forever if you
-                skip.
+                ₹199/month · Razorpay · Free plan stays forever if you skip.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -764,7 +763,7 @@ function MockBoardUnlimited() {
         ),
       )}
       <p className="mt-2 text-center text-[10px] text-muted">
-        No 3/day cap while Premium is active
+        No 2/day cap while Premium is active
       </p>
     </div>
   );
@@ -773,7 +772,7 @@ function MockBoardUnlimited() {
 function MockSearchToggle() {
   return (
     <div className="bg-cream p-4">
-      <div className="mx-auto mb-3 flex max-w-[220px] rounded-lg border-2 border-ink bg-white p-0.5 text-[10px] font-bold shadow-[2px_2px_0_0_#1a231c]">
+      <div className="mx-auto mb-3 flex max-w-[220px] rounded-lg border border-hairline bg-white p-0.5 text-[10px] font-bold shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
         <span className="flex-1 rounded-md py-1.5 text-center text-muted">
           Regular
         </span>

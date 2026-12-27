@@ -3,15 +3,13 @@
 import { DeleteAccountSection } from "@/components/account/delete-account-section";
 import { Navbar } from "@/components/landing/navbar";
 import { Footer } from "@/components/landing/footer";
-import {
-  StatCard,
-  WhoViewedCard,
-  timeAgo,
-} from "@/components/dashboard/widgets";
+import { WhoViewedCard } from "@/components/dashboard/widgets";
+import { MentorPhoto } from "@/components/ui/mentor-photo";
+import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
 import { TutorDemos } from "@/components/dashboard/tutor-demos";
 import { PitchesSection } from "@/components/requirements/pitches-section";
 import { PhotoNudgeDialog } from "@/components/dashboard/photo-nudge-dialog";
-import { PremiumMentorCard } from "@/components/dashboard/premium-mentor-card";
+import { PremiumUpgradePopup } from "@/components/dashboard/premium-upgrade-popup";
 import { WhatsappGroupCard } from "@/components/dashboard/whatsapp-group-card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -20,19 +18,14 @@ import {
   type AvailabilitySlot,
   type ProfileViewsResponse,
 } from "@/lib/api";
-import { absoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import {
-  BadgeCheck,
+  ArrowRight,
   CalendarDays,
-  Check,
-  Copy,
   Crown,
-  ExternalLink,
+  Eye,
   Video,
   Loader2,
-  MessageCircle,
-  Pencil,
   Plus,
   Send,
   ShieldCheck,
@@ -111,26 +104,23 @@ export default function DashboardPage() {
   const [views, setViews] = useState<ProfileViewsResponse | null>(null);
   const [viewsLoading, setViewsLoading] = useState(true);
 
-  const [copied, setCopied] = useState(false);
   const [photoNudgeOpen, setPhotoNudgeOpen] = useState(false);
   const photoNudgeDismissed = useRef(false);
+  const [premiumUpgradeOpen, setPremiumUpgradeOpen] = useState(false);
+  const premiumUpgradeDismissed = useRef(false);
+  const [upgradeCheckoutOpen, setUpgradeCheckoutOpen] = useState(false);
   const [dashTab, setDashTab] = useState<"demos" | "schedule" | "grow">(
     "demos",
   );
   const [demoAttention, setDemoAttention] = useState(0);
+  const [parentListCheckoutOpen, setParentListCheckoutOpen] = useState(false);
 
-  async function copyListingLink() {
-    if (!user) return;
-    try {
-      await navigator.clipboard.writeText(
-        absoluteUrl(`/teachers/${user.id}`),
-      );
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable (e.g. insecure context) — nothing to do
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (["#demos", "#inbox"].includes(window.location.hash)) {
+      setDashTab("demos");
     }
-  }
+  }, []);
 
   useEffect(() => {
     setSlots(user?.profile?.availability ?? []);
@@ -242,6 +232,19 @@ export default function DashboardPage() {
       router.replace("/profiling");
       return;
     }
+    const premiumExp = user.mentrPremium?.expiresAt;
+    const isPremium = premiumExp
+      ? user.mentrPremium?.type === "premium" &&
+        new Date(premiumExp).getTime() > Date.now()
+      : user.premiumMentorStatus === "verified" &&
+        user.mentrPremium?.type !== "premium";
+
+    if (!isPremium && !premiumUpgradeDismissed.current) {
+      setPhotoNudgeOpen(false);
+      const timer = window.setTimeout(() => setPremiumUpgradeOpen(true), 700);
+      return () => window.clearTimeout(timer);
+    }
+
     const hasPhoto = Boolean(
       user.profileImageUrl || user.profile?.profileImageUrl,
     );
@@ -282,10 +285,17 @@ export default function DashboardPage() {
   }
 
   const name = user.profile?.name || "Faculty";
-  const firstName = name.split(" ")[0];
+  const firstName =
+    name
+      .trim()
+      .split(/\s+/)
+      .find((part) => !/^(dr|mr|mrs|ms|prof|smt)\.?$/i.test(part)) ||
+    name.split(" ")[0];
   const timeFormat = user.profile?.timeFormat || "12h";
   const openCount = slots.filter((s) => !s.booked).length;
   const bookedCount = slots.length - openCount;
+  const photoUrl = user.profileImageUrl || user.profile?.profileImageUrl;
+  const weekViews = views?.weekCount ?? 0;
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -351,127 +361,202 @@ export default function DashboardPage() {
   ];
   const strengthDone = strengthItems.filter((i) => i.done).length;
   const strengthPct = Math.round((strengthDone / strengthItems.length) * 100);
+  const premiumExp = user.mentrPremium?.expiresAt;
+  const premiumActive = premiumExp
+    ? user.mentrPremium?.type === "premium" &&
+      new Date(premiumExp).getTime() > Date.now()
+    : user.premiumMentorStatus === "verified" &&
+      user.mentrPremium?.type !== "premium";
+
+  function openParentList() {
+    if (premiumActive) {
+      router.push("/parentslist");
+      return;
+    }
+    setParentListCheckoutOpen(true);
+  }
 
   return (
     <>
       <Navbar />
+      {premiumUpgradeOpen && !upgradeCheckoutOpen ? (
+      <PremiumUpgradePopup
+        variant="dashboard"
+        onClose={() => {
+          premiumUpgradeDismissed.current = true;
+          setPremiumUpgradeOpen(false);
+          const hasPhoto = Boolean(
+            user.profileImageUrl || user.profile?.profileImageUrl,
+          );
+          if (!hasPhoto && !photoNudgeDismissed.current) {
+            setPhotoNudgeOpen(true);
+          }
+        }}
+        onUpgrade={() => {
+          premiumUpgradeDismissed.current = true;
+          setPremiumUpgradeOpen(false);
+          setUpgradeCheckoutOpen(true);
+        }}
+      />
+      ) : null}
       <PhotoNudgeDialog
-        open={photoNudgeOpen}
+        open={photoNudgeOpen && !premiumUpgradeOpen}
         name={name}
         onIgnore={() => {
           photoNudgeDismissed.current = true;
           setPhotoNudgeOpen(false);
         }}
       />
-      <main className="min-h-screen pb-16">
-        <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-          {/* ------------------------------ header ------------------------------ */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-coral">Dashboard</p>
-              <h1 className="mt-0.5 text-[26px] font-bold tracking-tight sm:text-3xl">
-                {greeting}, {firstName}
-              </h1>
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                <span className="inline-flex items-center gap-1 rounded-md bg-sage-wash px-1.5 py-0.5 text-xs font-semibold text-sage">
-                  <BadgeCheck className="h-3 w-3" />
-                  Live
-                </span>
-                {(() => {
-                  const exp = user.mentrPremium?.expiresAt;
-                  const premiumActive = exp
-                    ? user.mentrPremium?.type === "premium" &&
-                      new Date(exp).getTime() > Date.now()
-                    : user.premiumMentorStatus === "verified" &&
-                      user.mentrPremium?.type !== "premium";
-                  const wasPremium =
-                    Boolean(exp) ||
-                    user.mentrPremium?.type === "premium" ||
-                    user.premiumMentorStatus === "verified";
-
-                  if (premiumActive) {
-                    return (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-butter/50 px-1.5 py-0.5 text-xs font-semibold text-ink">
-                        <ShieldCheck className="h-3 w-3" />
-                        Premium
-                      </span>
-                    );
-                  }
-                  if (wasPremium) {
-                    return (
-                      <Link
-                        href="/mentrpricing"
-                        className="inline-flex items-center gap-1 rounded-md bg-coral-wash px-1.5 py-0.5 text-xs font-semibold text-coral transition hover:bg-coral/15"
-                      >
-                        Renew Premium
-                      </Link>
-                    );
-                  }
-                  return null;
-                })()}
-                {user.profile?.designation} · {user.profile?.area}
-              </p>
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <Link href="/profiling">
-                <Button variant="secondary" size="sm">
-                  <Pencil className="h-3.5 w-3.5" />
-                  Edit profile
-                </Button>
+      <main className="min-h-screen bg-cream pb-16">
+        <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+          <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)] sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <MentorPhoto
+                  name={name}
+                  imageUrl={photoUrl}
+                  size="lg"
+                  rounded="2xl"
+                  showInitials
+                />
+                <div className="min-w-0">
+                  <h1 className="truncate text-[24px] font-semibold tracking-tight text-ink sm:text-[28px]">
+                    {greeting}, {firstName}
+                  </h1>
+                  <p className="mt-1 truncate text-sm text-muted">
+                    {premiumActive ? "Premium · " : ""}
+                    {user.profile?.designation}
+                    {user.profile?.area ? ` · ${user.profile.area}` : ""}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/board"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-coral px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(255,154,77,0.22)] transition hover:bg-coral-dark"
+              >
+                <Send className="h-3.5 w-3.5" />
+                View parent requirements
               </Link>
-             
             </div>
+          </section>
+
+          <div className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
+            <div className="relative min-h-[108px] px-3 py-3 pb-10 text-left sm:min-h-[118px] sm:px-4 sm:py-4 sm:pb-4">
+              <button
+                type="button"
+                onClick={() => setDashTab("demos")}
+                className="block w-full text-left"
+                aria-label={
+                  premiumActive
+                    ? `Parent looking ${demoAttention} Booking and demo`
+                    : "Parent looking, count hidden. Booking and demo"
+                }
+              >
+                <p className="text-[11px] font-semibold text-muted">Parent looking</p>
+                <p
+                  className={cn(
+                    "mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]",
+                    !premiumActive && "select-none blur-[8px]",
+                  )}
+                  aria-hidden={!premiumActive}
+                >
+                  {demoAttention}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                  Booking · Demo
+                </p>
+              </button>
+              {!premiumActive ? (
+                <button
+                  type="button"
+                  onClick={() => setDashTab("demos")}
+                  className="absolute bottom-2 right-2 inline-flex h-6 items-center gap-1 rounded-md bg-ink px-1.5 text-[10px] font-semibold text-white sm:bottom-2.5 sm:right-2.5 sm:h-7 sm:px-2 sm:text-[11px]"
+                >
+                  <Eye className="h-3 w-3" />
+                  View
+                </button>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setDashTab("schedule")}
+              className="min-h-[108px] border-l border-hairline px-3 py-3 text-left transition hover:bg-cream/70 sm:min-h-[118px] sm:px-4 sm:py-4"
+            >
+              <p className="text-[11px] font-semibold text-muted">Open hours</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]">
+                {openCount}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                {bookedCount ? `${bookedCount} booked` : "Parents can book"}
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={openParentList}
+              className="min-h-[108px] border-l border-hairline px-3 py-3 text-left transition hover:bg-cream/70 sm:min-h-[118px] sm:px-4 sm:py-4"
+            >
+              <p className="text-[11px] font-semibold text-muted">Profile views</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]">
+                {viewsLoading ? "—" : weekViews}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted">Last 7 days</p>
+            </button>
           </div>
 
-          {/* ------------------------------ stats ------------------------------- */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <WhoViewedCard
-              data={views}
-              loading={viewsLoading}
-              onRefresh={reloadViews}
-            />
+          {demoAttention > 0 ? (
+            <button
+              type="button"
+              onClick={() => setDashTab("demos")}
+              className="mt-3 flex w-full items-center justify-between rounded-2xl bg-coral px-4 py-3 text-left text-white shadow-sm"
+            >
+              <span className="text-sm font-bold">
+                {demoAttention} parent {demoAttention === 1 ? "request is" : "requests are"} waiting
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : slots.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDashTab("schedule");
+                openAddSlot();
+              }}
+              className="mt-3 flex w-full items-center justify-between rounded-2xl bg-coral px-4 py-3 text-left text-white shadow-sm"
+            >
+              <span>
+                <span className="block text-sm font-bold">Add hours so parents can book</span>
+                <span className="mt-0.5 block text-[12px] text-white/80">
+                  Open slots show on your listing.
+                </span>
+              </span>
+              <Plus className="h-4 w-4" />
+            </button>
+          ) : null}
 
-            <StatCard
-              label="Open slots"
-              value={openCount}
-              icon={CalendarDays}
-              tone="bg-sage-wash text-sage"
-              footer={
-                slots.length > 0
-                  ? `${bookedCount} booked · ${slots.length} weekly`
-                  : "add availability to get contacted"
-              }
-            />
-
-            <PremiumMentorCard variant="stat" />
-          </div>
-
-          <WhatsappGroupCard className="mt-4" compact />
-          {/* Primary workspace — one job at a time */}
-          <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.9fr)] lg:items-start">
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.9fr)] lg:items-start">
             <div className="min-w-0">
               <div
                 role="tablist"
                 aria-label="Dashboard sections"
-                className="flex gap-1 rounded-xl border border-hairline bg-white p-1"
+                className="flex gap-1 rounded-2xl border border-hairline bg-white p-1 shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
               >
                 {(
                   [
                     {
                       id: "demos" as const,
-                      label: "Demos",
+                      label: "Requests",
                       Icon: Video,
                       count: demoAttention || undefined,
                     },
                     {
                       id: "schedule" as const,
-                      label: "Schedule",
+                      label: "My hours",
                       Icon: CalendarDays,
                       count: undefined,
                     },
                     {
                       id: "grow" as const,
-                      label: "Pitch parents",
+                      label: "Find parents",
                       Icon: Send,
                       count: undefined,
                     },
@@ -484,9 +569,9 @@ export default function DashboardPage() {
                     aria-selected={dashTab === tab.id}
                     onClick={() => setDashTab(tab.id)}
                     className={cn(
-                      "relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] font-bold transition",
+                      "relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-[12px] font-bold leading-tight transition sm:gap-1.5 sm:px-3 sm:text-[13px]",
                       dashTab === tab.id
-                        ? "bg-ink text-white shadow-sm"
+                        ? "bg-coral text-white shadow-sm"
                         : "text-muted hover:bg-cream hover:text-ink",
                     )}
                   >
@@ -497,7 +582,7 @@ export default function DashboardPage() {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums",
                           dashTab === tab.id
-                            ? "bg-coral text-white"
+                            ? "bg-white text-coral-dark"
                             : "bg-coral-wash text-coral-dark",
                         )}
                       >
@@ -509,12 +594,15 @@ export default function DashboardPage() {
               </div>
 
               <div className="mt-4 space-y-5">
-                {dashTab === "demos" ? (
-                  <TutorDemos onAttentionChange={setDemoAttention} />
-                ) : null}
+                <div className={dashTab === "demos" ? "" : "hidden"}>
+                  <TutorDemos
+                    onAttentionChange={setDemoAttention}
+                    premiumActive={premiumActive}
+                  />
+                </div>
 
                 {dashTab === "schedule" ? (
-                  <section>
+                  <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)] sm:p-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h2 className="text-lg font-semibold">Weekly slots</h2>
@@ -522,7 +610,12 @@ export default function DashboardPage() {
                           Toggle booked after a WhatsApp confirmation.
                         </p>
                       </div>
-                      <Button variant="secondary" size="sm" onClick={openAddSlot}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="shrink-0 whitespace-nowrap"
+                        onClick={openAddSlot}
+                      >
                         <Plus className="h-4 w-4" />
                         Add slot
                       </Button>
@@ -599,160 +692,57 @@ export default function DashboardPage() {
 
                 {dashTab === "grow" ? (
                   <>
-                    <PitchesSection />
-
-                    <section className="overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[3px_3px_0_0_#1a231c]">
-                      <div className="border-b border-hairline bg-butter/40 px-4 py-3">
-                        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink">
-                          <Crown className="h-3.5 w-3.5" />
-                          Premium parent directory
-                        </p>
-                        <h2 className="mt-1 text-base font-bold text-ink">
-                          Browse parents · reveal 5 contacts / day
-                        </h2>
-                      </div>
-                      <div className="flex flex-wrap gap-2 px-4 py-3">
-                        <Link href="/parentslist">
-                          <Button size="sm" className="h-9 gap-1.5">
-                            Open parent list
-                          </Button>
-                        </Link>
-                        <Link href="/board">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            className="h-9 gap-1.5"
-                          >
-                            Requirements board
-                          </Button>
-                        </Link>
-                      </div>
-                    </section>
-
-                    <section>
-                      <h2 className="text-lg font-semibold">Recent activity</h2>
-                      {viewsLoading ? (
-                        <p className="mt-3 text-sm text-muted">Loading…</p>
-                      ) : (views?.views?.length ?? 0) === 0 ? (
-                        <p className="mt-3 rounded-xl border border-dashed border-hairline bg-white px-4 py-5 text-center text-sm text-muted">
-                          No profile visits yet — share your listing to get
-                          started.
-                        </p>
-                      ) : (
-                        <ul className="mt-3 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-white">
-                          {views!.views.slice(0, 6).map((v) => (
-                            <li
-                              key={`${v.id}-${v.lastViewedAt}`}
-                              className="flex items-center gap-3 px-4 py-3"
-                            >
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lavender text-sm font-bold text-ink">
-                                {v.name.charAt(0).toUpperCase()}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-ink">
-                                  <span className="font-semibold">{v.name}</span>{" "}
-                                  viewed your profile
-                                  {v.count > 1 ? ` · ${v.count}×` : ""}
-                                </p>
-                                <p className="text-xs text-muted">
-                                  {v.area ? `${v.area} · ` : ""}
-                                  {timeAgo(String(v.lastViewedAt))}
-                                </p>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </section>
-
-                    <div className="rounded-xl border border-hairline bg-lavender/35 p-4">
-                      <p className="text-sm font-bold text-ink">
-                        Share your listing
+                    <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
+                      <h2 className="text-base font-bold text-ink">
+                        Find parents yourself
+                      </h2>
+                      <p className="mt-1 text-sm leading-relaxed text-muted">
+                        {premiumActive
+                          ? "Pitch as many parent posts as you like, and open the parent directory."
+                          : "You can pitch 2 parent posts a day. If a parent accepts, their name stays hidden until Premium."}
                       </p>
-                      <p className="mt-1 text-xs text-muted">
-                        Best first traffic: parents you already know.
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
                         <button
                           type="button"
-                          onClick={copyListingLink}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-hairline bg-white px-3.5 text-[13px] font-semibold text-ink transition hover:bg-cream"
+                          onClick={openParentList}
+                          className="rounded-xl border border-hairline bg-cream px-3.5 py-3 text-left transition hover:border-ink/20"
                         >
-                          {copied ? (
-                            <Check className="h-3.5 w-3.5 text-sage" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                          {copied ? "Copied" : "Copy link"}
+                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink">
+                            <Crown className="h-3.5 w-3.5" />
+                            Parent directory
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-ink">
+                            Browse parents and reach out
+                          </p>
                         </button>
-                        <a
-                          href={`https://wa.me/?text=${encodeURIComponent(
-                            `I'm on Mentr — you can see my subjects and free slots here: ${absoluteUrl(`/teachers/${user.id}`)}`,
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-sage px-3.5 text-[13px] font-semibold text-white transition hover:opacity-90"
+                        <Link
+                          href="/board"
+                          className="rounded-xl border border-hairline bg-cream px-3.5 py-3 text-left transition hover:border-ink/20"
                         >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          WhatsApp
-                        </a>
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-ink">
+                            Requirements board
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-ink">
+                            Pitch open parent posts
+                          </p>
+                        </Link>
                       </div>
-                    </div>
+                    </section>
+                    <PitchesSection />
                   </>
                 ) : null}
               </div>
             </div>
 
             {/* --------------------------- right column --------------------------- */}
-            <aside className="space-y-4">
-              <section className="rounded-xl border border-hairline bg-white p-4">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-coral text-base font-bold text-white">
-                    {name.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink">
-                      {name}
-                    </p>
-                    <p className="truncate text-xs text-muted">
-                      {user.profile?.designation} · {user.profile?.area}
-                    </p>
-                  </div>
-                  <Link
-                    href="/profiling"
-                    className="text-xs font-semibold text-coral hover:underline"
-                  >
-                    Edit
-                  </Link>
-                </div>
-                {(user.profile?.subjects?.length ?? 0) > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {user.profile!.subjects!.slice(0, 4).map((s) => (
-                      <span
-                        key={s}
-                        className="rounded-md bg-cream px-2 py-0.5 text-[11px] font-medium text-ink"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <Link
-                  href={`/teachers/${user.id}`}
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-coral"
-                >
-                  View public listing
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
-              </section>
-
+            <aside>
+              <section className="overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
               {strengthPct < 100 ? (
-                <section className="rounded-xl border border-hairline bg-white p-4">
+                <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="flex items-center gap-1.5 text-sm font-bold text-ink">
                       <ShieldCheck className="h-4 w-4 text-sage" />
-                      Profile tips
+                      Complete your listing
                     </h2>
                     <span
                       className={cn(
@@ -777,8 +767,7 @@ export default function DashboardPage() {
                     />
                   </div>
                   <p className="mt-2 text-[11px] text-muted">
-                    Next {Math.min(3, strengthItems.filter((i) => !i.done).length)}{" "}
-                    to boost replies
+                    Parents trust a complete listing. Add these next.
                   </p>
                   <ul className="mt-3 space-y-1">
                     {strengthItems
@@ -823,10 +812,25 @@ export default function DashboardPage() {
                   >
                     Improve profile
                   </Link>
-                </section>
+                </div>
               ) : null}
+
+              <div className={strengthPct < 100 ? "border-t border-hairline" : undefined}>
+                <WhoViewedCard
+                  data={views}
+                  loading={viewsLoading}
+                  onRefresh={reloadViews}
+                  premiumActive={premiumActive}
+                  embedded
+                />
+              </div>
+              </section>
             </aside>
           </div>
+          <WhatsappGroupCard
+            className="mt-6"
+            description="Join the official mentor WhatsApp group to get updates and notifications on new parent posts, demo requests, and product news."
+          />
           <DeleteAccountSection />
         </div>
       </main>
@@ -953,6 +957,25 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      <PremiumCheckoutDialog
+        open={parentListCheckoutOpen}
+        intent="parent-list"
+        source="dashboard_parent_list"
+        onOpenChange={setParentListCheckoutOpen}
+        onSuccess={() => {
+          setParentListCheckoutOpen(false);
+          router.push("/parentslist");
+        }}
+      />
+      <PremiumCheckoutDialog
+        open={upgradeCheckoutOpen}
+        source="dashboard_upgrade_popup"
+        onOpenChange={setUpgradeCheckoutOpen}
+        onSuccess={() => {
+          setUpgradeCheckoutOpen(false);
+        }}
+      />
     </>
   );
 }

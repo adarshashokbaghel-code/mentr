@@ -74,7 +74,7 @@ export const PARENT_PAGE_FAQS = FAQS.filter((item) =>
     "Can I post my requirement instead of searching?",
     "Are teachers verified?",
     "Does Mentr charge parents or faculty?",
-    "Is Mentr really 100% free?",
+    "Is Mentr free for parents?",
     "Where does Mentr work?",
     "Why can't I see a teacher's number right away?",
   ].includes(item.question),
@@ -126,7 +126,7 @@ function TutorCard({
   }, [showPhoto, teacher.id, teacher.imageUrl, onPhotoSettled]);
 
   return (
-    <article className="overflow-hidden rounded-xl border-2 border-ink/10 bg-white">
+    <article className="overflow-hidden rounded-xl border border-hairline/10 bg-white">
       <div className="tutor-photo relative h-32 bg-cream-band">
         <MentorPhoto
           name={name}
@@ -154,7 +154,7 @@ function TutorCard({
         <div className="mt-2.5 grid grid-cols-2 gap-1.5">
           <Link
             href={`/teachers/${teacher.id}`}
-            className="inline-flex h-9 w-full items-center justify-center rounded-lg border-2 border-ink/10 bg-cream px-2 text-xs font-bold text-ink hover:border-ink/25"
+            className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-hairline/10 bg-cream px-2 text-xs font-bold text-ink hover:border-ink/25"
           >
             View profile
           </Link>
@@ -308,7 +308,7 @@ function TutorReel() {
 }
 
 const field =
-  "h-12 w-full min-w-0 rounded-lg border-2 border-ink/10 bg-cream px-3.5 text-sm font-medium text-ink outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20";
+  "h-12 w-full min-w-0 rounded-lg border border-hairline/10 bg-cream px-3.5 text-sm font-medium text-ink outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20";
 
 function ParentNeedForm({
   onShow,
@@ -426,7 +426,7 @@ function ParentNeedForm({
                 type="button"
                 onClick={() => setNeed((n) => ({ ...n, mode: value }))}
                 className={cn(
-                  "h-12 min-w-0 rounded-lg border-2 text-sm font-bold transition",
+                  "h-12 min-w-0 rounded-lg border text-sm font-bold transition",
                   need.mode === value
                     ? "border-ink bg-ink text-white"
                     : "border-ink/10 bg-cream text-muted hover:border-ink/25",
@@ -444,7 +444,7 @@ function ParentNeedForm({
           type="button"
           size="lg"
           onClick={showHere}
-          className="h-12 w-full gap-2 text-[15px] font-bold shadow-[3px_3px_0_0_#1c1a17]"
+          className="h-12 w-full gap-2 text-[15px] font-bold shadow-[0_8px_24px_rgba(26,35,28,0.06)]"
         >
           <Search className="h-4 w-4" />
           Show tutors
@@ -469,7 +469,7 @@ function ParentTestimonials() {
           {items.map((item, index) => (
             <article
               key={index}
-              className="flex flex-col rounded-2xl border-2 border-ink/10 bg-white p-5 sm:p-6"
+              className="flex flex-col rounded-2xl border border-hairline/10 bg-white p-5 sm:p-6"
             >
               <p className="flex-1 text-sm leading-relaxed text-ink sm:text-base">
                 &ldquo;{item.quote}&rdquo;
@@ -593,7 +593,7 @@ export function ParentAcquireLanding({
 
                 <div
                   id="find"
-                  className="mt-5 rounded-2xl border-2 border-ink/10 bg-white p-4 sm:p-5"
+                  className="mt-5 rounded-2xl border border-hairline/10 bg-white p-4 sm:p-5"
                 >
                   {authLoading ? (
                     <p className="py-8 text-center text-sm text-muted">Loading…</p>
@@ -628,7 +628,7 @@ export function ParentAcquireLanding({
                     <Button
                       size="lg"
                       variant="secondary"
-                      className="h-12 w-full border-2 border-ink px-5 shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+                      className="h-12 w-full border border-hairline px-5 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
                     >
                       Browse tutors first
                     </Button>
@@ -637,20 +637,20 @@ export function ParentAcquireLanding({
                     label="Tell us what you need"
                     size="lg"
                     variant="secondary"
-                    className="h-12 w-full border-2 border-ink/10 bg-cream px-5 sm:w-auto"
+                    className="h-12 w-full border border-hairline/10 bg-cream px-5 sm:w-auto"
                   />
                 </div>
               </div>
 
               <div className="min-w-0 w-full max-w-full">
-                <div className="overflow-hidden rounded-lg shadow-[3px_3px_0_0_#1c1a17]">
+                <div className="overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
                   <BrowserFrame
                     url="mentr.in / parents"
                     headerClassName="bg-white"
-                    className="border-2 border-ink shadow-none"
+                    className="border border-hairline shadow-none"
                   >
                     <div className="bg-white">
-                      <div className="flex items-center justify-between border-b-2 border-ink/10 bg-cream px-4 py-2.5">
+                      <div className="flex items-center justify-between border-b border-hairline/10 bg-cream px-4 py-2.5">
                         <LpLiveDot label="Tutors listed" />
                         <span className="text-[10px] font-bold text-muted">
                           Book a free demo
@@ -766,14 +766,14 @@ export function ParentAcquireLanding({
               Search yourself, or let tutors pitch
             </h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border-2 border-ink/10 bg-cream/50 p-5">
+              <div className="rounded-2xl border border-hairline/10 bg-cream/50 p-5">
                 <p className="text-sm font-bold text-ink">Search tutors</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Create a free account, choose subject, class, and city, then
                   book a demo with a verified tutor on this page.
                 </p>
               </div>
-              <div className="rounded-2xl border-2 border-ink/10 bg-cream/50 p-5">
+              <div className="rounded-2xl border border-hairline/10 bg-cream/50 p-5">
                 <p className="text-sm font-bold text-ink">Post a requirement</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Tell us what your child needs. Verified tutors pitch with
@@ -803,7 +803,7 @@ export function ParentAcquireLanding({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="rounded-lg border-2 border-ink/10 bg-cream px-3 py-2 text-sm font-bold text-ink transition hover:border-ink/25 hover:bg-cream-band"
+                  className="rounded-lg border border-hairline/10 bg-cream px-3 py-2 text-sm font-bold text-ink transition hover:border-ink/25 hover:bg-cream-band"
                 >
                   {item.label}
                 </Link>
@@ -826,7 +826,7 @@ export function ParentAcquireLanding({
             <div className="flex flex-col gap-2 sm:items-end">
               <a
                 href="#find"
-                className="inline-flex h-12 items-center justify-center rounded-lg bg-coral px-6 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+                className="inline-flex h-12 items-center justify-center rounded-lg bg-coral px-6 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] hover:bg-coral-dark"
               >
                 Start on this page
               </a>
@@ -855,7 +855,7 @@ export function ParentAcquireLanding({
                 .
               </p>
             </div>
-            <div className="divide-y divide-hairline rounded-2xl border-2 border-ink/10 bg-cream/40">
+            <div className="divide-y divide-hairline rounded-2xl border border-hairline/10 bg-cream/40">
               {PARENT_PAGE_FAQS.map((item) => (
                 <details key={item.question} className="group">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[15px] font-bold text-ink sm:px-5 [&::-webkit-details-marker]:hidden">

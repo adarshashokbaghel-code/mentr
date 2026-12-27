@@ -3,6 +3,7 @@ import type { IDemoRequest } from "../models/DemoRequest";
 import { User } from "../models/User";
 import { sendAdminEmail } from "./mail";
 import { notifyParent } from "./parent-notifications";
+import { tutorHasInboundPremium } from "../lib/premium-inbound";
 
 const SANS =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -182,6 +183,8 @@ export async function notifyTutorDemoRequest(row: IDemoRequest): Promise<void> {
   const place = [row.parentArea, row.parentCity].filter(Boolean).join(", ");
   const href = siteUrl("/dashboard#demos");
   const firstName = tutor.name.split(" ")[0];
+  const premium = await tutorHasInboundPremium(row.teacher.toString());
+  const parentLabel = premium ? row.parentName : "A parent";
 
   await sendAdminEmail(
     tutor.email,
@@ -189,32 +192,36 @@ export async function notifyTutorDemoRequest(row: IDemoRequest): Promise<void> {
     textEmail([
       `Hi ${firstName},`,
       "",
-      `${row.parentName} requested an online demo with you.`,
+      `${parentLabel} requested an online demo with you.`,
       `Subject: ${subjectLine(row)}`,
       `When: ${when}`,
-      `Phone: ${row.parentPhone}`,
+      premium ? `Phone: ${row.parentPhone}` : "See who asked with Premium at ₹199/month.",
       place ? `Area: ${place}` : null,
-      row.note ? `Note: ${row.note}` : null,
+      premium && row.note ? `Note: ${row.note}` : null,
       "",
-      "Accept, decline, or propose another time:",
+      premium
+        ? "Accept, decline, or propose another time:"
+        : "Open the request. See who asked and reply with Premium:",
       href,
     ]),
     demoEmailHtml({
-      preheader: `${row.parentName} wants a ${row.subject} demo on ${when}`,
+      preheader: `${parentLabel} wants a ${row.subject} demo on ${when}`,
       badge: "New demo request",
       tone: "coral",
-      title: `${row.parentName} wants a demo`,
-      intro: `Hi ${escapeHtml(firstName)}, a parent picked a slot from your hours. Accept it, decline, or propose another time — they get an email either way.`,
+      title: premium ? `${row.parentName} wants a demo` : "New parent request",
+      intro: premium
+        ? `Hi ${escapeHtml(firstName)}, a parent picked a slot from your hours. Accept it, decline, or propose another time — they get an email either way.`
+        : `Hi ${escapeHtml(firstName)}, a parent asked for you. Subject, class, area and time are below. See who asked and reply with Premium at ₹199/month.`,
       whenLabel: "Requested slot",
       when,
       rows: [
         detailRow("Subject", subjectLine(row)),
-        detailRow("Parent", row.parentName),
-        detailRow("Phone", row.parentPhone),
+        premium ? detailRow("Parent", row.parentName) : "",
+        premium ? detailRow("Phone", row.parentPhone) : "",
         detailRow("Area", place),
-        detailRow("Note", row.note || ""),
+        premium ? detailRow("Note", row.note || "") : "",
       ].join(""),
-      cta: { label: "Respond on Mentr", href },
+      cta: { label: premium ? "Respond on Mentr" : "See who asked · ₹199/month", href },
       footer:
         "You're getting this because a parent booked a demo with you on Mentr. Fees stay between you and the parent — Mentr takes nothing.",
     }),
@@ -247,7 +254,7 @@ export async function notifyParentDemoUpdate(
       badge: "Demo confirmed",
       tone: "sage" as Tone,
       title: `Your demo with ${tutorFirst} is confirmed`,
-      intro: `Hi ${escapeHtml(parentFirst)}, ${escapeHtml(tutorFirst)} accepted your slot. They already have your number and will message you on WhatsApp with the class link.`,
+      intro: `Hi ${escapeHtml(parentFirst)}, ${escapeHtml(tutorFirst)} accepted your slot. They will message you on WhatsApp with the class link.`,
       whenLabel: "Confirmed slot",
       whenText: when,
       cta: "View my demos",
@@ -353,56 +360,61 @@ export async function notifyTutorDemoReply(
   const tutorFirst = tutor.name.split(" ")[0];
   const href = siteUrl("/dashboard#demos");
   const accepted = kind === "parent_accepted";
+  const premium = await tutorHasInboundPremium(row.teacher.toString());
+  const parentLabel = premium ? row.parentName : "The parent";
   const when = accepted
     ? formatWhen(row.preferredDate, row.preferredTime)
     : row.proposedDate && row.proposedTime
       ? formatWhen(row.proposedDate, row.proposedTime)
       : formatWhen(row.preferredDate, row.preferredTime);
-  const calendar = accepted
-    ? googleCalendarUrl({
-        title: `${row.subject} demo with ${row.parentName}`,
-        details: `Online demo booked on Mentr. Parent: ${row.parentName}, ${row.parentPhone}.`,
-        date: row.preferredDate,
-        time: row.preferredTime,
-        timezone: tutor.timezone,
-      })
-    : null;
+  const calendar =
+    accepted && premium
+      ? googleCalendarUrl({
+          title: `${row.subject} demo with ${row.parentName}`,
+          details: `Online demo booked on Mentr. Parent: ${row.parentName}, ${row.parentPhone}.`,
+          date: row.preferredDate,
+          time: row.preferredTime,
+          timezone: tutor.timezone,
+        })
+      : null;
 
   await sendAdminEmail(
     tutor.email,
     accepted
-      ? `Confirmed: ${row.parentName} accepted ${when}`
-      : `${row.parentName} declined your proposed time`,
+      ? `Confirmed: ${parentLabel} accepted ${when}`
+      : `${parentLabel} declined your proposed time`,
     textEmail([
       `Hi ${tutorFirst},`,
       "",
       accepted
-        ? `${row.parentName} accepted your proposed time. The demo is confirmed.`
-        : `${row.parentName} declined the time you proposed.`,
+        ? `${parentLabel} accepted your proposed time. The demo is confirmed.`
+        : `${parentLabel} declined the time you proposed.`,
       `When: ${when}`,
-      `Phone: ${row.parentPhone}`,
+      premium ? `Phone: ${row.parentPhone}` : "See who asked with Premium at ₹199/month.",
       "",
       href,
       calendar ? `Add to Google Calendar: ${calendar}` : null,
     ]),
     demoEmailHtml({
       preheader: accepted
-        ? `${row.parentName} accepted — ${when}`
-        : `${row.parentName} declined ${when}`,
+        ? `${parentLabel} accepted — ${when}`
+        : `${parentLabel} declined ${when}`,
       badge: accepted ? "Demo confirmed" : "Proposal declined",
       tone: accepted ? "sage" : "muted",
       title: accepted
-        ? `${row.parentName} accepted your time`
-        : `${row.parentName} declined your time`,
+        ? `${parentLabel} accepted your time`
+        : `${parentLabel} declined your time`,
       intro: accepted
-        ? `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. Message them on WhatsApp with the class link before it starts.`
+        ? premium
+          ? `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. Message them on WhatsApp with the class link before it starts.`
+          : `Hi ${escapeHtml(tutorFirst)}, the demo is locked in. See who asked with Premium at ₹199/month.`
         : `Hi ${escapeHtml(tutorFirst)}, this demo is closed. No action needed.`,
       whenLabel: accepted ? "Confirmed slot" : "Proposed slot",
       when,
       rows: [
         detailRow("Subject", subjectLine(row)),
-        detailRow("Parent", row.parentName),
-        detailRow("Phone", row.parentPhone),
+        premium ? detailRow("Parent", row.parentName) : "",
+        premium ? detailRow("Phone", row.parentPhone) : "",
       ].join(""),
       cta: { label: "Open my demos", href },
       secondary: calendar ? { label: "Add to Google Calendar", href: calendar } : undefined,

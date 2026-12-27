@@ -1,17 +1,16 @@
 /**
  * Premium Mentor plan catalog — single source of truth for pricing.
- * India pays a fixed INR price; everyone else pays a fixed USD price
- * (their card issuer converts to local currency). No GST added on top.
+ * India launch: fixed INR only. No GST added on top.
  */
 export const PREMIUM_USD_PER_MONTH = 5;
-/** Marketing FX for USD→INR display (≈ ₹449 / $5). */
+/** Kept for stored payment rows; tutor-facing UI no longer shows USD. */
 export const PREMIUM_USD_TO_INR = 89.8;
-export const PREMIUM_INR_PER_MONTH = 449;
+export const PREMIUM_INR_PER_MONTH = 199;
 
 export type PremiumCurrency = "INR" | "USD";
 export const PREMIUM_CURRENCIES: PremiumCurrency[] = ["INR", "USD"];
 
-export type PremiumPlanMonths = 2 | 3 | 4;
+export type PremiumPlanMonths = 1 | 3 | 12;
 
 export type PremiumPlanDef = {
   months: PremiumPlanMonths;
@@ -35,11 +34,13 @@ function roundInr(n: number): number {
 
 function buildPlan(
   months: PremiumPlanMonths,
-  discountPercent: number,
+  payInr: number,
   opts?: { badge?: string; default?: boolean },
 ): PremiumPlanDef {
   const listInr = roundInr(PREMIUM_INR_PER_MONTH * months);
-  const payInr = roundInr(listInr * (1 - discountPercent / 100));
+  const charged = roundInr(payInr);
+  const discountPercent =
+    listInr > 0 ? Math.max(0, Math.round((1 - charged / listInr) * 100)) : 0;
   const listUsdCents = Math.round(PREMIUM_USD_PER_MONTH * months * 100);
   const payUsdCents = Math.max(
     100,
@@ -47,10 +48,10 @@ function buildPlan(
   );
   return {
     months,
-    label: `${months} months`,
+    label: months === 1 ? "1 month" : `${months} months`,
     listInr,
     discountPercent,
-    payInr,
+    payInr: charged,
     listUsdCents,
     payUsdCents,
     badge: opts?.badge,
@@ -58,11 +59,11 @@ function buildPlan(
   };
 }
 
-/** 2 months default; longer terms get a production-style volume discount. */
+/** 1 month default; 3 and 12 month packs for tutors who want a longer run. */
 export const PREMIUM_PLANS: PremiumPlanDef[] = [
-  buildPlan(2, 0, { default: true }),
-  buildPlan(3, 12, { badge: "Save 12%" }),
-  buildPlan(4, 18, { badge: "Best value" }),
+  buildPlan(1, 199, { default: true }),
+  buildPlan(3, 499, { badge: "Save ₹98" }),
+  buildPlan(12, 1499, { badge: "Best value" }),
 ];
 
 export function getPremiumPlan(

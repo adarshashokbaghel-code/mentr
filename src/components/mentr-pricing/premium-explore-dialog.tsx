@@ -136,8 +136,8 @@ export function PremiumExploreDialog({
       case "guest":
         return (
           <>
-            <div className="border-b-2 border-ink bg-cream-band px-6 pb-5 pt-6 pr-12">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-white">
+            <div className="border-b border-hairline bg-cream-band px-6 pb-5 pt-6 pr-12">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-white">
                 <LogIn className="h-5 w-5 text-coral" />
               </div>
               <DialogHeader className="mt-4 space-y-2 text-left">
@@ -181,7 +181,7 @@ export function PremiumExploreDialog({
       case "parent":
         return (
           <>
-            <div className="border-b-2 border-ink bg-gradient-to-br from-sage-wash via-white to-butter/40 px-6 pb-5 pt-6 pr-12">
+            <div className="border-b border-hairline bg-gradient-to-br from-sage-wash via-white to-butter/40 px-6 pb-5 pt-6 pr-12">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sage text-white">
                 <Users className="h-5 w-5" />
               </div>
@@ -192,10 +192,8 @@ export function PremiumExploreDialog({
                 <DialogDescription className="text-sm leading-relaxed text-muted">
                   You&apos;re signed in as a{" "}
                   <span className="font-semibold text-ink">parent</span>.
-                  This upgrade unlocks mentor tools — unlimited pitches,
-                  parent contact unlocks, a dedicated SPOC, and featured
-                  listing. You never need Premium to search, shortlist, or
-                  book a demo with a tutor.
+                  This upgrade lets tutors see parent requests and reply.
+                  You never need Premium to search, shortlist, or book a demo.
                 </DialogDescription>
               </DialogHeader>
             </div>
@@ -253,7 +251,7 @@ export function PremiumExploreDialog({
         if (mentorActive) {
           return (
             <>
-              <div className="relative border-b-2 border-ink bg-gradient-to-br from-sage via-sage/90 to-[#2a7a58] px-6 pb-5 pt-6 pr-12 text-white">
+              <div className="relative border-b border-hairline bg-gradient-to-br from-sage via-sage/90 to-[#2a7a58] px-6 pb-5 pt-6 pr-12 text-white">
                 {premiumRefreshing ? (
                   <Loader2
                     className="absolute right-12 top-6 h-4 w-4 animate-spin text-white/70"
@@ -274,8 +272,8 @@ export function PremiumExploreDialog({
                     You&apos;re already Premium
                   </DialogTitle>
                   <DialogDescription className="text-sm leading-relaxed text-white/75">
-                    Unlimited pitches, parent unlocks, SPOC support, and featured
-                    placement are on until your current period ends.
+                    See the parent who asked, call or WhatsApp, and unlimited pitches
+                    stay on until your current period ends.
                   </DialogDescription>
                 </DialogHeader>
               </div>
@@ -332,7 +330,7 @@ export function PremiumExploreDialog({
 
         return (
           <>
-            <div className="relative border-b-2 border-ink bg-ink px-6 pb-5 pt-6 pr-12 text-white">
+            <div className="relative border-b border-hairline bg-ink px-6 pb-5 pt-6 pr-12 text-white">
               {premiumRefreshing ? (
                 <Loader2
                   className="absolute right-12 top-6 h-4 w-4 animate-spin text-white/50"
@@ -351,7 +349,7 @@ export function PremiumExploreDialog({
                   Premium for mentors
                 </DialogTitle>
                 <DialogDescription className="text-sm text-white/65">
-                  $5 / month · ≈ ₹449 · price as shown · no GST on top
+                  ₹199 / month · see who asked · no GST on top
                 </DialogDescription>
               </DialogHeader>
             </div>
@@ -364,9 +362,9 @@ export function PremiumExploreDialog({
               ) : null}
               <ul className="space-y-2.5 text-sm text-ink">
                 {[
+                  "See the parent’s name and number, then reply",
                   "Unlimited pitches every day",
-                  "5 parent contact unlocks / day (directory + board)",
-                  "Featured on the Mentr landing page & Premium badge",
+                  "Directory, badge, featured listing, and SPOC",
                 ].map((line) => (
                   <li key={line} className="flex gap-2.5">
                     <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-sage" />
@@ -380,7 +378,7 @@ export function PremiumExploreDialog({
                   <span className="font-semibold text-ink">
                     {formatDay(expiresAt)}
                   </span>
-                  . Pick 2–4 months below to renew.
+                  . Pick 1, 3, or 12 months below to renew.
                 </p>
               ) : null}
               <Button
@@ -412,7 +410,7 @@ export function PremiumExploreDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton
-          className="max-h-[min(92vh,720px)] overflow-y-auto border-2 border-ink p-0 sm:max-w-md"
+          className="max-h-[min(92vh,720px)] overflow-y-auto border border-hairline p-0 sm:max-w-md"
         >
           {renderBody()}
         </DialogContent>
@@ -420,6 +418,7 @@ export function PremiumExploreDialog({
 
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="pricing"
         onOpenChange={setCheckoutOpen}
         onSuccess={(p) => {
           setPremium(p);

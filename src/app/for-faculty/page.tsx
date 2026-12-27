@@ -30,7 +30,7 @@ const PAGE_FAQS = FAQS.filter((item) =>
 export const metadata: Metadata = {
   title: "Become a Tutor or Mentor — List Free, Keep 100% | Worldwide",
   description:
-    "Register free as a tutor or mentor — local or online, any country. List availability, receive demo bookings, pitch on the requirements board, and keep 100% of your fees. No coins, no commission.",
+    "Register free as a tutor or mentor — local or online, any country. List availability, receive demo requests, pitch 2 times a day, and keep 100% of your fees. Premium is ₹199/month to see who asked and reply.",
   keywords: [
     "become a tutor online",
     "become a mentor",

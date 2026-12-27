@@ -148,12 +148,12 @@ export const VS_PAGES = [
     slug: "urbanpro",
     title: "Mentr vs UrbanPro — Which Is Better for Bengaluru Tutors?",
     description:
-      "Compare Mentr and UrbanPro on fees, lead costs and contact method. See why Bengaluru tutors are switching to a free model.",
+      "Compare Mentr and UrbanPro on fees, lead costs and contact method. Parents never pay. Tutors list free; Premium is ₹199/month to see who asked.",
     headline: "Mentr vs UrbanPro",
     competitor: "UrbanPro",
     bullets: [
-      "UrbanPro charges tutors for leads via coins and credits; Mentr is free to list and respond.",
-      "On Mentr, parents contact tutors on WhatsApp after a demo booking is accepted — no per-lead fee.",
+      "UrbanPro charges tutors for leads via coins and credits; Mentr lets tutors list free and pitch 2 times a day.",
+      "A parent request reaches a Free tutor locked. Premium at ₹199/month shows the name and number so the tutor can reply — no per-lead fee.",
       "Tutors keep 100% of their session fees on Mentr; UrbanPro often layers platform costs on top.",
     ],
   },
@@ -161,7 +161,7 @@ export const VS_PAGES = [
     slug: "tuition-agencies",
     title: "Mentr vs Tuition Agencies — Skip the 15–30% Cut",
     description:
-      "Tuition agencies take a cut of every session. Mentr connects parents and tutors directly on WhatsApp for ₹0, always.",
+      "Tuition agencies take a cut of every session. Mentr connects parents and tutors with no commission on fees.",
     headline: "Mentr vs tuition agencies",
     competitor: "Tuition agencies",
     bullets: [
@@ -225,7 +225,7 @@ export function subjectIntro(subject: string): string {
 }
 
 export function areaIntro(area: string): string {
-  return `Parents in ${area}, ${CITY} use Mentr to find verified home and online tutors for Mathematics, Physics, Chemistry, English, Coding, Biology, and exam prep. Compare experience, open weekly slots, and neighbourhood fit — every listing is free to view. Book a demo when you are ready. The tutor sees your number and confirms the time. Session fees stay between you and the teacher with ₹0 platform commission.`;
+  return `Parents in ${area}, ${CITY} use Mentr to find verified home and online tutors for Mathematics, Physics, Chemistry, English, Coding, Biology, and exam prep. Compare experience, open weekly slots, and neighbourhood fit — every listing is free to view. Book a demo when you are ready. A Premium tutor can see your number and confirm. A Free tutor sees that a request arrived. Session fees stay between you and the teacher with ₹0 platform commission.`;
 }
 
 export function comboIntro(area: string, subject: string): string {

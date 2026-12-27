@@ -991,7 +991,7 @@ export function PostRequirementWizard({
               type="button"
               onClick={next}
               disabled={sending}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-coral text-[14px] font-bold text-white shadow-[3px_3px_0_0_#1c1a17] transition hover:bg-coral-dark disabled:opacity-60 sm:h-12 sm:text-[15px]"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-coral text-[14px] font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] transition hover:bg-coral-dark disabled:opacity-60 sm:h-12 sm:text-[15px]"
             >
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {sending

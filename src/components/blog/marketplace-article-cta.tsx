@@ -11,7 +11,7 @@ export function MarketplaceArticleCta({ post }: { post: BlogPost }) {
   const compiler = compilerForHref(post.ctaHref);
   if (compiler) {
     return (
-      <aside className="mt-10 rounded-xl border-2 border-sage/40 bg-sage-wash p-5 sm:p-6">
+      <aside className="mt-10 rounded-xl border border-sage/40 bg-sage-wash p-5 sm:p-6">
         <p className="text-sm font-bold uppercase tracking-wide text-sage">{compiler.name}</p>
         <h2 className="mt-2 text-lg font-bold text-ink sm:text-xl">
           Run {compiler.language} {compiler.runtime.version} free in your browser
@@ -47,7 +47,7 @@ export function MarketplaceArticleCta({ post }: { post: BlogPost }) {
   const secondary = links.filter((l) => l !== primary).slice(0, 3);
 
   return (
-    <aside className="mt-10 rounded-xl border-2 border-coral/30 bg-coral/5 p-5 sm:p-6">
+    <aside className="mt-10 rounded-xl border border-coral/30 bg-coral/5 p-5 sm:p-6">
       <p className="text-sm font-bold uppercase tracking-wide text-coral">
         Need a tutor?
       </p>

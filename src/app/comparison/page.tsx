@@ -102,7 +102,7 @@ function CtaButtons({ className }: { className?: string }) {
       <Link
         href="/search"
         className={cn(
-          "inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-coral px-6 text-sm font-bold text-white transition hover:-translate-y-0.5",
+          "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-hairline bg-coral px-6 text-sm font-bold text-white transition hover:-translate-y-0.5",
           hardShadowSm,
         )}
       >
@@ -111,7 +111,7 @@ function CtaButtons({ className }: { className?: string }) {
       </Link>
       <Link
         href="/for-faculty"
-        className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-ink bg-white px-6 text-sm font-bold text-ink transition hover:bg-cream"
+        className="inline-flex h-12 items-center justify-center rounded-xl border border-hairline bg-white px-6 text-sm font-bold text-ink transition hover:bg-cream"
       >
         I&apos;m a tutor, list me free
       </Link>
@@ -159,7 +159,7 @@ export default function ComparisonPage() {
 
       <main className="min-h-screen bg-cream">
         {/* Hero */}
-        <header className="border-b-2 border-ink/10 bg-gradient-to-br from-butter/50 via-cream to-sage-wash/40">
+        <header className="border-b border-hairline/10 bg-gradient-to-br from-butter/50 via-cream to-sage-wash/40">
           <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 sm:px-6 sm:pb-14 lg:px-8">
             <SeoBreadcrumbs items={[{ label: "Home", href: "/" }, { label: "Compare tutor platforms" }]} />
             <p className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wide text-coral">
@@ -193,7 +193,7 @@ export default function ComparisonPage() {
         <div className="mx-auto max-w-[1200px] space-y-14 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-14 lg:px-8">
           {/* Verdict */}
           <section id="verdict" className="scroll-mt-24">
-            <div className={cn("rounded-2xl border-2 border-ink bg-white p-5 sm:p-7", hardShadow)}>
+            <div className={cn("rounded-2xl border border-hairline bg-white p-5 sm:p-7", hardShadow)}>
               <h2 className="text-xl font-bold text-ink sm:text-2xl">The short answer</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-ink/85 sm:text-base">
                 If you want a school tutor (CBSE, ICSE, state board or IGCSE) at home or online,{" "}
@@ -226,13 +226,13 @@ export default function ComparisonPage() {
               table sideways on mobile.
             </p>
 
-            <div className="mt-6 overflow-x-auto rounded-2xl border-2 border-ink bg-white">
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-hairline bg-white">
               <table className="w-full min-w-[980px] border-collapse text-left text-[13px]">
                 <caption className="sr-only">
                   Comparison of Mentr, UrbanPro, Superprof, Vedantu, Sulekha, Justdial and tuition agencies
                 </caption>
                 <thead>
-                  <tr className="border-b-2 border-ink">
+                  <tr className="border-b border-hairline">
                     <th scope="col" className="sticky left-0 z-10 w-44 bg-white px-4 py-4 text-xs font-bold uppercase tracking-wide text-muted">
                       What matters
                     </th>
@@ -305,7 +305,7 @@ export default function ComparisonPage() {
                   <div
                     key={r.id}
                     className={cn(
-                      "flex flex-col rounded-2xl border-2 bg-white p-4",
+                      "flex flex-col rounded-2xl border bg-white p-4",
                       isMentr ? cn("border-ink", hardShadowSm) : "border-hairline",
                     )}
                   >
@@ -381,7 +381,7 @@ export default function ComparisonPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-xl border-2 border-ink/80 bg-sage-wash/50 p-4">
+                  <div className="mt-4 rounded-xl border border-hairline/80 bg-sage-wash/50 p-4">
                     <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink">
                       <ShieldCheck className="size-4 text-sage" />
                       How Mentr is different
@@ -410,7 +410,7 @@ export default function ComparisonPage() {
           </section>
 
           {/* Mid CTA */}
-          <section className={cn("rounded-2xl border-2 border-ink bg-ink p-6 text-white sm:p-9", hardShadow)}>
+          <section className={cn("rounded-2xl border border-hairline bg-ink p-6 text-white sm:p-9", hardShadow)}>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Try it yourself. It takes two minutes and costs nothing
             </h2>
@@ -428,7 +428,7 @@ export default function ComparisonPage() {
               </Link>
               <Link
                 href="/parent/signup?next=%2Fparent%2Fdashboard%3Fpost%3D1"
-                className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-white/30 px-6 text-sm font-bold text-white transition hover:bg-white/10"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/30 px-6 text-sm font-bold text-white transition hover:bg-white/10"
               >
                 Post a requirement
               </Link>
@@ -533,7 +533,7 @@ export default function ComparisonPage() {
                 ))}
               </ul>
             </div>
-            <div className={cn("rounded-2xl border-2 border-ink bg-butter/60 p-6 sm:p-8", hardShadowSm)}>
+            <div className={cn("rounded-2xl border border-hairline bg-butter/60 p-6 sm:p-8", hardShadowSm)}>
               <h2 className="text-2xl font-bold tracking-tight text-ink">
                 Find a tutor without the fees, the spam or the middleman
               </h2>

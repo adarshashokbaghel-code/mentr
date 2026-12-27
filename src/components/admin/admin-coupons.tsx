@@ -28,9 +28,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const PLAN_MONTHS = [2, 3, 4] as const;
+const PLAN_MONTHS = [1, 3, 12] as const;
 
-const FALLBACK_PLAN_PRICES: Record<number, number> = { 2: 898, 3: 1185, 4: 1473 };
+const FALLBACK_PLAN_PRICES: Record<number, number> = { 1: 199, 3: 499, 12: 1499 };
 
 const STATUS_STYLES: Record<AdminCouponStatus, string> = {
   active: "bg-sage/15 text-sage",
@@ -113,7 +113,7 @@ function emptyForm(): FormState {
   return {
     code: "",
     discountInr: "",
-    planMonths: [2],
+    planMonths: [1],
     validFrom: istDay(now),
     validUntil: istDay(plusMonths(now, 2)),
     maxRedemptions: "",

@@ -309,7 +309,7 @@ export function MobileNavDrawer({
                 <ArrowRight className="h-4 w-4" />
               </button>
               <p className="mt-2 text-center text-[11px] text-muted">
-                Free for parents and tutors
+                Parents search free. Tutors list free.
               </p>
             </>
           )}

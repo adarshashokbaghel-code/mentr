@@ -103,8 +103,8 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
           },
           {
             type: "callout",
-            title: "Mentr is free and open source",
-            text: "Mentr charges ₹0 platform fee and publishes its code on GitHub under the MIT license. That means anyone can verify there is no hidden commission engine — useful for schools and parents who want transparency. Read more on the open source page.",
+            title: "Parents never pay",
+            text: "Mentr charges parents ₹0 to search, post, and book a demo. Tutors list free. A tutor sees the parent’s name and number only while that tutor has Premium. Read the current pricing on /pricing.",
           },
         ],
       },
@@ -139,7 +139,7 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
     relatedLinks: [
       { label: "Find online tutors in India", href: "/find-online-tutors/india" },
       { label: "Find verified tutors online", href: "/find-verified-online-tutors" },
-      { label: "Mentr is open source", href: "/open-source" },
+      { label: "Mentr pricing", href: "/pricing" },
       { label: "How to prepare for tutor sessions", href: "/blog/how-students-prepare-for-tutor-sessions" },
       { label: "Safety checklist for online tutoring", href: "/blog/online-tutoring-safety-kids" },
     ],
@@ -244,7 +244,7 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "The strongest study stack in 2026 is AI for daily micro-doubts plus a human tutor for weekly deep sessions. Search verified tutors on Mentr for your subject — book a demo explaining which chapters AI did not fix. Tutors keep 100% of fees; you pay nothing to the platform. Mentr is also open source, so schools can audit how the connector works without hidden fees.",
+            text: "The strongest study stack in 2026 is AI for daily micro-doubts plus a human tutor for weekly deep sessions. Search verified tutors on Mentr for your subject — book a demo explaining which chapters AI did not fix. Tutors keep 100% of fees; you pay nothing to the platform.",
           },
         ],
       },
@@ -540,41 +540,41 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
   "mentr-free-open-source-guide-students-parents": {
     slug: "mentr-free-open-source-guide-students-parents",
     publishedAt: "2026-09-03",
-    updatedAt: "2026-09-03",
-    readTimeMinutes: 11,
+    updatedAt: "2026-12-27",
+    readTimeMinutes: 9,
     author: "Mentr Editorial Team",
     intro:
-      "Most tutoring platforms make money by charging someone in the chain — parents for contacts, tutors for leads, or both through commission. Mentr by Paprly is different: ₹0 to search, ₹0 to list, ₹0 platform cut on sessions, and the full codebase is open source on GitHub under the MIT license. This article explains what that means in plain language for students, parents, and tutors — in India, the UAE, and anywhere else Mentr is used — and why transparency matters when you are choosing where to find academic help.",
+      "Most tutoring platforms make money by charging someone in the chain — parents for contacts, tutors for leads, or both through commission. Mentr by Paprly is different: ₹0 for parents to search, post, and book a demo, ₹0 for tutors to list, and no platform cut on sessions. This article explains what that means for students, parents, and tutors in India, the UAE, and anywhere else Mentr is used.",
     sections: [
       {
         heading: "What 'free' means on Mentr — no hidden toll booth",
         blocks: [
           {
             type: "paragraph",
-            text: "Free on Mentr is not a trial that expires. Parents can search verified tutors, book demos, and post requirements without buying coins or subscriptions. Tutors can list profiles, receive requests, and pitch on the requirements board without paying for leads. When a connection is accepted, WhatsApp numbers unlock and you arrange session fees directly — Mentr does not sit in the middle taking a percentage.",
+            text: "Free on Mentr is not a trial that expires. Parents can search verified tutors, book demos, and post requirements without buying coins or subscriptions. Tutors can list profiles and pitch on the requirements board without buying leads. A tutor sees a parent’s name and number on a request the parent sent only while that tutor has Premium. Session fees stay between parent and tutor — Mentr does not take a percentage.",
           },
           {
             type: "list",
             items: [
               "Parents: ₹0 to search, post requirements, and connect",
-              "Tutors: ₹0 to list and respond — keep 100% of tuition fees",
+              "Tutors: ₹0 to list, 2 pitches a day, keep 100% of tuition fees",
               "Students: benefit through parents' free search; session fees go entirely to the tutor you choose",
-              "Optional later: profile boost for tutors who want visibility — contact always stays free",
+              "Optional tutor Premium: ₹199/month to see who asked and reply",
             ],
           },
         ],
       },
       {
-        heading: "What 'open source' means — and why students should care",
+        heading: "What tutors pay — and what stays free",
         blocks: [
           {
             type: "paragraph",
-            text: "Open source means Mentr's software is public on GitHub. Developers, schools, and curious parents can read how demo bookings work, how verification is handled, and confirm there is no hidden fee logic. The MIT license lets anyone fork the project for their community — useful for education nonprofits and university clubs building local tutor directories.",
+            text: "Parents never pay Mentr. Tutors list free and can pitch 2 parent posts a day. When a parent books a demo, a Free tutor sees that a request arrived, but the parent stays hidden until Premium. Premium is ₹199 for 1 month, ₹499 for 3 months, or ₹1,499 for 12 months. It is prepaid in rupees and does not auto-renew.",
           },
           {
             type: "callout",
             title: "Built by Paprly",
-            text: "Mentr is a product of Paprly (paprly.in), which builds simple free tools for founders and teams. Open sourcing Mentr aligns with that mission: essential education infrastructure should not require paying a middleman.",
+            text: "Mentr is a proprietary product of Paprly (paprly.in). Parents stay free. Tutors keep 100% of tuition. Support: hello@mentr.in.",
           },
         ],
       },
@@ -591,8 +591,8 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
               "Verified tutor profiles with subjects, availability, and intro videos",
               "Search locally (e.g. Bengaluru areas) or online worldwide",
               "Requirements board — tutors pitch; you pick who to connect with",
-              "Privacy: phone numbers hidden until mutual acceptance",
-              "Open source: audit the connector yourself on GitHub",
+              "Privacy: a Free tutor does not see the parent’s name or number",
+              "Premium: ₹199/month when a tutor wants to see who asked and reply",
             ],
           },
         ],
@@ -610,13 +610,13 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
               "India: /find-online-tutors/india — local and online CBSE tutors",
               "UAE: /find-online-tutors/uae — verified online tutors for CBSE & IGCSE",
               "Global: /find-mentors-near-me — mentors online or nearby",
-              "Open source: /open-source — mission, GitHub, contribute",
+              "Product: /open-source — current Mentr overview",
             ],
           },
         ],
       },
       {
-        heading: "How to start — students, parents, and contributors",
+        heading: "How to start — students, parents, and tutors",
         blocks: [
           {
             type: "list",
@@ -624,8 +624,8 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
             items: [
               "Parents/students: create a parent account, search or post a requirement, book a free demo",
               "Tutors: sign up at /faculty/signup, complete verification, list availability",
-              "Developers: star the repo on GitHub, read CONTRIBUTING.md, open a pull request",
-              "Everyone: read the open source page for mission and community links",
+              "Tutors who want to reply: Premium at ₹199/month from the dashboard or /pricing",
+              "Everyone: read /faq and /pricing for the current rules",
             ],
           },
         ],
@@ -638,14 +638,14 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
           "Yes. Mentr charges ₹0 platform fee to search tutors, book demos, and post requirements. You pay tutors directly for sessions; Mentr does not take a commission.",
       },
       {
-        question: "Is Mentr open source?",
+        question: "Do tutors pay to reply to a parent?",
         answer:
-          "Yes. Mentr is MIT licensed and published at github.com/adarshashokbaghel-code/mentr. Anyone can audit, fork, or contribute to the codebase.",
+          "Listing is free. Seeing the parent who asked, and accepting or replying, needs Premium at ₹199/month.",
       },
       {
-        question: "How does Mentr make money if it is free?",
+        question: "How does Mentr make money if parents are free?",
         answer:
-          "Mentr may offer optional paid profile visibility for tutors in the future, but contact and listing stay free. The platform is supported as part of Paprly's mission to build essential free tools.",
+          "Parents never pay. Optional tutor Premium is ₹199/month, ₹499 for 3 months, or ₹1,499 for 12 months. Mentr takes no commission on tuition.",
       },
       {
         question: "Can CBSE students in Dubai use Mentr?",
@@ -655,11 +655,11 @@ export const FOR_STUDENTS_ARTICLES: Record<string, ArticleContent> = {
       {
         question: "How is Mentr different from UrbanPro for students?",
         answer:
-          "Mentr does not sell lead coins to tutors or charge parents to unlock contacts. It is a free connector with verification and open source transparency — UrbanPro uses a paid lead model for tutors.",
+          "Mentr does not sell lead coins to tutors or charge parents to unlock contacts. Parents stay free. A tutor lists free and uses Premium at ₹199/month to see who asked. UrbanPro uses a paid lead model for tutors.",
       },
     ],
     relatedLinks: [
-      { label: "Mentr open source page", href: "/open-source" },
+      { label: "Mentr product overview", href: "/open-source" },
       { label: "How Mentr compares", href: "/comparison" },
       { label: "Best free tutor platforms in India", href: "/blog/best-free-tutor-platforms-india" },
       { label: "Find online tutors free", href: "/find-online-tutors" },

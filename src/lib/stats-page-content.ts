@@ -37,7 +37,7 @@ export const STATS_FAQS = [
   {
     question: "Do tutors pay commission on Mentr?",
     answer:
-      "No. Tutors list free and keep 100% of their tuition fees. There are no coins or lead fees. An optional Premium plan ($5/month, ₹449 in India) adds unlimited pitches, 5 parent contact unlocks a day, instant new-parent alerts and featured placement. Those 5 unlocks are one shared daily limit for the parent directory and Reveal parent on the requirements board.",
+      "Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month so you can see who asked and call or WhatsApp. There are no coins or lead fees.",
   },
   {
     question: "What is Learn Python on Mentr?",

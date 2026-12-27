@@ -47,7 +47,7 @@ const CHANNELS = [
   {
     icon: MessageSquare,
     title: "Partnerships & press",
-    body: "Schools, communities, media, or open-source contributors.",
+    body: "Schools, communities, media, or partnership enquiries.",
     action: "hello@mentr.in",
     href: "mailto:hello@mentr.in?subject=Partnership",
     tint: "bg-lavender",
@@ -116,7 +116,7 @@ export function FeedbackPage({
                   key={c.title}
                   href={c.href}
                   className={cn(
-                    "flex flex-col rounded-2xl border-2 border-ink bg-cream p-5 transition hover:-translate-y-0.5",
+                    "flex flex-col rounded-2xl border border-hairline bg-cream p-5 transition hover:-translate-y-0.5",
                     hardShadowSm,
                   )}
                 >
@@ -147,7 +147,7 @@ export function FeedbackPage({
           <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
             <div
               className={cn(
-                "rounded-2xl border-2 border-ink bg-white p-6 sm:p-8",
+                "rounded-2xl border border-hairline bg-white p-6 sm:p-8",
                 hardShadowSm,
               )}
             >

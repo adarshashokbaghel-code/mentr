@@ -78,10 +78,10 @@ export function ParentRevealHistorySidebar({
       />
       <aside
         className={cn(
-          "absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l-2 border-ink bg-cream shadow-xl",
+          "absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-hairline bg-cream shadow-xl",
         )}
       >
-        <div className="flex items-start justify-between gap-3 border-b-2 border-ink bg-ink px-4 py-4 text-white">
+        <div className="flex items-start justify-between gap-3 border-b border-hairline bg-ink px-4 py-4 text-white">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-butter">
               Premium
@@ -112,7 +112,7 @@ export function ParentRevealHistorySidebar({
           ) : error ? (
             <p className="text-sm text-coral">{error}</p>
           ) : rows.length === 0 ? (
-            <div className="rounded-xl border-2 border-dashed border-ink/20 bg-white px-4 py-8 text-center">
+            <div className="rounded-xl border border-dashed border-ink/20 bg-white px-4 py-8 text-center">
               <Eye className="mx-auto h-8 w-8 text-muted" />
               <p className="mt-3 text-sm font-semibold text-ink">
                 No reveals yet

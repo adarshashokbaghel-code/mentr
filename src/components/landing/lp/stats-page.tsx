@@ -167,7 +167,7 @@ function StatCounter({
   return (
     <div
       className={cn(
-        "group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border-2 border-ink bg-white p-4 text-left transition duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-4 sm:p-5",
+        "group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-hairline bg-white p-4 text-left transition duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-4 sm:p-5",
         hardShadowSm,
       )}
     >
@@ -178,7 +178,7 @@ function StatCounter({
       />
       <span
         className={cn(
-          "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink transition-transform duration-300 group-hover:rotate-6 sm:h-12 sm:w-12",
+          "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline transition-transform duration-300 group-hover:rotate-6 sm:h-12 sm:w-12",
           tile.tint,
         )}
       >
@@ -277,7 +277,7 @@ function StatsHero() {
           />
           <div
             className={cn(
-              "rounded-3xl border-2 border-ink bg-white px-8 py-5 sm:px-14 sm:py-7",
+              "rounded-3xl border border-hairline bg-white px-8 py-5 sm:px-14 sm:py-7",
               hardShadowLg,
             )}
           >
@@ -322,7 +322,7 @@ function StatsHero() {
           <Link
             href={PARENT_SIGNUP}
             className={cn(
-              "inline-flex h-13 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-coral px-7 text-[15px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-coral-dark",
+              "inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-hairline bg-coral px-7 text-[15px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-coral-dark",
               hardShadowSm,
             )}
           >
@@ -333,7 +333,7 @@ function StatsHero() {
           <Link
             href={MENTOR_SIGNUP}
             className={cn(
-              "inline-flex h-13 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-7 text-[15px] font-bold text-ink transition hover:-translate-y-0.5 hover:bg-cream-band",
+              "inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-hairline bg-white px-7 text-[15px] font-bold text-ink transition hover:-translate-y-0.5 hover:bg-cream-band",
               hardShadowSm,
             )}
           >
@@ -355,7 +355,7 @@ function StatsHero() {
 function SubjectMarquee() {
   const items = [...SUBJECTS, ...SUBJECTS];
   return (
-    <div className="relative overflow-hidden border-t-2 border-ink bg-ink py-2.5">
+    <div className="relative overflow-hidden border-t border-hairline bg-ink py-2.5">
       <div className="animate-marquee flex w-max gap-8 whitespace-nowrap">
         {items.map((s, i) => (
           <span
@@ -393,14 +393,14 @@ function AudienceCard({
   return (
     <div
       className={cn(
-        "flex h-full flex-col rounded-2xl border-2 border-ink bg-white p-5 transition duration-300 hover:-translate-y-1 sm:p-7",
+        "flex h-full flex-col rounded-2xl border border-hairline bg-white p-5 transition duration-300 hover:-translate-y-1 sm:p-7",
         hardShadow,
       )}
     >
       <div className="flex items-center gap-3">
         <span
           className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink",
+            "flex h-10 w-10 items-center justify-center rounded-xl border border-hairline",
             accent === "coral" ? "bg-coral text-white" : "bg-sage text-white",
           )}
         >
@@ -434,7 +434,7 @@ function AudienceCard({
       <Link
         href={href}
         className={cn(
-          "mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-ink text-sm font-bold transition hover:-translate-y-0.5",
+          "mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-hairline text-sm font-bold transition hover:-translate-y-0.5",
           accent === "coral"
             ? "bg-coral text-white hover:bg-coral-dark"
             : "bg-butter text-ink hover:bg-butter-deep",
@@ -486,7 +486,7 @@ function AudienceSplit() {
               points={[
                 "List free with a verified profile parents trust",
                 "Receive demo bookings from parents near you or online",
-                "Pitch on the requirements board — 3 free pitches a day",
+                "Pitch on the requirements board — 2 free pitches a day",
                 "Keep 100% of your fees — no coins, no commission",
               ]}
               cta="List as a tutor — free"
@@ -537,14 +537,14 @@ function HowItWorks() {
             <Reveal key={s.title} delay={i * 120}>
               <div
                 className={cn(
-                  "relative h-full rounded-2xl border-2 border-ink bg-white p-5",
+                  "relative h-full rounded-2xl border border-hairline bg-white p-5",
                   hardShadowSm,
                 )}
               >
                 <span className="absolute right-4 top-4 text-3xl font-black text-ink/10">
                   0{i + 1}
                 </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink bg-butter">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-butter">
                   <s.icon className="h-5 w-5 text-ink" />
                 </span>
                 <h3 className="mt-4 text-lg font-bold text-ink">{s.title}</h3>
@@ -594,13 +594,13 @@ function ProductBlock({
           <div
             aria-hidden
             className={cn(
-              "absolute -inset-2 -z-10 rotate-[-2deg] rounded-3xl border-2 border-ink sm:-inset-3",
+              "absolute -inset-2 -z-10 rotate-[-2deg] rounded-3xl border border-hairline sm:-inset-3",
               tint,
             )}
           />
           <div
             className={cn(
-              "relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-ink bg-white",
+              "relative aspect-[16/10] overflow-hidden rounded-2xl border border-hairline bg-white",
               hardShadow,
             )}
           >
@@ -628,7 +628,7 @@ function ProductBlock({
         <ul className="mx-auto mt-5 grid max-w-lg gap-2.5 text-left md:mx-0">
           {points.map((p) => (
             <li key={p.text} className="flex items-start gap-3 text-sm text-ink/85">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-ink/10 bg-cream">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-hairline/10 bg-cream">
                 <p.icon className="h-3.5 w-3.5 text-ink" />
               </span>
               <span className="pt-1 leading-snug">{p.text}</span>
@@ -639,7 +639,7 @@ function ProductBlock({
           <Link
             href={primary.href}
             className={cn(
-              "inline-flex h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-ink px-5 text-sm font-bold text-white transition hover:-translate-y-0.5",
+              "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-hairline bg-ink px-5 text-sm font-bold text-white transition hover:-translate-y-0.5",
               hardShadowSm,
             )}
           >
@@ -740,7 +740,7 @@ function FaqSection() {
           {STATS_FAQS.map((f) => (
             <details
               key={f.question}
-              className="group rounded-xl border-2 border-ink bg-white px-4 py-3 open:shadow-[3px_3px_0_0_#1c1a17] sm:px-5"
+              className="group rounded-xl border border-hairline bg-white px-4 py-3 open:shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:px-5"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left text-[15px] font-bold text-ink [&::-webkit-details-marker]:hidden">
                 {f.question}
@@ -805,13 +805,13 @@ function PremiumSection() {
             Get to parents <span className="text-butter">before anyone else.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-white/70 lg:mx-0">
-            Free works. Premium makes you first in line — with instant alerts,
-            unlimited pitches and featured placement.
+            List free. Pitch 2 times a day. Premium at ₹199/month lets you see
+            who asked and reply.
           </p>
           <div className="mt-6 flex items-end justify-center gap-2 lg:justify-start">
-            <span className="text-5xl font-black tracking-tight text-butter">$5</span>
+            <span className="text-5xl font-black tracking-tight text-butter">₹199</span>
             <span className="pb-1.5 text-sm font-semibold text-white/60">
-              / month · ₹449 in India
+              / month
             </span>
           </div>
           <p className="mt-1 text-xs text-white/50">
@@ -821,7 +821,7 @@ function PremiumSection() {
             <Link
               href="/mentrpricing"
               className={cn(
-                "inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-butter px-6 text-sm font-bold text-ink transition hover:-translate-y-0.5 hover:bg-butter-deep",
+                "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-hairline bg-butter px-6 text-sm font-bold text-ink transition hover:-translate-y-0.5 hover:bg-butter-deep",
                 hardShadowSm,
               )}
             >
@@ -830,7 +830,7 @@ function PremiumSection() {
             </Link>
             <Link
               href={MENTOR_SIGNUP}
-              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-white/25 px-6 text-sm font-bold text-white transition hover:bg-white/10"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-white/25 px-6 text-sm font-bold text-white transition hover:bg-white/10"
             >
               Start free first
             </Link>
@@ -867,7 +867,7 @@ function FinalCta() {
         <Reveal>
           <div
             className={cn(
-              "rounded-3xl border-2 border-ink bg-white p-6 text-center sm:p-10",
+              "rounded-3xl border border-hairline bg-white p-6 text-center sm:p-10",
               hardShadowLg,
             )}
           >
@@ -882,7 +882,7 @@ function FinalCta() {
               <Link
                 href={PARENT_SIGNUP}
                 className={cn(
-                  "group flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-coral px-5 py-4 text-left text-white transition hover:-translate-y-0.5 hover:bg-coral-dark",
+                  "group flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-coral px-5 py-4 text-left text-white transition hover:-translate-y-0.5 hover:bg-coral-dark",
                   hardShadowSm,
                 )}
               >
@@ -897,7 +897,7 @@ function FinalCta() {
               <Link
                 href={MENTOR_SIGNUP}
                 className={cn(
-                  "group flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-butter px-5 py-4 text-left text-ink transition hover:-translate-y-0.5 hover:bg-butter-deep",
+                  "group flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-butter px-5 py-4 text-left text-ink transition hover:-translate-y-0.5 hover:bg-butter-deep",
                   hardShadowSm,
                 )}
               >

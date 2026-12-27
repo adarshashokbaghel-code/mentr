@@ -1,8 +1,10 @@
 # Mentr
 
-Mentr is a platform connecting students/parents with teachers and tutors — built with Next.js (App Router) on the frontend and a companion Express + MongoDB API for auth, profiles, matching, and admin operations.
+Mentr is a proprietary Paprly product connecting students/parents with teachers and tutors — built with Next.js (App Router) on the frontend and a companion Express + MongoDB API for auth, profiles, matching, and admin operations.
 
-Live site: [mentr.in](https://www.mentr.in)
+Parents search and book for free. Tutors list free. Optional tutor Premium is ₹199/month.
+
+Live site: [mentr.in](https://mentr.in)
 
 ## Features
 
@@ -54,7 +56,7 @@ Live site: [mentr.in](https://www.mentr.in)
 - Production-only Google Analytics integration.
 - Persona- and city-specific landing pages (for parents, for teachers, comparison pages, pricing, how-it-works, FAQ, blog) for organic acquisition.
 
-## Roadmap (contributions welcome)
+## Roadmap
 
 | Priority | Feature | Status |
 |----------|---------|--------|
@@ -66,7 +68,7 @@ Live site: [mentr.in](https://www.mentr.in)
 | — | SEO compare pages (“Compare maths tutors in Koramangala”) | 🔜 Phase 2 |
 | — | Notification polling only when tab visible | 🔜 Enhancement |
 
-See [open-source page](https://www.mentr.in/open-source) for the full public feature list.
+See the [product overview](https://mentr.in/open-source) for the current public feature list. This repository is not a public contribution program. LICENSE, repository visibility, and contribution policy still need an explicit owner decision.
 
 ## Tech stack
 

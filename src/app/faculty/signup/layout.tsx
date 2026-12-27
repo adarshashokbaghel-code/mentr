@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Register free as a tutor — 100% free, no lead fees",
+  title: "Register as a tutor — list free on Mentr",
   description:
-    "Mentr is the best free platform for tutors and mentors to get found worldwide. Create a profile in minutes, get discovered by parents locally or online, and keep 100% of your fees — no coins, no lead charges, no commission, ever.",
+    "Create a tutor profile, go live free, and pitch 2 parent posts a day. Premium is ₹199/month when you want to see who asked and reply. Keep 100% of your fees. No coins.",
   alternates: { canonical: "/faculty/signup" },
   robots: { index: false, follow: true },
 };

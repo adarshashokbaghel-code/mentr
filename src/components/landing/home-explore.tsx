@@ -34,7 +34,7 @@ export function HomeExplore() {
         <div
           role="tablist"
           aria-label="Explore"
-          className="flex flex-wrap gap-1 rounded-xl border-2 border-ink bg-cream p-1"
+          className="flex flex-wrap gap-1 rounded-xl border border-hairline bg-cream p-1"
         >
           {TABS.map((item) => (
             <button

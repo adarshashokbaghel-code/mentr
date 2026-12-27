@@ -337,7 +337,7 @@ function LeaderboardTab({ board }: { board: PyLeaderboard | null }) {
       </section>
 
       {me && (
-        <section className="flex flex-wrap items-center gap-4 border-2 border-ink bg-white px-5 py-4">
+        <section className="flex flex-wrap items-center gap-4 border border-hairline bg-white px-5 py-4">
           <span className="flex h-12 min-w-12 items-center justify-center bg-ink px-2 font-mono text-[18px] font-bold text-white">
             {me.xp > 0 ? `#${me.rank}` : "–"}
           </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { requirementsApi, type TutorPitch } from "@/lib/api";
+import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
 import { timeAgo } from "@/components/dashboard/widgets";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -55,8 +56,9 @@ export function PitchesSection() {
   const [pitches, setPitches] = useState<TutorPitch[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
-  useEffect(() => {
+  const reload = () => {
     requirementsApi
       .pitches()
       .then((data) => {
@@ -65,7 +67,9 @@ export function PitchesSection() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(reload, []);
 
   const totalPages = Math.max(1, Math.ceil(pitches.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -111,7 +115,11 @@ export function PitchesSection() {
         <>
           <ul className="mt-4 space-y-3">
             {pagePitches.map((p) => (
-              <PitchRow key={p.id} pitch={p} />
+              <PitchRow
+                key={p.id}
+                pitch={p}
+                onUnlock={() => setCheckoutOpen(true)}
+              />
             ))}
           </ul>
 
@@ -155,17 +163,33 @@ export function PitchesSection() {
           )}
         </>
       )}
+      <PremiumCheckoutDialog
+        open={checkoutOpen}
+        source="dashboard_pitches"
+        onOpenChange={setCheckoutOpen}
+        onSuccess={() => {
+          setCheckoutOpen(false);
+          reload();
+        }}
+      />
     </section>
   );
 }
 
-function PitchRow({ pitch: p }: { pitch: TutorPitch }) {
+function PitchRow({
+  pitch: p,
+  onUnlock,
+}: {
+  pitch: TutorPitch;
+  onUnlock: () => void;
+}) {
   const meta = STATUS_META[p.status];
   const StatusIcon = meta.icon;
   const r = p.requirement;
   const title = r ? `${r.subject} · ${r.classLevel}` : "Requirement";
+  const locked = Boolean(p.contactLocked);
   const who =
-    p.status === "accepted" && p.parentName
+    p.status === "accepted" && p.parentName && !locked
       ? p.parentName
       : `Parent in ${p.parentArea || r?.area || "your area"}`;
 
@@ -243,7 +267,30 @@ function PitchRow({ pitch: p }: { pitch: TutorPitch }) {
         )}
       </div>
 
-      {p.status === "accepted" && (
+      {p.status === "accepted" && locked && (
+        <div className="mt-3 rounded-md border border-dashed border-ink/20 bg-cream px-3 py-2.5">
+          <p className="text-[12px] font-medium leading-snug text-ink">
+            New parent request
+            {r ? ` · ${r.subject} · ${r.classLevel}` : ""}
+            {r ? ` · ${r.area}` : ""}
+          </p>
+          <p className="mt-1 select-none text-sm font-semibold tracking-widest text-ink/25 blur-[3px]">
+            Parent name · WhatsApp
+          </p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            The parent accepted. Name and WhatsApp stay hidden until Premium.
+          </p>
+          <button
+            type="button"
+            onClick={onUnlock}
+            className="mt-2 inline-flex h-9 items-center justify-center rounded-md bg-coral px-3 text-xs font-bold text-white"
+          >
+            See who asked · ₹199/month
+          </button>
+        </div>
+      )}
+
+      {p.status === "accepted" && !locked && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-sage/25 bg-sage-wash px-3 py-2.5">
           <p className="min-w-0 flex-1 text-[12px] font-medium leading-snug text-sage">
             Connected — you can now reach{" "}

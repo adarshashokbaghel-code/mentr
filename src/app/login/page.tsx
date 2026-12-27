@@ -2,13 +2,15 @@ import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
 import { PageMarketing } from "@/components/marketing/page-marketing";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { absoluteUrl, SITE_BRAND } from "@/lib/seo";
 import { GraduationCap, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Mentr Login — Parent or Tutor | Free Account Access",
+  title: "Mentr Login — Parent or Tutor",
   description:
     "Mentr login: choose Parent or Tutor. OTP email sign-in for families and faculty. Free Learn Python at /learnpython.",
   keywords: [
@@ -56,38 +58,33 @@ export default function LoginChooserPage() {
       <Navbar />
       <main className="min-h-[70vh] bg-cream px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-lg text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-coral">
-            Mentr login
-          </p>
-          <h1 className="mt-2 text-[1.75rem] font-extrabold tracking-tight text-ink sm:text-[2rem]">
-            Who are you signing in as?
-          </h1>
-          <p className="mt-2 text-[14px] font-medium text-muted sm:text-[15px]">
-            Parents and tutors use different accounts. Pick one — OTP via email.
-          </p>
+          <PageHeader
+            className="mx-auto text-center"
+            kicker="Mentr login"
+            title="Who are you signing in as?"
+            description="Parents and tutors use different accounts. Pick one — OTP via email."
+          />
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <Link
-              href="/parent"
-              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-ink bg-white px-5 py-6 text-center shadow-[3px_3px_0_0_#1c1a17] transition hover:-translate-y-0.5"
-            >
-              <Users className="h-8 w-8 text-coral" strokeWidth={2.2} />
-              <span className="text-[16px] font-extrabold text-ink">Parent</span>
-              <span className="text-[12px] font-medium text-muted">
-                Find tutors · Learn enroll
-              </span>
+            <Link href="/parent">
+              <Card hover className="flex flex-col items-center gap-2 px-5 py-6 text-center">
+                <Users className="h-8 w-8 text-coral" strokeWidth={2.2} />
+                <span className="text-[16px] font-semibold text-ink">Parent</span>
+                <span className="text-[12px] font-medium text-muted">
+                  Find tutors · Learn enroll
+                </span>
+              </Card>
             </Link>
-            <Link
-              href="/faculty"
-              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-ink bg-white px-5 py-6 text-center shadow-[3px_3px_0_0_#1c1a17] transition hover:-translate-y-0.5"
-            >
-              <GraduationCap className="h-8 w-8 text-sage" strokeWidth={2.2} />
-              <span className="text-[16px] font-extrabold text-ink">
-                Tutor / Mentor
-              </span>
-              <span className="text-[12px] font-medium text-muted">
-                List free · Keep 100%
-              </span>
+            <Link href="/faculty">
+              <Card hover className="flex flex-col items-center gap-2 px-5 py-6 text-center">
+                <GraduationCap className="h-8 w-8 text-sage" strokeWidth={2.2} />
+                <span className="text-[16px] font-semibold text-ink">
+                  Tutor / Mentor
+                </span>
+                <span className="text-[12px] font-medium text-muted">
+                  List free · Keep 100%
+                </span>
+              </Card>
             </Link>
           </div>
 

@@ -12,7 +12,11 @@ import {
   verifyPremiumMentorPayment,
 } from "../services/premium-mentor-billing";
 import { serializePremiumCatalog } from "../lib/premium-mentor-plans";
-import { recordPremiumCheckoutEvent } from "../services/premium-checkout-tracking";
+import { CLIENT_FUNNEL_EVENTS } from "../lib/premium-funnel";
+import {
+  parseCheckoutEvent,
+  recordPremiumCheckoutEvent,
+} from "../services/premium-checkout-tracking";
 import { quoteCouponForCheckout } from "../services/coupons";
 import {
   buildPremiumBillingContext,
@@ -56,17 +60,26 @@ router.post(
   "/checkout-event",
   requireAuth,
   async (req: AuthenticatedRequest, res: Response) => {
-    if (!rateLimit(`prem-event:${req.auth!.sub}`, 30, 60_000)) {
+    if (!rateLimit(`prem-event:${req.auth!.sub}`, 60, 60_000)) {
       res.status(429).json({ ok: false });
+      return;
+    }
+    const event = parseCheckoutEvent(req.body?.event);
+    if (
+      !event ||
+      !(CLIENT_FUNNEL_EVENTS as readonly string[]).includes(event)
+    ) {
+      res.status(400).json({ ok: false });
       return;
     }
     await recordPremiumCheckoutEvent({
       userId: req.auth!.sub,
-      event: req.body?.event === "dismissed" ? "dismissed" : "opened",
+      event,
       months: Number(req.body?.months) || undefined,
       currency:
         typeof req.body?.currency === "string" ? req.body.currency : undefined,
       source: typeof req.body?.source === "string" ? req.body.source : undefined,
+      path: typeof req.body?.path === "string" ? req.body.path : undefined,
     });
     res.json({ ok: true });
   },
@@ -184,6 +197,7 @@ router.post(
         orderId: result.orderId,
         source:
           typeof req.body?.source === "string" ? req.body.source : undefined,
+        path: typeof req.body?.path === "string" ? req.body.path : undefined,
       });
       res.json(result);
     } catch (err) {
@@ -237,6 +251,8 @@ router.post(
           months: result.payment?.months,
           currency: result.payment?.currency,
           orderId,
+          source:
+            typeof req.body?.source === "string" ? req.body.source : undefined,
         });
       }
       res.json({
@@ -265,6 +281,8 @@ router.post(
           userId: req.auth!.sub,
           event: req.body?.reason === "failed" ? "failed" : "dismissed",
           orderId,
+          source:
+            typeof req.body?.source === "string" ? req.body.source : undefined,
         });
       }
       res.json({ ok: true });

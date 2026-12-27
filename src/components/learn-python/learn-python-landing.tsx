@@ -183,7 +183,7 @@ function LessonDetail({ lesson, initialOpen }: { lesson: PythonLesson; initialOp
 
       <div className="grid gap-8 pb-10 sm:pl-[88px] lg:grid-cols-[1fr_1fr] lg:gap-10 [&>*]:min-w-0">
         <div className="space-y-7">
-          <p className="border-l-2 border-ink pl-4 text-[16px] leading-relaxed text-ink">
+          <p className="border-l border-hairline pl-4 text-[16px] leading-relaxed text-ink">
             {lesson.hook}
           </p>
 
@@ -321,7 +321,7 @@ function TrackPathCard({
   const tierLabel = tier === "intermediate" ? "Intermediate" : "Beginner";
 
   return (
-    <article className="flex min-h-[420px] flex-col border-2 border-ink bg-white shadow-[4px_4px_0_0_#1c1a17] sm:min-h-[440px]">
+    <article className="flex min-h-[420px] flex-col border border-hairline bg-white shadow-[0_10px_28px_rgba(26,35,28,0.07)] sm:min-h-[440px]">
       <div className="h-1.5 shrink-0" style={{ backgroundColor: theme.accent }} aria-hidden />
       <div className="flex flex-1 flex-col p-5 sm:p-6" style={{ backgroundColor: theme.accentWash }}>
         <div className="flex items-start justify-between gap-3">
@@ -514,7 +514,7 @@ function CertificatePreview() {
           </div>
         </div>
       </div>
-      <span className="py-cert-stamp absolute -left-1 top-0 z-10 inline-flex items-center gap-1.5 bg-coral px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_0_#1c1a17] sm:left-0 sm:px-4 sm:py-2 sm:text-[12px]">
+      <span className="py-cert-stamp absolute -left-1 top-0 z-10 inline-flex items-center gap-1.5 bg-coral px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:left-0 sm:px-4 sm:py-2 sm:text-[12px]">
         Sample
       </span>
       <div className="absolute -bottom-3 -right-2 z-10 w-[72px] sm:-right-2 sm:w-[110px] lg:w-[128px]">
@@ -646,7 +646,7 @@ export function LearnPythonLanding() {
               Unlock Intermediate with Test to Intermediate or after Beginner Lesson 9. Free compiler, ₹0.
             </p>
           </div>
-          <nav aria-label="On this page" className="border-l-2 border-ink pl-5">
+          <nav aria-label="On this page" className="border-l border-hairline pl-5">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
               On this page
             </p>
@@ -1095,7 +1095,7 @@ export function LearnPythonLanding() {
               </summary>
               <div className="grid gap-8 pb-10 sm:pl-[88px] lg:grid-cols-[1fr_1fr] lg:gap-10 [&>*]:min-w-0">
                 <div className="space-y-7">
-                  <p className="border-l-2 border-ink pl-4 text-[16px] leading-relaxed text-ink">
+                  <p className="border-l border-hairline pl-4 text-[16px] leading-relaxed text-ink">
                     {PYTHON_INTERMEDIATE_CAPSTONE.summary}
                   </p>
                   <div>

@@ -64,7 +64,7 @@ export function HomePaths() {
           <div
             role="tablist"
             aria-label="How it works paths"
-            className="flex w-full shrink-0 rounded-xl border-2 border-ink/10 bg-white p-1 sm:w-auto"
+            className="flex w-full shrink-0 rounded-xl border border-hairline/10 bg-white p-1 sm:w-auto"
           >
             {TABS.map((item) => {
               const selected = tab === item.id;

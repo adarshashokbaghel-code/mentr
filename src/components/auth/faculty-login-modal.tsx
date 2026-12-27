@@ -37,7 +37,7 @@ export function FacultyLoginModal() {
         aria-label="Close dialog"
         onClick={closeLogin}
       />
-      <div className="relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border-2 border-ink bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[4px_4px_0_0_#1c1a17] sm:rounded-2xl sm:p-8 sm:pb-8">
+      <div className="relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-hairline bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_10px_28px_rgba(26,35,28,0.07)] sm:rounded-2xl sm:p-8 sm:pb-8">
         <button
           type="button"
           onClick={closeLogin}

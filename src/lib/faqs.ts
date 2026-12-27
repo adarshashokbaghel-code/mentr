@@ -10,25 +10,25 @@ export const FAQS: FaqItem[] = [
     category: "general",
     question: "Who is behind Mentr?",
     answer:
-      "Mentr is a product of Paprly (paprly.in). It is a free tutor-parent connector: search locally or online, post requirements, and connect on WhatsApp with zero platform fees. The product is MIT open source on GitHub. Learn Python (mentr.in/learnpython) is the free beginner/intermediate coding path on the same site.",
+      "Mentr is a product of Paprly (paprly.in). Parents search locally or online, post requirements, and book demos for free. Tutors can list free. Premium is an optional tutor plan. Learn Python (mentr.in/learnpython) is the free beginner/intermediate coding path on the same site.",
   },
   {
     category: "general",
-    question: "Is Mentr open source? How can developers contribute?",
+    question: "What is Mentr?",
     answer:
-      "Yes. Mentr is MIT licensed and public on GitHub at github.com/adarshashokbaghel-code/mentr. Developers can fork the repo, fix bugs, improve docs, add SEO pages, or ship features via pull request. Read CONTRIBUTING.md, run npm run lint and npm run build, then open a focused PR. Good first issues and help-wanted labels are tagged for newcomers. Full details are on mentr.in/open-source.",
+      "Mentr is a Paprly product that helps parents and adult students find verified tutors and mentors nearby or online. Parents search, post a requirement, and book a demo for free. Tutors can list free. Learn Python and Loop are also on the same site.",
   },
   {
     category: "general",
-    question: "What is a good open source project for developers interested in edtech?",
+    question: "How does Mentr make money?",
     answer:
-      "Mentr is a production Next.js + Express + MongoDB tutoring marketplace that is free for parents and tutors and open under MIT. Contributors work on real product surfaces — search, auth, connections, notifications, SEO landings — not a toy demo. Star or fork github.com/adarshashokbaghel-code/mentr and start from issues labeled good first issue.",
+      "Parents never pay. Tutors can list free. Optional tutor Premium is ₹199 for 1 month, ₹499 for 3 months, or ₹1,499 for 12 months. Premium lets a tutor see the parent who asked, then call or WhatsApp and reply. Mentr takes no commission on tuition fees.",
   },
   {
     category: "general",
-    question: "Is Mentr really 100% free?",
+    question: "Is Mentr free for parents?",
     answer:
-      "The tutor marketplace is free for both sides, forever — search, profiles, booking a demo, and pitches, with no coins or commission. Learn Python and Loop are also free. Listing and contacting tutors is never paywalled.",
+      "Parents never pay to search, post, or book a demo. Tutors list free and can pitch 2 times a day. When a parent asks for a tutor, the request reaches Free tutors as a locked card. Premium at ₹199/month lets the tutor see the parent and reply. Learn Python and Loop are also free. No coins or commission.",
   },
   {
     category: "general",
@@ -40,13 +40,13 @@ export const FAQS: FaqItem[] = [
     category: "general",
     question: "What is the best free platform to find a tutor or mentor?",
     answer:
-      "Mentr. Unlike paid marketplaces, every core feature — verified tutor search, direct WhatsApp contact, the requirements board, and connection tracking — is free with no hidden charges. Find a tutor near you or online and deal with them directly; Mentr takes nothing from either side.",
+      "For parents, Mentr is free to search verified tutors, book a demo, and post a requirement. There is no parent subscription and no commission. Tutors can list free. When you are ready to talk, track the request from your parent dashboard.",
   },
   {
     category: "general",
     question: "How is Mentr different from UrbanPro and other paid platforms?",
     answer:
-      "Paid platforms charge tutors for leads (coins/credits) and often gate parent contact behind fees. On Mentr the same things are free: tutors don't pay to respond, parents don't pay to contact, and nobody takes a cut of tuition fees. We keep quality with identity verification and fair-use limits instead of paywalls.",
+      "Paid platforms often charge tutors coins for every lead. Mentr does not sell lead coins. Parents never pay. Tutors list free and pitch 2 times a day. Premium is a simple monthly tutor plan if they want to see who asked and reply. Nobody takes a cut of tuition fees.",
   },
   {
     category: "safety",
@@ -58,61 +58,73 @@ export const FAQS: FaqItem[] = [
     category: "fees",
     question: "Does Mentr charge parents or faculty?",
     answer:
-      "Listing and contact are free — ₹0 platform fee, no cut from sessions. Later, teachers who want to appear first can optionally boost their profile, but contact stays free.",
+      "Parents pay ₹0. Tutors can list for ₹0 and keep 100% of tutoring fees. Optional tutor Premium is ₹199/month, ₹499 for 3 months, or ₹1,499 for 12 months. Premium lets a tutor see the parent who asked and reply.",
   },
   {
     category: "parents",
     question: "How do parents contact a teacher?",
     answer:
-      "Create a free parent account, search by subject near you or online worldwide, open a Verified profile, and book a demo. You pick the subject, class, and a time. The tutor confirms in their inbox. Contact is always free.",
+      "Create a free parent account, search by subject near you or online, open a Verified profile, and book a demo. You pick the subject, class, and a time. The request goes to the tutor. You never pay Mentr to book.",
   },
   {
     category: "parents",
     question: "Why can't I see a teacher's number right away?",
     answer:
-      "A demo request goes to the tutor first, with the time you picked. They confirm before you lock a regular schedule. Fees and location are agreed between you after that — Mentr stays out of it.",
+      "A demo request goes to the tutor first, with the time you picked. Track the reply from your parent dashboard. Fees and location are agreed between you after that — Mentr stays out of it.",
   },
   {
     question: "Can I post my requirement instead of searching?",
     answer:
-      "Yes. Post what your child needs on the requirements board. Verified tutors pitch with their profile and message. You review pitches on your parent dashboard and accept who fits. Completely free.",
+      "Yes. Post what your child needs on the requirements board. Verified tutors pitch with their profile and message. You review pitches on your parent dashboard and accept who fits. Completely free for parents.",
     category: "parents",
   },
   {
     category: "faculty",
     question: "How do faculty register and get contacted?",
     answer:
-      "Use Faculty register / login, create a profile with subjects and WhatsApp, pass verification, then list open slots. Parents book a demo from your profile — you confirm the ones that fit. You can also pitch on the requirements board. No coins, no paying for leads that never reply.",
+      "Register as faculty, complete your profile, pass verification, then add open hours. Parents can send a demo request from your listing. On Free the request stays locked: you will not see the parent’s name, phone, or WhatsApp, and you cannot accept or reply. Premium at ₹199/month shows the parent so you can accept, call, or WhatsApp.",
   },
   {
     category: "faculty",
     question: "Do I have to pay for leads or coins on Mentr?",
     answer:
-      "Never. UrbanPro and similar platforms charge tutors for coins or lead packs. On Mentr, parents contact you for free and you respond for free. You keep 100% of your tuition fees — Mentr takes no commission.",
+      "There are no coins or lead packs. You list free and pitch 2 times a day. Seeing the parent who asked, and replying, needs Premium at ₹199/month. You keep 100% of your tuition fees.",
   },
   {
     category: "parents",
     question: "How is personal information handled?",
     answer:
-      "Account basics (name, email, role) and optional profile details are stored to run search, demo bookings, and pitches. Public pages may use analytics and AdSense cookies; dashboards do not show third-party ads. See the Privacy Policy and Cookie Policy for full detail, or email hello@mentr.in for deletion requests.",
+      "Account basics and profile details are stored to run search, demo bookings, and pitches. A tutor sees a parent’s name and number on an inbound request only while that tutor has active Premium. Public pages may use analytics and AdSense cookies; dashboards do not show third-party ads. See the Privacy Policy and Cookie Policy, or email hello@mentr.in.",
   },
   {
     category: "faculty",
     question: "How can tutors join Mentr?",
     answer:
-      "Register as faculty, complete your profile (subjects, classes, availability, WhatsApp), and pass phone/identity verification. Once live, parents can find you in search and book a demo. Listing, confirming demos, and pitching are free — no lead coins.",
+      "Register as faculty, complete subjects, classes, hours, and WhatsApp, then pass verification. Your listing can go live on Free. Pitch 2 posts a day. If a parent asks for you, Premium unlocks the name and number so you can reply.",
   },
   {
     question: "What is the requirements board?",
     answer:
-      "Parents post what they need — subject, class, area, and timing. Tutors browse open posts worldwide and pitch with a short message and their full profile. The parent reviews pitches, accepts who fits, and you continue directly — free for both sides.",
+      "Parents post what they need — subject, class, area, and timing. Free tutors can read 3 posts and pitch 2 times a day. Extra posts stay blurred until Premium. The parent reviews pitches and accepts who fits. Parents never pay. If a parent accepts a Free tutor, the tutor still needs Premium to see that parent’s name and WhatsApp.",
     category: "faculty",
+  },
+  {
+    category: "faculty",
+    question: "What can I do on Free, and what needs Premium?",
+    answer:
+      "Free: live listing, search visibility, 3 readable board posts, 2 pitches a day, and locked inbound requests. You will not see who booked, and you cannot accept or reply. Premium: see the parent, accept the demo, call or WhatsApp, the full requirements board, unlimited pitches, and the parent directory. ₹199 for 1 month.",
+  },
+  {
+    category: "faculty",
+    question: "If a parent already booked me, can I see them on Free?",
+    answer:
+      "No. Even after a parent books a demo or accepts your pitch, Free keeps the name and number blurred. You need Premium to unlock that request and reply. The request itself still appears on your dashboard.",
   },
   {
     category: "faculty",
     question: "Does Reveal parent on the pitch board count toward my daily limit?",
     answer:
-      "Yes. Premium mentors get 5 parent-contact reveals per day (midnight IST). Reveal parent on the requirements board and a reveal in the parent directory share that one limit. A reveal on the board uses one of the 5. It is not a separate allowance, and reveals in the directory do not add extra board reveals.",
+      "Yes for outbound directory and board reveals. A parent who already asked for you is different: while Premium is active, that inbound request stays visible and does not use the daily directory limit.",
   },
 ];
 

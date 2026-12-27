@@ -28,6 +28,7 @@ import { isProfileComplete } from "./auth";
 import { notifyParentRequirementPitch } from "../services/parent-notifications";
 import { alertTutorsOfNewPost } from "../services/requirement-tutor-alert";
 import { isMentrPremiumActive } from "../services/premium-mentor-billing";
+import { tutorHasInboundPremium } from "../lib/premium-inbound";
 import { getRevealQuota } from "../services/parent-contact-reveal";
 
 const router = Router();
@@ -38,8 +39,10 @@ const DETAILS_MIN = 20;
 const DETAILS_MAX = 500;
 const PITCH_MIN = 10;
 const PITCH_MAX = 500;
-/** Free mentors: 3 pitches/day. Premium: unlimited. */
-const MAX_INTERESTS_PER_DAY = 3;
+/** Free mentors: 2 pitches/day. Premium: unlimited. */
+const MAX_INTERESTS_PER_DAY = 2;
+/** Free mentors can read 3 open posts and 3 closed posts. Extra posts stay locked. */
+const FREE_BOARD_VISIBLE_POSTS = 3;
 
 /** wa.me needs a country code — assume India for bare 10-digit numbers */
 function waPhone(raw: string): string {
@@ -56,30 +59,62 @@ function serializeForBoard(
   r: IRequirement,
   myInterest?: IConnection,
   parentId?: string,
+  locked = false,
 ) {
   return {
     id: r._id.toString(),
-    parentId: parentId ?? null,
+    parentId: locked ? null : (parentId ?? null),
     subject: r.subject,
     classLevel: r.classLevel,
     city: r.city,
     area: r.area,
     modes: r.modes,
-    budgetMin: r.budgetMin ?? null,
-    budgetMax: r.budgetMax ?? null,
-    details: r.details,
+    budgetMin: locked ? null : (r.budgetMin ?? null),
+    budgetMax: locked ? null : (r.budgetMax ?? null),
+    details: locked
+      ? "This parent post stays blurred on Free. Upgrade to Premium to read it and pitch."
+      : r.details,
     startTimeline: r.startTimeline ?? "flexible",
     board: r.board ?? null,
-    goal: r.goal ?? null,
-    classesPerWeek: r.classesPerWeek ?? null,
-    preferredTime: r.preferredTime ?? null,
+    goal: locked ? null : (r.goal ?? null),
+    classesPerWeek: locked ? null : (r.classesPerWeek ?? null),
+    preferredTime: locked ? null : (r.preferredTime ?? null),
     status: requirePostable(r.status, r.expiresAt) ? "open" : "closed",
     interestCount: r.interestCount,
     postedAt: r.createdAt,
     expiresAt: r.expiresAt,
     /** This tutor's own interest on the post, if any */
     myInterestStatus: myInterest?.status ?? null,
+    locked,
   };
+}
+
+/**
+ * Free board: keep already-pitched posts readable, then the newest 3 in each
+ * status. After the daily pitch cap, every remaining unpitched post locks —
+ * even when only three are left — so the board stays a Premium teaser.
+ */
+function lockedIdsForFreeBoard(
+  requirements: IRequirement[],
+  interestByRequirement: Map<string, IConnection>,
+  lockAllUnpitched = false,
+): Set<string> {
+  const locked = new Set<string>();
+  const mark = (list: IRequirement[]) => {
+    let shown = 0;
+    for (const r of list) {
+      const id = r._id.toString();
+      if (interestByRequirement.has(id)) continue;
+      if (!lockAllUnpitched && shown < FREE_BOARD_VISIBLE_POSTS) {
+        shown += 1;
+        continue;
+      }
+      locked.add(id);
+    }
+  };
+  mark(requirements.filter((r) => requirePostable(r.status, r.expiresAt)));
+  mark(requirements.filter((r) => !requirePostable(r.status, r.expiresAt)));
+  return locked;
 }
 
 /** The parent's own post, including its live status. */
@@ -709,6 +744,14 @@ router.get("/board", async (req: AuthenticatedRequest, res: Response) => {
     const revealQuota = premium
       ? await getRevealQuota(req.auth!.sub)
       : null;
+    const atPitchLimit = !premium && usedToday >= MAX_INTERESTS_PER_DAY;
+    const lockedIds = premium
+      ? new Set<string>()
+      : lockedIdsForFreeBoard(
+          requirements,
+          interestByRequirement,
+          atPitchLimit,
+        );
 
     res.json({
       requirements: requirements.map((r) =>
@@ -718,6 +761,7 @@ router.get("/board", async (req: AuthenticatedRequest, res: Response) => {
           premium && requirePostable(r.status, r.expiresAt)
             ? r.parent.toString()
             : undefined,
+          lockedIds.has(r._id.toString()),
         ),
       ),
       premiumMentor: premium,
@@ -763,11 +807,12 @@ router.get("/pitches", async (req: AuthenticatedRequest, res: Response) => {
     )) as IRequirement[];
     const reqById = new Map(requirements.map((r) => [r._id.toString(), r]));
 
-    // Acceptance is mutual consent on the board flow — the parent's
-    // WhatsApp unlocks for the tutor too.
-    const acceptedParentIds = pitches
-      .filter((c) => c.status === "accepted")
-      .map((c) => c.parent);
+    // Acceptance is mutual consent, but the tutor still needs Premium
+    // before seeing the parent's name or WhatsApp.
+    const inboundPremium = await tutorHasInboundPremium(req.auth!.sub);
+    const acceptedParentIds = inboundPremium
+      ? pitches.filter((c) => c.status === "accepted").map((c) => c.parent)
+      : [];
     const parents = acceptedParentIds.length
       ? await User.find({ _id: { $in: acceptedParentIds } }).select(
           "parentProfile.phoneNumber",
@@ -785,22 +830,23 @@ router.get("/pitches", async (req: AuthenticatedRequest, res: Response) => {
         const r = c.requirement
           ? reqById.get(c.requirement.toString())
           : undefined;
+        const accepted = c.status === "accepted";
+        const revealContact = accepted && inboundPremium;
         return {
           id: c._id.toString(),
           status: c.status,
           message: c.message,
           sentAt: c.createdAt,
           respondedAt: c.respondedAt ?? null,
-          // Privacy: identity unlocks only on acceptance
-          parentName: c.status === "accepted"
+          contactLocked: accepted && !inboundPremium,
+          parentName: revealContact
             ? c.parentName?.trim() || "Deleted user"
             : null,
-          parentPhone:
-            c.status === "accepted"
-              ? (r?.contactPhone
-                  ? waPhone(r.contactPhone)
-                  : parentPhoneById.get(c.parent.toString())) || null
-              : null,
+          parentPhone: revealContact
+            ? (r?.contactPhone
+                ? waPhone(r.contactPhone)
+                : parentPhoneById.get(c.parent.toString())) || null
+            : null,
           parentArea: c.parentArea ?? null,
           requirement: r
             ? {
@@ -897,6 +943,38 @@ router.post(
       }
 
       const usedToday = await interestsUsedToday(req.auth!.sub);
+      const premium = isMentrPremiumActive(teacher);
+
+      if (!premium) {
+        const boardPosts = (await Requirement.find({})
+          .select("status expiresAt createdAt")
+          .sort({ createdAt: -1 })
+          .limit(100)) as IRequirement[];
+        const myInterests = (await Connection.find({
+          teacher: teacher._id,
+          requestedBy: "teacher",
+          requirement: { $in: boardPosts.map((r) => r._id) },
+        })) as IConnection[];
+        const interestByRequirement = new Map<string, IConnection>(
+          myInterests
+            .filter((c) => c.requirement)
+            .map((c) => [c.requirement!.toString(), c]),
+        );
+        if (
+          lockedIdsForFreeBoard(
+            boardPosts,
+            interestByRequirement,
+            usedToday >= MAX_INTERESTS_PER_DAY,
+          ).has(requirement._id.toString())
+        ) {
+          res.status(403).json({
+            error:
+              "Free shows 3 posts. Upgrade to Premium to open the rest of the board.",
+            code: "NEED_PREMIUM",
+          });
+          return;
+        }
+      }
 
       const parent = await User.findById(requirement.parent);
       const parentName =
@@ -996,7 +1074,6 @@ router.post(
         );
       }
 
-      const premium = isMentrPremiumActive(teacher);
       res.status(201).json({
         message: alreadyConnected
           ? "Pitch sent — you're already connected on WhatsApp"

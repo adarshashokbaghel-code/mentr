@@ -3,6 +3,7 @@
 import { useAuth } from "@/components/auth/auth-provider";
 import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
 import { LocationFields } from "@/components/forms/location-fields";
+import { MentrBrand } from "@/components/ui/mentr-brand";
 import {
   OnboardingPlanStep,
   type OnboardingPlanId,
@@ -171,23 +172,31 @@ function toMinutes(t: string): number {
 /* --------------------------------- pieces -------------------------------- */
 
 const inputCls =
-  "h-11 w-full rounded-md border border-hairline bg-white px-3 text-[15px] text-ink outline-none placeholder:text-[#a8a29a] transition focus:border-ink/40";
+  "h-11 w-full min-w-0 rounded-xl border border-hairline bg-white px-3.5 text-[15px] text-ink outline-none placeholder:text-[#a8a29a] transition focus:border-coral focus:ring-2 focus:ring-coral/20";
 
-const selectCls = cn(inputCls, "appearance-none");
+const selectCls = cn(inputCls, "pr-8");
+
+function invalidCls(invalid: boolean, base: string) {
+  return cn(base, invalid && "border-coral ring-2 ring-coral/20");
+}
 
 function Field({
   label,
   optional,
   children,
   className,
+  error,
+  id,
 }: {
   label: string;
   optional?: boolean;
   children: React.ReactNode;
   className?: string;
+  error?: string;
+  id?: string;
 }) {
   return (
-    <label className={cn("block", className)}>
+    <label id={id} className={cn("block", className)}>
       <span className="mb-1.5 flex items-baseline gap-1.5 text-[13px] font-semibold text-ink">
         {label}
         {optional && (
@@ -195,6 +204,11 @@ function Field({
         )}
       </span>
       {children}
+      {error && (
+        <span className="mt-1.5 block text-[12px] font-medium text-coral-dark">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
@@ -213,10 +227,10 @@ function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition",
+        "inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition",
         active
-          ? "border-ink bg-ink text-white"
-          : "border-hairline bg-white text-ink hover:bg-cream-band",
+          ? "border-coral bg-coral-wash text-ink"
+          : "border-hairline bg-cream/70 text-ink hover:border-coral/35 hover:bg-coral-wash/70",
       )}
     >
       {active && <Check className="h-3.5 w-3.5" />}
@@ -230,26 +244,79 @@ function Section({
   title,
   hint,
   children,
+  id,
+  invalid,
+  error,
 }: {
   icon: typeof Globe;
   title: string;
   hint?: string;
   children: React.ReactNode;
+  id?: string;
+  invalid?: boolean;
+  error?: string;
 }) {
   return (
-    <section className="rounded-xl border border-hairline bg-white p-4 sm:p-6">
-      <header className="mb-4 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-coral-wash">
+    <section
+      id={id}
+      className={cn(
+        "rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(26,35,28,0.04)] sm:p-5",
+        invalid ? "border-coral ring-2 ring-coral/20" : "border-hairline",
+      )}
+    >
+      <header className="mb-4 flex items-start gap-2.5">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-coral-wash">
           <Icon className="h-4 w-4 text-coral-dark" />
         </span>
-        <div>
+        <div className="min-w-0">
           <h2 className="text-[15px] font-bold text-ink">{title}</h2>
-          {hint && <p className="text-xs text-muted">{hint}</p>}
+          {hint && <p className="mt-0.5 text-xs leading-relaxed text-muted">{hint}</p>}
         </div>
       </header>
       {children}
+      {error && (
+        <p className="mt-3 text-[12px] font-medium text-coral-dark">{error}</p>
+      )}
     </section>
   );
+}
+
+function errorFieldId(message: string): string {
+  if (message.includes("full name")) return "profile-name";
+  if (message.includes("WhatsApp")) return "profile-phone";
+  if (message.includes("your city")) return "profile-city";
+  if (message.includes("area")) return "profile-area";
+  if (message.includes("language")) return "profile-languages";
+  if (message.includes("subject")) return "profile-subjects";
+  if (message.includes("level")) return "profile-levels";
+  if (message.includes("qualification")) return "profile-qualification";
+  if (message.includes("experience")) return "profile-experience";
+  if (message.includes("teaching mode")) return "profile-modes";
+  if (message.includes("time slot") || message.includes("Slot end"))
+    return "profile-slots";
+  if (message.includes("video URL")) return "profile-video";
+  if (message.includes("Bio")) return "profile-bio";
+  if (message.includes("Free or Premium")) return "profile-plan";
+  const social = SOCIAL_FIELDS.find((f) => message.includes(f.label));
+  if (social) return `profile-social-${social.key}`;
+  return "profile-error";
+}
+
+function focusProfilingError(message: string) {
+  const fieldId = errorFieldId(message);
+  window.setTimeout(() => {
+    const el =
+      document.getElementById(fieldId) ??
+      document.getElementById("profile-error");
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = el.matches("input, select, textarea, button, [tabindex]")
+      ? el
+      : el.querySelector<HTMLElement>(
+          "input:not([type='hidden']), select, textarea, button",
+        );
+    (focusable ?? el).focus({ preventScroll: true });
+  }, 40);
 }
 
 function toggleItem(list: string[], item: string): string[] {
@@ -502,9 +569,22 @@ function ProfilingContent() {
     selectedPlan,
   ]);
 
+  const invalidId = error ? errorFieldId(error) : "";
+
+  useEffect(() => {
+    if (!error) return;
+    if (errorFieldId(error) === "profile-error") return;
+    if (stepError !== error) setError("");
+  }, [error, stepError]);
+
+  function reportError(message: string) {
+    setError(message);
+    focusProfilingError(message);
+  }
+
   function next() {
     if (stepError) {
-      setError(stepError);
+      reportError(stepError);
       return;
     }
     setError("");
@@ -520,7 +600,7 @@ function ProfilingContent() {
 
   function addSlot() {
     if (toMinutes(slotStart) >= toMinutes(slotEnd)) {
-      setError("Slot end time must be after start time");
+      reportError("Slot end time must be after start time");
       return;
     }
     const dup = availability.some(
@@ -630,7 +710,7 @@ function ProfilingContent() {
 
   async function persistProfile(opts: { showDialog?: boolean } = {}) {
     if (stepError && !isPlanStep) {
-      setError(stepError);
+      reportError(stepError);
       return null;
     }
     setError("");
@@ -655,7 +735,7 @@ function ProfilingContent() {
       window.setTimeout(() => setSaveFlash(""), 2000);
       return saved;
     } catch (err) {
-      setError(
+      reportError(
         err instanceof ApiError ? err.message : "Failed to save. Try again.",
       );
       return null;
@@ -679,7 +759,7 @@ function ProfilingContent() {
       setSavedVariant("live-free");
       setShowSavedDialog(true);
     } catch (err) {
-      setError(
+      reportError(
         err instanceof ApiError
           ? err.message
           : "Could not finish setup. Try again.",
@@ -698,7 +778,7 @@ function ProfilingContent() {
       if (!saved) return;
       setCheckoutOpen(true);
     } catch (err) {
-      setError(
+      reportError(
         err instanceof ApiError
           ? err.message
           : "Could not prepare checkout. Try again.",
@@ -711,7 +791,7 @@ function ProfilingContent() {
   async function handleSubmit() {
     if (includePlanStep && isPlanStep) {
       if (!selectedPlan) {
-        setError("Select Free or Premium to continue");
+        reportError("Select Free or Premium to continue");
         return;
       }
       if (selectedPlan === "free") {
@@ -773,10 +853,10 @@ function ProfilingContent() {
 
   const slotsByDay = DAYS.filter((d) => availability.some((s) => s.day === d.id));
   const progress = ((step + 1) / STEPS.length) * 100;
+  const columnCls = isPlanStep ? "max-w-[720px]" : "max-w-[600px]";
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
-      {/* sticky top: progress only — actions live in the footer */}
+    <div className="flex min-h-dvh flex-col bg-cream">
       <div className="sticky top-0 z-20 border-b border-hairline/80 bg-cream/95 backdrop-blur-md">
         <div className="h-1 w-full bg-cream-band">
           <div
@@ -784,80 +864,111 @@ function ProfilingContent() {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="mx-auto flex h-11 w-full max-w-[760px] items-center justify-between gap-3 px-4 sm:px-6">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-muted transition hover:text-ink"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            Dashboard
-          </Link>
-          {saveFlash && (
-            <span className="text-xs font-semibold text-sage">{saveFlash}</span>
+        <div
+          className={cn(
+            "mx-auto flex h-12 w-full items-center justify-between gap-3 px-4 sm:h-14 sm:px-6",
+            columnCls,
+            isPlanStep && "max-w-[720px]",
           )}
+        >
+          <MentrBrand href="/" logoClassName="h-5 sm:h-6" />
+          <div className="flex items-center gap-3">
+            {saveFlash && (
+              <span className="text-xs font-semibold text-sage">{saveFlash}</span>
+            )}
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-muted transition hover:text-ink"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+              Dashboard
+            </Link>
+          </div>
+        </div>
+        <div className={cn("mx-auto w-full px-4 pb-3 sm:px-6", columnCls)}>
+          <div className="mb-2 flex items-center justify-between gap-3 sm:hidden">
+            <p className="text-xs font-semibold text-muted">
+              Step {step + 1} of {STEPS.length}
+            </p>
+            <p className="truncate text-xs font-semibold text-ink">
+              {STEPS[step]?.label}
+            </p>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {STEPS.map((s, i) => {
+              const done = i < step;
+              const current = i === step;
+              const clickable = i < step || (canJumpSteps && !stepError);
+              return (
+                <button
+                  key={s.label}
+                  type="button"
+                  aria-label={s.label}
+                  onClick={() => {
+                    if (!clickable) return;
+                    setStep(i);
+                    window.scrollTo({ top: 0 });
+                  }}
+                  disabled={!clickable && i > step}
+                  className={cn(
+                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition sm:px-3",
+                    current
+                      ? "border-coral bg-coral text-white"
+                      : done
+                        ? "border-sage/30 bg-sage-wash text-sage"
+                        : "border-hairline bg-white text-muted",
+                  )}
+                >
+                  {done ? <Check className="h-3 w-3" /> : <s.icon className="h-3 w-3" />}
+                  <span className="hidden sm:inline">{s.label}</span>
+                  <span className="sm:hidden" aria-hidden>
+                    {i + 1}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* ------------------------------- content ------------------------------- */}
-      <main className="mx-auto w-full max-w-[760px] flex-1 px-4 py-6 pb-28 sm:px-6 sm:py-8 sm:pb-32">
-        {/* stepper pills */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {STEPS.map((s, i) => {
-            const done = i < step;
-            const current = i === step;
-            const clickable = i < step || (canJumpSteps && !stepError);
-            return (
-              <button
-                key={s.label}
-                type="button"
-                onClick={() => clickable && setStep(i)}
-                disabled={!clickable && i > step}
-                className={cn(
-                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition",
-                  current
-                    ? "border-ink bg-ink text-white"
-                    : done
-                      ? "border-sage/30 bg-sage-wash text-sage"
-                      : "border-hairline bg-white text-muted",
-                )}
-              >
-                {done ? <Check className="h-3 w-3" /> : <s.icon className="h-3 w-3" />}
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-
+      <main
+        id="main-content"
+        className="flex-1 px-4 py-5 pb-28 sm:px-6 sm:py-7 sm:pb-32"
+      >
+        <div className={cn("mx-auto w-full", columnCls)}>
         <div
           className={cn(
-            "mt-5",
-            isPlanStep && "mx-auto w-full max-w-[720px] text-center sm:text-left",
+            isPlanStep && "text-center sm:text-left",
           )}
         >
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+          <h1 className="text-[22px] font-bold tracking-tight text-ink sm:text-[28px]">
             {step === 0 && "Tell parents who you are"}
             {step === 1 && "What do you teach?"}
             {step === 2 && "When are you available?"}
             {step === 3 && "Links & extras"}
             {step === 4 && "Bio & final check"}
-            {isPlanStep && "Choose your plan"}
+            {isPlanStep && "Choose Free or Premium"}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm leading-relaxed text-muted">
             {step === 0 && "Name, contact and where you're based."}
             {step === 1 && "Subjects, levels, experience and how you teach."}
             {step === 2 && "Parents only message you inside these windows."}
             {step === 3 && "All optional — these build trust with parents."}
             {step === 4 &&
               (includePlanStep
-                ? "Write a short bio, then pick Free or Premium."
+                ? "Write a short bio. Next you will choose Free or Premium."
                 : "Write a short bio and you're live.")}
             {isPlanStep &&
-              "Free forever, or Premium for more reach. Tap a card to select."}
+              "Tap a card to select. Free keeps the parent hidden. Premium lets you see and reply."}
           </p>
         </div>
 
         {error && (
-          <p className="mt-4 flex items-center gap-2 rounded-lg border border-coral/40 bg-coral-wash px-3.5 py-2.5 text-[13px] font-medium text-coral-dark">
+          <p
+            id="profile-error"
+            role="alert"
+            className="mt-4 flex items-center gap-2 rounded-xl border border-coral/40 bg-coral-wash px-3.5 py-2.5 text-[13px] font-medium text-coral-dark"
+          >
             <X className="h-3.5 w-3.5 shrink-0" />
             {error}
           </p>
@@ -881,18 +992,28 @@ function ProfilingContent() {
                   .join("")}
                 imageUrl={profileImageUrl}
                 onUploaded={(url) => applyPhotoUser(user, url)}
+                embedded
               />
             </Section>
 
-            <Section icon={UserRound} title="Identity">
+            <Section
+              icon={UserRound}
+              title="Identity"
+              invalid={invalidId === "profile-name"}
+            >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name">
+                <Field
+                  label="Full name"
+                  error={invalidId === "profile-name" ? error : undefined}
+                >
                   <input
+                    id="profile-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Priya Sharma"
                     autoFocus
-                    className={inputCls}
+                    aria-invalid={invalidId === "profile-name"}
+                    className={invalidCls(invalidId === "profile-name", inputCls)}
                   />
                 </Field>
                 <Field label="Gender" optional>
@@ -925,33 +1046,61 @@ function ProfilingContent() {
               </div>
             </Section>
 
-            <Section icon={Phone} title="Contact & location">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="WhatsApp number">
+            <Section
+              icon={Phone}
+              title="Contact & location"
+              invalid={
+                invalidId === "profile-phone" ||
+                invalidId === "profile-city" ||
+                invalidId === "profile-area"
+              }
+              error={
+                invalidId === "profile-city" || invalidId === "profile-area"
+                  ? error
+                  : undefined
+              }
+            >
+              <div className="space-y-4">
+                <Field
+                  label="WhatsApp number"
+                  error={invalidId === "profile-phone" ? error : undefined}
+                >
                   <input
+                    id="profile-phone"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="+91 98765 43210"
                     inputMode="tel"
-                    className={inputCls}
+                    aria-invalid={invalidId === "profile-phone"}
+                    className={invalidCls(invalidId === "profile-phone", inputCls)}
                   />
                 </Field>
-                <div className="sm:col-span-2">
-                  <LocationFields
-                    value={{ country, city, area }}
-                    onChange={(next) => {
-                      setCountry(next.country);
-                      setCity(next.city);
-                      setArea(next.area);
-                    }}
-                    controlClassName={selectCls}
-                    compact
-                  />
-                </div>
+                <LocationFields
+                  value={{ country, city, area }}
+                  onChange={(next) => {
+                    setCountry(next.country);
+                    setCity(next.city);
+                    setArea(next.area);
+                  }}
+                  controlClassName={cn(selectCls, "mt-1.5")}
+                  compact
+                  areaOptional={false}
+                  cityFieldId="profile-city"
+                  areaFieldId="profile-area"
+                  invalidCity={invalidId === "profile-city"}
+                  invalidArea={invalidId === "profile-area"}
+                />
               </div>
             </Section>
 
-            <Section icon={Globe} title="Languages" hint="Languages you can teach in">
+            <Section
+              id="profile-languages"
+              icon={Globe}
+              title="Languages"
+              hint="Languages you can teach in"
+              invalid={invalidId === "profile-languages"}
+              error={invalidId === "profile-languages" ? error : undefined}
+            >
               <div className="flex flex-wrap gap-2">
                 {LANGUAGE_OPTIONS.map((l) => (
                   <Chip
@@ -987,12 +1136,12 @@ function ProfilingContent() {
                     }
                   }}
                   placeholder="Add another language"
-                  className={cn(inputCls, "max-w-[240px]")}
+                  className={cn(inputCls, "flex-1")}
                 />
                 <button
                   type="button"
                   onClick={addCustomLanguage}
-                  className="flex h-11 items-center gap-1 rounded-md border border-hairline bg-cream px-4 text-sm font-semibold text-ink transition hover:bg-cream-band"
+                  className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-hairline bg-cream px-3.5 text-sm font-semibold text-ink transition hover:bg-cream-band sm:px-4"
                 >
                   <Plus className="h-4 w-4" />
                   Add
@@ -1005,8 +1154,20 @@ function ProfilingContent() {
         {/* ------------------------------ step 2 ------------------------------ */}
         {step === 1 && (
           <div className="mt-5 space-y-4">
-            <Section icon={GraduationCap} title="Subjects & levels">
-              <Field label="Subjects">
+            <Section
+              id="profile-subjects"
+              icon={GraduationCap}
+              title="Subjects & levels"
+              invalid={
+                invalidId === "profile-subjects" || invalidId === "profile-levels"
+              }
+              error={
+                invalidId === "profile-subjects" || invalidId === "profile-levels"
+                  ? error
+                  : undefined
+              }
+            >
+              <Field id="profile-subjects-field" label="Subjects">
                 <div className="flex flex-wrap gap-2">
                   {SUBJECT_OPTIONS.map((s) => (
                     <Chip
@@ -1043,12 +1204,12 @@ function ProfilingContent() {
                     }
                   }}
                   placeholder="Add another subject"
-                  className={cn(inputCls, "max-w-[240px]")}
+                  className={cn(inputCls, "flex-1")}
                 />
                 <button
                   type="button"
                   onClick={addCustomSubject}
-                  className="flex h-11 items-center gap-1 rounded-md border border-hairline bg-cream px-4 text-sm font-semibold text-ink transition hover:bg-cream-band"
+                  className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-hairline bg-cream px-3.5 text-sm font-semibold text-ink transition hover:bg-cream-band sm:px-4"
                 >
                   <Plus className="h-4 w-4" />
                   Add
@@ -1056,7 +1217,7 @@ function ProfilingContent() {
               </div>
 
               <div className="mt-5">
-                <Field label="Levels">
+                <Field id="profile-levels" label="Levels">
                   <div className="flex flex-wrap gap-2">
                     {LEVEL_OPTIONS.map((l) => (
                       <Chip
@@ -1072,13 +1233,30 @@ function ProfilingContent() {
               </div>
             </Section>
 
-            <Section icon={Award} title="Experience & rate">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Highest qualification">
+            <Section
+              icon={Award}
+              title="Experience & rate"
+              invalid={
+                invalidId === "profile-qualification" ||
+                invalidId === "profile-experience"
+              }
+            >
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field
+                  label="Highest qualification"
+                  error={
+                    invalidId === "profile-qualification" ? error : undefined
+                  }
+                >
                   <select
+                    id="profile-qualification"
                     value={qualification}
                     onChange={(e) => setQualification(e.target.value)}
-                    className={selectCls}
+                    aria-invalid={invalidId === "profile-qualification"}
+                    className={invalidCls(
+                      invalidId === "profile-qualification",
+                      selectCls,
+                    )}
                   >
                     <option value="" disabled>
                       Select
@@ -1088,8 +1266,12 @@ function ProfilingContent() {
                     ))}
                   </select>
                 </Field>
-                <Field label="Years of experience">
+                <Field
+                  label="Years of experience"
+                  error={invalidId === "profile-experience" ? error : undefined}
+                >
                   <input
+                    id="profile-experience"
                     value={experienceYears}
                     onChange={(e) =>
                       setExperienceYears(
@@ -1098,7 +1280,11 @@ function ProfilingContent() {
                     }
                     placeholder="5"
                     inputMode="numeric"
-                    className={inputCls}
+                    aria-invalid={invalidId === "profile-experience"}
+                    className={invalidCls(
+                      invalidId === "profile-experience",
+                      inputCls,
+                    )}
                   />
                 </Field>
                 <Field label="Hourly rate (₹)" optional>
@@ -1118,8 +1304,15 @@ function ProfilingContent() {
               </div>
             </Section>
 
-            <Section icon={Briefcase} title="How do you teach?" hint="Pick all that apply">
-              <div className="grid gap-2 sm:grid-cols-3">
+            <Section
+              id="profile-modes"
+              icon={Briefcase}
+              title="How do you teach?"
+              hint="Pick all that apply"
+              invalid={invalidId === "profile-modes"}
+              error={invalidId === "profile-modes" ? error : undefined}
+            >
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {TEACHING_MODE_OPTIONS.map((m) => {
                   const active = teachingModes.includes(m.id);
                   return (
@@ -1132,10 +1325,10 @@ function ProfilingContent() {
                         )
                       }
                       className={cn(
-                        "rounded-lg border p-3.5 text-left transition",
+                        "rounded-xl border p-3.5 text-left transition",
                         active
                           ? "border-coral bg-coral-wash"
-                          : "border-hairline bg-white hover:bg-cream",
+                          : "border-hairline bg-cream/50 hover:bg-cream",
                       )}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
@@ -1180,7 +1373,13 @@ function ProfilingContent() {
               </p>
             </Section>
 
-            <Section icon={Clock} title="Add a weekly slot">
+            <Section
+              id="profile-slots"
+              icon={Clock}
+              title="Add a weekly slot"
+              invalid={invalidId === "profile-slots"}
+              error={invalidId === "profile-slots" ? error : undefined}
+            >
               <div className="mb-4 flex justify-end">
                 <div className="flex overflow-hidden rounded-full border border-hairline bg-white">
                   {(["12h", "24h"] as const).map((f) => (
@@ -1191,7 +1390,7 @@ function ProfilingContent() {
                       className={cn(
                         "px-3.5 py-1.5 text-xs font-bold transition",
                         timeFormat === f
-                          ? "bg-ink text-white"
+                          ? "bg-coral text-white"
                           : "text-muted hover:text-ink",
                       )}
                     >
@@ -1245,7 +1444,7 @@ function ProfilingContent() {
                   <button
                     type="button"
                     onClick={addSlot}
-                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-md bg-coral px-4 text-sm font-semibold text-white transition hover:bg-coral-dark sm:w-auto"
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-coral px-4 text-sm font-semibold text-white transition hover:bg-coral-dark sm:w-auto"
                   >
                     <Plus className="h-4 w-4" />
                     Add
@@ -1319,15 +1518,24 @@ function ProfilingContent() {
               icon={Link2}
               title="Online presence"
               hint="All optional — parents trust faculty they can look up"
+              invalid={invalidId.startsWith("profile-social-")}
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 {SOCIAL_FIELDS.map((f) => {
                   const Icon = f.icon;
+                  const fieldId = `profile-social-${f.key}`;
+                  const invalid = invalidId === fieldId;
                   return (
-                    <Field key={f.key} label={f.label} optional>
+                    <Field
+                      key={f.key}
+                      label={f.label}
+                      optional
+                      error={invalid ? error : undefined}
+                    >
                       <div className="relative">
                         <Icon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
                         <input
+                          id={fieldId}
                           value={socials[f.key]}
                           onChange={(e) =>
                             setSocials((prev) => ({
@@ -1336,7 +1544,8 @@ function ProfilingContent() {
                             }))
                           }
                           placeholder={f.placeholder}
-                          className={cn(inputCls, "pl-8")}
+                          aria-invalid={invalid}
+                          className={invalidCls(invalid, cn(inputCls, "pl-8"))}
                         />
                       </div>
                     </Field>
@@ -1373,7 +1582,7 @@ function ProfilingContent() {
                     <button
                       type="button"
                       onClick={addCertification}
-                      className="flex h-11 shrink-0 items-center gap-1 rounded-md border border-hairline bg-cream px-4 text-sm font-semibold text-ink transition hover:bg-cream-band"
+                      className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-hairline bg-cream px-3.5 text-sm font-semibold text-ink transition hover:bg-cream-band sm:px-4"
                     >
                       <Plus className="h-4 w-4" />
                       Add
@@ -1430,7 +1639,7 @@ function ProfilingContent() {
                   <button
                     type="button"
                     onClick={addAchievement}
-                    className="flex h-11 shrink-0 items-center gap-1 rounded-md border border-hairline bg-cream px-4 text-sm font-semibold text-ink transition hover:bg-cream-band"
+                    className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-hairline bg-cream px-3.5 text-sm font-semibold text-ink transition hover:bg-cream-band sm:px-4"
                   >
                     <Plus className="h-4 w-4" />
                     Add
@@ -1466,15 +1675,25 @@ function ProfilingContent() {
               icon={Video}
               title="Intro video"
               hint="A 1–2 minute video of you teaching builds instant trust"
+              invalid={invalidId === "profile-video"}
             >
-              <Field label="Video link (YouTube, Drive…)" optional>
+              <Field
+                label="Video link (YouTube, Drive…)"
+                optional
+                error={invalidId === "profile-video" ? error : undefined}
+              >
                 <div className="relative">
                   <Video className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
                   <input
+                    id="profile-video"
                     value={introVideo}
                     onChange={(e) => setIntroVideo(e.target.value)}
                     placeholder="youtube.com/watch?v=…"
-                    className={cn(inputCls, "pl-8")}
+                    aria-invalid={invalidId === "profile-video"}
+                    className={invalidCls(
+                      invalidId === "profile-video",
+                      cn(inputCls, "pl-8"),
+                    )}
                   />
                 </div>
               </Field>
@@ -1485,13 +1704,24 @@ function ProfilingContent() {
         {/* ------------------------------ step 5 ------------------------------ */}
         {step === 4 && (
           <div className="mt-5 space-y-4">
-            <Section icon={UserRound} title="About you" hint="Shown at the top of your listing">
+            <Section
+              icon={UserRound}
+              title="About you"
+              hint="Shown at the top of your listing"
+              invalid={invalidId === "profile-bio"}
+              error={invalidId === "profile-bio" ? error : undefined}
+            >
               <textarea
+                id="profile-bio"
                 value={bio}
                 onChange={(e) => setBio(e.target.value.slice(0, 1200))}
                 rows={5}
                 placeholder="What you teach, how you teach, results you've helped students achieve…"
-                className="w-full rounded-md border border-hairline bg-white px-3 py-2.5 text-[15px] leading-relaxed text-ink outline-none placeholder:text-[#a8a29a] transition focus:border-ink/40"
+                aria-invalid={invalidId === "profile-bio"}
+                className={invalidCls(
+                  invalidId === "profile-bio",
+                  "w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-ink outline-none placeholder:text-[#a8a29a] transition focus:border-coral focus:ring-2 focus:ring-coral/20",
+                )}
               />
               <p
                 className={cn(
@@ -1515,6 +1745,8 @@ function ProfilingContent() {
                     .join("")}
                   imageUrl={profileImageUrl}
                   onUploaded={(url) => applyPhotoUser(user, url)}
+                  embedded
+                  description="Update the photo parents will see on your listing."
                 />
               </div>
               <dl className="grid gap-x-8 gap-y-3.5 text-sm sm:grid-cols-2">
@@ -1595,11 +1827,12 @@ function ProfilingContent() {
               </dl>
             </Section>
 
-            <div className="flex items-start gap-2.5 rounded-lg bg-sage-wash px-4 py-3">
+            <div className="flex items-start gap-2.5 rounded-2xl bg-sage-wash px-4 py-3">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sage" />
               <p className="text-[13px] text-ink/80">
-                Your WhatsApp number is only shared when a parent taps Contact —
-                Mentr takes no commission, ever.
+                {includePlanStep
+                  ? "Next step: choose Free or Premium. On Free the parent stays hidden and you cannot reply. Premium unlocks the name, number, and reply."
+                  : "Parents never pay. On Free you can go live and pitch 2 posts a day. Premium lets you see the parent and reply. Mentr takes no commission."}
               </p>
             </div>
           </div>
@@ -1615,17 +1848,23 @@ function ProfilingContent() {
             disabled={saving || finishing}
           />
         )}
+        </div>
       </main>
 
       {/* ------------------------------ footer bar ------------------------------ */}
-      <footer className="sticky bottom-0 z-20 border-t border-hairline bg-cream/95 backdrop-blur-md">
-        <div className="mx-auto flex min-h-[56px] w-full max-w-[760px] flex-nowrap items-center justify-between gap-1.5 px-3 py-2 sm:min-h-[68px] sm:gap-3 sm:px-6 sm:py-2.5">
+      <footer className="sticky bottom-0 z-20 border-t border-hairline bg-cream/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+        <div
+          className={cn(
+            "mx-auto flex min-h-[56px] w-full flex-nowrap items-center justify-between gap-2 px-4 py-2 sm:min-h-[68px] sm:gap-3 sm:px-6 sm:py-2.5",
+            columnCls,
+          )}
+        >
           {step > 0 ? (
             <button
               type="button"
               onClick={back}
               disabled={saving || finishing}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-hairline bg-white px-4 text-sm font-semibold text-ink transition hover:bg-cream-band disabled:opacity-50 sm:px-5"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-hairline bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-cream-band disabled:opacity-50 sm:px-5"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
@@ -1642,17 +1881,14 @@ function ProfilingContent() {
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={saving || finishing}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-hairline bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-cream disabled:opacity-60 sm:px-4"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-hairline bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-cream disabled:opacity-60 sm:px-4"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Save className="h-3.5 w-3.5" />
                 )}
-                <span className="hidden sm:inline">
-                  {saving ? "Saving…" : "Save"}
-                </span>
-                <span className="sm:hidden">{saving ? "…" : "Save"}</span>
+                <span>{saving ? "Saving…" : "Save"}</span>
               </button>
             )}
 
@@ -1660,9 +1896,9 @@ function ProfilingContent() {
               <button
                 type="button"
                 onClick={next}
-                className="flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-coral px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-dark active:scale-[0.98] sm:px-6"
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl bg-coral px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-dark active:scale-[0.98] sm:flex-none sm:px-6"
               >
-                Continue
+                {includePlanStep && step === 4 ? "Continue to plan" : "Continue"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : isPlanStep ? (
@@ -1671,7 +1907,7 @@ function ProfilingContent() {
                 onClick={() => void handleSubmit()}
                 disabled={saving || finishing || !selectedPlan}
                 className={cn(
-                  "flex h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-60 sm:px-6",
+                  "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-60 sm:flex-none sm:px-6",
                   selectedPlan === "premium"
                     ? "bg-ink hover:bg-ink/90"
                     : "bg-coral hover:bg-coral-dark",
@@ -1684,20 +1920,22 @@ function ProfilingContent() {
                 ) : (
                   <BadgeCheck className="h-4 w-4" />
                 )}
-                {saving || finishing
-                  ? "Working…"
-                  : selectedPlan === "premium"
-                    ? "Continue to payment"
-                    : selectedPlan === "free"
-                      ? "Go live free"
-                      : "Select a plan"}
+                <span className="truncate">
+                  {saving || finishing
+                    ? "Working…"
+                    : selectedPlan === "premium"
+                      ? "Pay ₹199 and go live"
+                      : selectedPlan === "free"
+                        ? "Go live on Free"
+                        : "Select a plan to go live"}
+                </span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => void handleSubmit()}
                 disabled={saving || finishing}
-                className="flex h-11 shrink-0 items-center gap-2 rounded-md bg-coral px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-dark active:scale-[0.98] disabled:opacity-60 sm:px-6"
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-coral px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-dark active:scale-[0.98] disabled:opacity-60 sm:flex-none sm:px-6"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1719,6 +1957,7 @@ function ProfilingContent() {
 
       <PremiumCheckoutDialog
         open={checkoutOpen}
+        source="profiling"
         onOpenChange={onCheckoutOpenChange}
         onSuccess={() => {
           premiumPaidRef.current = true;
