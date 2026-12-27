@@ -199,13 +199,13 @@ function premiumMentorWelcomeBlock(v: MessengerTemplateVars) {
       <td style="padding:14px 14px 16px;background:#1a231c;border:1px solid #1a231c;">
         ${sectionLabel("Optional · Premium Mentor", "#facc15")}
         <p style="margin:0;font-size:13px;line-height:1.55;color:#ffffff;">
-          Core mentoring stays <strong>free forever</strong>. When you want more reach, Premium adds
-          unlimited daily pitches, 5 parent contact unlocks per day, a human SPOC, featured landing placement, and a Premium badge — from <strong>$5/mo (≈ ₹449)</strong>, price as shown.
+          Parents never pay. You pay only when you want the parent’s number.
+          Premium is <strong>₹199/month</strong>: see parent requests, call or WhatsApp.
         </p>
         <ul style="margin:10px 0 0;padding:0 0 0 16px;font-size:12px;line-height:1.55;color:rgba(255,255,255,0.85);">
-          <li>Unlimited pitches (no 3-a-day cap)</li>
-          <li>Parent directory + pitch board unlocks, direct parent contact</li>
-          <li>Featured on mentr.in for Premium mentors</li>
+          <li>See who asked, then reply</li>
+          <li>Unlimited pitches (no 2-a-day cap)</li>
+          <li>Parent directory, badge, featured listing, and SPOC</li>
         </ul>
         ${couponBit}
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:12px;">
@@ -241,13 +241,14 @@ function premiumActiveText(v: MessengerTemplateVars) {
 Congratulations — your Mentr Premium plan is active. This note sets out what Premium includes, how parent contact is handled, and the only refunds we offer. Please keep it.
 
 What you get
-- Unlimited pitches on the requirements board. Free stays at 3 a day.
-- 5 parent-contact reveals a day (midnight IST), shared by the parent directory and Reveal parent on the board. Unused reveals do not roll over. A revealed contact stays open for 2 hours, then locks again.
+- See the parent who asked: name, phone, email, and WhatsApp on inbound requests, then accept or reply.
+- Unlimited pitches on the requirements board. Free stays at 2 a day.
+- 5 parent-contact reveals a day (midnight IST), shared by the parent directory and Reveal parent on the board. Unused reveals do not roll over. A revealed outbound contact stays open for 2 hours, then locks again. An inbound parent who asked for you stays visible while Premium is active and does not use that daily cap.
 - Premium badge in search, and featured placement on the Mentr landing page.
 - A human SPOC for Premium support.
 
 Privacy
-A parent's phone or email is shown only after you use a reveal, and only so you can contact that parent about tutoring. Do not resell, publish, or pass those details on. How we handle personal data is in our Privacy Policy: ${privacy}
+Inbound parent identity is shown only while Premium is active. Directory and board reveals are a separate Premium tool. Use contacts only to arrange tutoring. Do not resell, publish, or pass those details on. How we handle personal data is in our Privacy Policy: ${privacy}
 Terms: ${terms}
 
 Refunds
@@ -285,9 +286,10 @@ function premiumActiveHtml(v: MessengerTemplateVars) {
         <td style="padding:12px 14px;background:#e6f6ee;border-left:3px solid #2f9e6e;">
           ${sectionLabel("What Premium includes", "#2f9e6e")}
           ${checklist([
-            "Unlimited pitches on the requirements board (Free stays at 3 a day)",
+            "See the parent who asked — name, phone, and WhatsApp — then accept or reply",
+            "Unlimited pitches on the requirements board (Free stays at 2 a day)",
             "5 parent-contact reveals a day, midnight IST — shared by the parent directory and Reveal parent on the board",
-            "Unused reveals do not roll over. A revealed contact stays open for 2 hours, then locks",
+            "Unused reveals do not roll over. A revealed outbound contact stays open for 2 hours, then locks. Inbound requests stay visible while Premium is active",
             "Premium badge in search, and featured placement on the landing page",
             "A human SPOC for Premium support",
           ])}
@@ -295,8 +297,8 @@ function premiumActiveHtml(v: MessengerTemplateVars) {
       </tr>
     </table>
     <p style="margin:0 0 14px;font-size:12px;line-height:1.55;color:#525252;">
-      A parent's phone or email is shown only after you use a reveal, and only so you can contact that parent about tutoring.
-      Do not resell, publish, or pass those details on.
+      Inbound parent identity is shown only while Premium is active. Directory and board reveals are a separate Premium tool.
+      Use contacts only to arrange tutoring. Do not resell, publish, or pass those details on.
       Read our <a href="${privacy}" style="color:#2f9e6e;font-weight:600;">Privacy Policy</a>
       and <a href="${terms}" style="color:#2f9e6e;font-weight:600;">Terms</a>.
     </p>
@@ -389,7 +391,8 @@ export const MESSENGER_TEMPLATES: Record<MessengerTemplateId, MessengerTemplate>
         ${greeting(v.name)}
         <p style="margin:0 0 14px;font-size:13px;line-height:1.55;color:#525252;">
           Parents are actively searching for tutors on Mentr. A complete profile helps you
-          get discovered — <strong>100% free, no lead fees</strong>.
+          get discovered. Listing is free. Premium is optional when you want
+          to see who asked.
         </p>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 14px;">
           <tr>
@@ -519,7 +522,7 @@ export const MESSENGER_TEMPLATES: Record<MessengerTemplateId, MessengerTemplate>
     text: (v) => {
       const intro =
         v.welcomeIntro?.trim() ||
-        "Welcome to Mentr by Paprly — find verified tutors near you or online, 100% free.";
+        "Welcome to Mentr by Paprly — find verified tutors near you or online. Parents search and book free.";
       return `Dear ${v.name},\n\n${intro}\n\nSearch tutors: ${v.searchUrl}\nLog in: ${v.loginUrl}\n\nMentr by Paprly`;
     },
     html: (v) =>

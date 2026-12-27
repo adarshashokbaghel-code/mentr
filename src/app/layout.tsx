@@ -99,13 +99,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} scroll-smooth`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} scroll-smooth`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <GoogleVerificationTags />
         <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
         <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
         <meta name="msapplication-TileImage" content={SITE_LOGO_URL} />
-        <meta name="msapplication-TileColor" content="#fff6ee" />
+        <meta name="msapplication-TileColor" content="#fffaf5" />
         <JsonLd data={organizationJsonLd} />
       </head>
       <body className="min-h-screen overflow-x-clip bg-cream font-sans text-ink antialiased">

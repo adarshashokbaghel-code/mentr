@@ -68,7 +68,7 @@ html.lenis.lenis-stopped {
   overflow: hidden;
 }
 
-/* Mentr · light orange + green */
+/* Mentr · warm paper, coral, sage. Loop-quality restraint. */
 :root {
   --coral: #ff9a4d;
   --coral-dark: #ef7a28;
@@ -83,9 +83,33 @@ html.lenis.lenis-stopped {
   --ink: #1a231c;
   --muted: #6b756e;
   --cream: #fffaf5;
-  --cream-band: #f7f0e8;
-  --hairline: #e8dfd4;
+  --cream-band: #f6f0e8;
+  --hairline: #e6ddd2;
   --white: #ffffff;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-soft: 0 8px 28px rgba(26, 35, 28, 0.05);
+  --shadow-lift: 0 14px 36px rgba(26, 35, 28, 0.08);
+  --container: 1400px;
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--coral);
+  --primary-foreground: #ffffff;
+  --secondary: var(--cream-band);
+  --secondary-foreground: var(--ink);
+  --muted-bg: var(--cream-band);
+  --muted-foreground: var(--muted);
+  --accent: var(--coral-wash);
+  --accent-foreground: var(--ink);
+  --destructive: #c2410c;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--coral);
   /* Paprly parent brand — light yellow + sky blue (paprly.in) */
   --paprly-yellow: #fefce8;
   --paprly-blue: #e9f0ff;
@@ -114,6 +138,23 @@ html.lenis.lenis-stopped {
   --color-cream-band: var(--cream-band);
   --color-hairline: var(--hairline);
   --color-white: var(--white);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-sans-face);
   /* Loop — inner-page palette. Warm paper, one blue, one orange.
      Theme utilities must reference --loop-* so dark mode can rebind them. */
@@ -223,7 +264,6 @@ body {
 
 main {
   width: 100%;
-  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -265,8 +305,23 @@ main {
 .champs-container {
   margin-inline: auto;
   width: 100%;
-  max-width: 1400px;
+  max-width: var(--container, 1400px);
   padding-inline: 1rem;
+}
+
+.mentr-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--hairline);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.mentr-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--coral);
 }
 
 /* Blog article typography */
@@ -471,33 +526,14 @@ main {
   }
 }
 
-/* Home premium popup — glass card + slow mentor marquee */
+/* Home premium popup — cream card + slow mentor marquee */
 .home-premium-glass-card {
-  background:
-    linear-gradient(
-      155deg,
-      rgba(42, 38, 32, 0.92) 0%,
-      rgba(28, 25, 21, 0.96) 48%,
-      rgba(22, 24, 38, 0.97) 100%
-    );
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-    0 28px 80px rgba(0, 0, 0, 0.45),
-    0 0 60px rgba(91, 124, 250, 0.12);
-  transform-style: preserve-3d;
-  perspective: 1200px;
+  background: var(--white);
+  box-shadow: var(--shadow-lift);
 }
 
 .home-premium-glass-shine {
-  background:
-    linear-gradient(
-      115deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.07) 42%,
-      transparent 58%
-    );
-  mix-blend-mode: soft-light;
-  animation: home-premium-shine 7s ease-in-out infinite;
+  display: none;
 }
 
 @keyframes home-premium-shine {
@@ -567,19 +603,11 @@ main {
 }
 
 .home-premium-mentor-card-inner {
-  transform: rotateY(-6deg) rotateX(4deg);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: home-premium-card-float 5.5s ease-in-out infinite;
-}
-
-.home-premium-mentor-card:nth-child(even) .home-premium-mentor-card-inner {
-  transform: rotateY(6deg) rotateX(3deg);
-  animation-delay: -2.2s;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
 .home-premium-mentor-card:hover .home-premium-mentor-card-inner {
-  transform: rotateY(0deg) rotateX(0deg) scale(1.04);
-  animation-play-state: paused;
+  transform: translateY(-2px);
 }
 
 @keyframes home-premium-card-float {
@@ -1413,14 +1441,14 @@ main {
 .learn-scroll-film {
   transform: translate3d(0, 48px, 0) rotateX(14deg) rotateY(-7deg) rotateZ(-3.5deg) scale(0.82);
   transform-origin: center bottom;
-  box-shadow: 16px 18px 0 0 #1c1a17;
+  box-shadow: 0 18px 40px rgba(26, 35, 28, 0.12);
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .learn-scroll-film {
     transform: none;
-    box-shadow: 6px 6px 0 0 #1c1a17;
+    box-shadow: 0 10px 28px rgba(26, 35, 28, 0.08);
     will-change: auto;
   }
 }

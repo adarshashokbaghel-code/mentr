@@ -58,7 +58,7 @@ export function BlogFeed({ posts, pillar }: Props) {
           </div>
         )
       ) : (
-        <div className="rounded-2xl border-2 border-dashed border-ink/20 bg-white px-6 py-12 text-center">
+        <div className="rounded-2xl border border-dashed border-ink/20 bg-white px-6 py-12 text-center">
           <p className="text-base font-semibold text-ink">No guides match</p>
           <p className="mt-2 text-sm text-muted">
             Try a different search term or clear your filters.

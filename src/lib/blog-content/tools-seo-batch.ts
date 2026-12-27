@@ -60,7 +60,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
             type: "list",
             items: [
               "Need doubt help? Browse tutors near you or online.",
-              "Teaching Class 3–5? Point parents to free Learn.",
+              "Teaching older students who can type? Point them to free Learn Python.",
               "Also try: Compress PDF for WhatsApp size limits.",
             ],
           },
@@ -632,7 +632,7 @@ export const TOOLS_SEO_BATCH: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Labels help the room; progress still needs feedback. List free as a tutor on Mentr, or point parents to verified search and free Learn for Class 3–5.",
+            text: "Labels help the room; progress still needs feedback. List free as a tutor on Mentr, or point parents to verified search and free Learn Python at /learnpython.",
           },
         ],
       },

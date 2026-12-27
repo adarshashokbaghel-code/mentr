@@ -96,4 +96,4 @@ Deep links: `?template=<id>` and `?error=<slug>&fix=broken|fixed` load examples 
 - Queries containing "compiler" for `/openpythoncompiler`: impressions → position → CTR. If position is 5–15 with low CTR, test a new `seo.title`.
 - How-it-works ranking for "mentr python compiler" and engineering queries; it earns links from LinkedIn and dev communities.
 - Core Web Vitals: the compiler page is client-heavy; keep the explainer server-rendered and image-free.
-- Backlinks: share how-it-works on LinkedIn, dev.to, Hashnode, Reddit r/learnpython and Hacker News (Show HN). Link back from the GitHub README (the repo is open source).
+- Backlinks: share how-it-works on LinkedIn, dev.to, Hashnode, Reddit r/learnpython and Hacker News (Show HN). Link back from the product README if the repository remains public.

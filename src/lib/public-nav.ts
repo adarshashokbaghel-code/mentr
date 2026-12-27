@@ -109,12 +109,7 @@ export function getPublicNavGroups(): PublicNavGroup[] {
         {
           label: "About Mentr",
           href: "/about",
-          description: "What we build and why it stays free",
-        },
-        {
-          label: "Open source",
-          href: "/open-source",
-          description: "MIT-licensed codebase",
+          description: "What Mentr builds for families and tutors",
         },
         {
           label: "Safety",
@@ -161,7 +156,6 @@ export function getFooterColumns(): Record<string, PublicNavLink[]> {
     ],
     Company: [
       { label: "About", href: "/about" },
-      { label: "Open source", href: "/open-source" },
       { label: "Safety", href: "/safety" },
       { label: "Editorial policy", href: "/editorial-policy" },
       { label: "Contact", href: "/contact" },

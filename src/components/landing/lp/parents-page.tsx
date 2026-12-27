@@ -204,9 +204,9 @@ function TeacherRow({ teacher }: { teacher: Teacher }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 rounded-xl border-2 bg-white p-3 transition-all duration-200",
+        "flex items-center justify-between gap-3 rounded-xl border bg-white p-3 transition-all duration-200",
         available
-          ? "border-ink/10 hover:border-ink/30 hover:shadow-[2px_2px_0_0_#1c1a17]"
+          ? "border-ink/10 hover:border-ink/30 hover:shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
           : "border-hairline opacity-50",
       )}
     >
@@ -218,7 +218,7 @@ function TeacherRow({ teacher }: { teacher: Teacher }) {
           imageUrl={teacher.imageUrl}
           size="sm"
           rounded="lg"
-          className="border-2 border-ink/10"
+          className="border border-hairline/10"
         />
         <div className="min-w-0">
           <p className="flex items-center gap-1 truncate text-sm font-bold text-ink">
@@ -240,7 +240,7 @@ function TeacherRow({ teacher }: { teacher: Teacher }) {
               subjects: teacher.subjects,
             }}
             label="Book a demo"
-            className="inline-flex items-center justify-center gap-1 rounded-lg border-2 border-ink bg-ink px-3 py-1.5 text-[11px] font-bold text-white shadow-[2px_2px_0_0_#1c1a17]"
+            className="inline-flex items-center justify-center gap-1 rounded-lg border border-hairline bg-ink px-3 py-1.5 text-[11px] font-bold text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
           />
         </div>
       ) : (
@@ -285,9 +285,9 @@ function HeroSearchMock() {
   }, [live, query, subject]);
 
   return (
-    <BrowserFrame url="mentr.in / search" headerClassName="bg-white" className="border-2 border-ink">
+    <BrowserFrame url="mentr.in / search" headerClassName="bg-white" className="border border-hairline">
       <div className="bg-white">
-        <div className="flex items-center justify-between border-b-2 border-ink/10 bg-cream px-4 py-2.5">
+        <div className="flex items-center justify-between border-b border-hairline/10 bg-cream px-4 py-2.5">
           <LpLiveDot
             label={tutorLabel !== "…" ? `${tutorLabel} tutors listed` : `${live.length} tutors online`}
           />
@@ -301,7 +301,7 @@ function HeroSearchMock() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Class 10 Physics near Indiranagar"
-              className="h-11 w-full rounded-lg border-2 border-ink/10 bg-cream pl-10 pr-3 text-sm font-medium outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20"
+              className="h-11 w-full rounded-lg border border-hairline/10 bg-cream pl-10 pr-3 text-sm font-medium outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20"
             />
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-0.5">
@@ -311,9 +311,9 @@ function HeroSearchMock() {
                 type="button"
                 onClick={() => setSubject(f)}
                 className={cn(
-                  "shrink-0 rounded-lg border-2 px-3 py-1 text-xs font-bold transition",
+                  "shrink-0 rounded-lg border px-3 py-1 text-xs font-bold transition",
                   subject === f
-                    ? "border-ink bg-ink text-white shadow-[2px_2px_0_0_#1c1a17]"
+                    ? "border-ink bg-ink text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                     : "border-transparent bg-cream text-muted hover:bg-cream-band",
                 )}
               >
@@ -395,7 +395,7 @@ function ParentsHero() {
 
             <div className="flex w-full max-w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center lg:justify-start">
               <Link href="/parent/signup" className="block w-full max-w-full sm:w-auto">
-                <Button size="lg" className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[3px_3px_0_0_#1c1a17] sm:w-auto sm:px-8">
+                <Button size="lg" className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto sm:px-8">
                   Create free parent account
                   <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -428,7 +428,7 @@ function ParentsHero() {
                 {["AR", "VS", "MK"].map((init) => (
                   <span
                     key={init}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-cream bg-lavender text-[10px] font-bold text-ink"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-cream bg-lavender text-[10px] font-bold text-ink"
                   >
                     {init}
                   </span>
@@ -480,12 +480,12 @@ function ParentsTrust() {
               <div
                 key={p.title}
                 className={cn(
-                  "group rounded-2xl border-2 border-ink/10 bg-cream p-6 transition-all duration-200 hover:border-ink hover:bg-white",
+                  "group rounded-2xl border border-hairline/10 bg-cream p-6 transition-all duration-200 hover:border-ink hover:bg-white",
                   hardShadowSm,
                   "hover:-translate-y-1",
                 )}
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ink bg-sage-wash text-sage transition group-hover:bg-sage group-hover:text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-hairline bg-sage-wash text-sage transition group-hover:bg-sage group-hover:text-white">
                   <p.icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 text-base font-bold text-ink">{p.title}</h3>
@@ -505,30 +505,30 @@ function FlowMock({ path, step }: { path: "search" | "post"; step: number }) {
       <div key="s0" className="space-y-2 p-4">
         <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Search results</p>
         {["Verified tutor · Maths · open slots", "Verified tutor · Physics · open slots"].map((r) => (
-          <div key={r} className="rounded-lg border-2 border-ink/10 bg-white px-3 py-2.5 text-xs font-semibold">{r}</div>
+          <div key={r} className="rounded-lg border border-hairline/10 bg-white px-3 py-2.5 text-xs font-semibold">{r}</div>
         ))}
       </div>,
       <div key="s1" className="space-y-3 p-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-lavender text-xs font-bold">VT</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-lavender text-xs font-bold">VT</span>
           <div>
             <p className="text-sm font-bold">Verified tutor <BadgeCheck className="inline h-3.5 w-3.5 text-sage" /></p>
             <p className="text-xs text-muted">Class 9–12 Maths · your area</p>
           </div>
         </div>
-        <div className="rounded-lg border-2 border-ink/15 bg-butter/50 p-3">
+        <div className="rounded-lg border border-hairline/15 bg-butter/50 p-3">
           <p className="text-[10px] font-bold text-muted">Demo</p>
           <p className="mt-1 text-xs font-medium">Class 10 Maths · Saturday 10:00 · Online</p>
         </div>
       </div>,
       <div key="s2" className="space-y-2 p-4">
-        <div className="flex items-center gap-2 rounded-lg border-2 border-ink/15 bg-butter/60 px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg border border-hairline/15 bg-butter/60 px-3 py-2">
           <Clock className="h-3.5 w-3.5" />
           <p className="text-xs font-bold">Demo sent — tutor has your number</p>
         </div>
       </div>,
       <div key="s3" className="space-y-2 p-4">
-        <div className="flex items-center gap-2 rounded-lg border-2 border-ink bg-sage-wash px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg border border-hairline bg-sage-wash px-3 py-2">
           <MessageCircle className="h-3.5 w-3.5 text-sage" />
           <p className="text-xs font-bold text-sage">Demo confirmed</p>
         </div>
@@ -544,7 +544,7 @@ function FlowMock({ path, step }: { path: "search" | "post"; step: number }) {
   const screens = [
     <div key="p0" className="space-y-2 p-4">
       <p className="text-[10px] font-bold uppercase text-muted">Post requirement</p>
-      <div className="rounded-lg border-2 border-ink/15 bg-white p-3">
+      <div className="rounded-lg border border-hairline/15 bg-white p-3">
         <p className="text-xs font-bold">Class 10 Maths · HSR · Weekend</p>
         <p className="mt-1 text-[10px] text-muted">Board exam · home tuition</p>
         <span className="mt-2 inline-flex rounded-md bg-butter px-2 py-0.5 text-[9px] font-bold text-ink">
@@ -558,7 +558,7 @@ function FlowMock({ path, step }: { path: "search" | "post"; step: number }) {
         { name: "Verified maths tutor", sub: "Maths · your locality", verified: true },
         { name: "Verified physics tutor", sub: "Physics · nearby", verified: true },
       ].map((t) => (
-        <div key={t.name} className="rounded-lg border-2 border-ink/10 bg-white p-2.5">
+        <div key={t.name} className="rounded-lg border border-hairline/10 bg-white p-2.5">
           <p className="flex items-center gap-1 text-xs font-bold text-ink">
             {t.name}
             {t.verified && <BadgeCheck className="h-3 w-3 text-sage" />}
@@ -572,9 +572,9 @@ function FlowMock({ path, step }: { path: "search" | "post"; step: number }) {
     </div>,
     <div key="p2" className="space-y-2 p-4">
       <p className="text-[10px] font-bold uppercase text-muted">Parent dashboard</p>
-      <div className="rounded-lg border-2 border-ink bg-lavender p-3">
+      <div className="rounded-lg border border-hairline bg-lavender p-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-white text-[10px] font-bold">VT</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-white text-[10px] font-bold">VT</span>
           <div>
             <p className="flex items-center gap-1 text-xs font-bold text-ink">
               Verified tutor <BadgeCheck className="h-3 w-3 text-sage" />
@@ -592,7 +592,7 @@ function FlowMock({ path, step }: { path: "search" | "post"; step: number }) {
       </div>
     </div>,
     <div key="p3" className="space-y-2 p-4">
-      <div className="flex items-center gap-2 rounded-lg border-2 border-ink bg-sage-wash px-3 py-2">
+      <div className="flex items-center gap-2 rounded-lg border border-hairline bg-sage-wash px-3 py-2">
         <Check className="h-3.5 w-3.5 text-sage" />
         <p className="text-xs font-bold text-sage">Accepted — WhatsApp unlocked</p>
       </div>
@@ -622,7 +622,7 @@ function ParentFlowSection() {
           description="Search the directory and book a demo, or post your need and let tutors pitch. You confirm a demo, or accept a pitch, then agree the rest directly."
         />
 
-        <div className="mx-auto mt-10 flex max-w-md justify-center gap-2 rounded-xl border-2 border-ink/10 bg-cream p-1.5">
+        <div className="mx-auto mt-10 flex max-w-md justify-center gap-2 rounded-xl border border-hairline/10 bg-cream p-1.5">
           {(["search", "post"] as const).map((p) => (
             <button
               key={p}
@@ -631,7 +631,7 @@ function ParentFlowSection() {
               className={cn(
                 "flex-1 rounded-lg px-4 py-2.5 text-sm font-bold transition-all",
                 path === p
-                  ? "border-2 border-ink bg-white text-ink shadow-[2px_2px_0_0_#1c1a17]"
+                  ? "border border-hairline bg-white text-ink shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                   : "text-muted hover:text-ink",
               )}
             >
@@ -640,14 +640,14 @@ function ParentFlowSection() {
           ))}
         </div>
 
-        <div className={cn("mt-10 overflow-hidden rounded-2xl border-2 border-ink lg:grid lg:grid-cols-[1fr_1.1fr]", hardShadow)}>
+        <div className={cn("mt-10 overflow-hidden rounded-2xl border border-hairline lg:grid lg:grid-cols-[1fr_1.1fr]", hardShadow)}>
           <div className="bg-butter p-6 sm:p-8 lg:p-10">
             <LpStepTimeline steps={steps} activeIndex={step} onSelect={setStep} />
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/parent/signup"
                 className={cn(
-                  "inline-flex h-11 items-center gap-2 rounded-lg border-2 border-ink bg-coral px-5 text-sm font-bold text-white hover:bg-coral-dark",
+                  "inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-coral px-5 text-sm font-bold text-white hover:bg-coral-dark",
                   hardShadowSm,
                 )}
               >
@@ -656,8 +656,8 @@ function ParentFlowSection() {
               </Link>
             </div>
           </div>
-          <div className="border-t-2 border-ink bg-cream-band/80 lg:border-l-2 lg:border-t-0">
-            <div className="border-b-2 border-ink/10 bg-white px-5 py-3">
+          <div className="border-t border-hairline bg-cream-band/80 lg:border-l lg:border-t-0">
+            <div className="border-b border-hairline/10 bg-white px-5 py-3">
               <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
                 Step {step + 1} preview · {path === "search" ? "Search flow" : "Post flow"}
               </p>
@@ -702,7 +702,7 @@ function ParentSwitchSection() {
           ))}
         </div>
 
-        <div className={cn("mt-8 overflow-hidden rounded-2xl border-2 border-ink bg-white lg:grid lg:grid-cols-2", hardShadow)}>
+        <div className={cn("mt-8 overflow-hidden rounded-2xl border border-hairline bg-white lg:grid lg:grid-cols-2", hardShadow)}>
           <div className="relative flex flex-col justify-between overflow-hidden bg-butter p-7 sm:p-9 lg:p-10">
             <LpBlob color="rgba(255,154,77,0.15)" size={180} className="-right-10 -top-10" />
             <div className="relative">
@@ -721,7 +721,7 @@ function ParentSwitchSection() {
             <Link
               href={current.ctaHref}
               className={cn(
-                "relative mt-8 inline-flex h-12 w-fit items-center gap-2 rounded-xl border-2 border-ink bg-coral px-6 text-sm font-bold text-white hover:bg-coral-dark",
+                "relative mt-8 inline-flex h-12 w-fit items-center gap-2 rounded-xl border border-hairline bg-coral px-6 text-sm font-bold text-white hover:bg-coral-dark",
                 hardShadowSm,
               )}
             >
@@ -729,7 +729,7 @@ function ParentSwitchSection() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="flex flex-col border-t-2 border-ink bg-white lg:border-l-2 lg:border-t-0">
+          <div className="flex flex-col border-t border-hairline bg-white lg:border-l lg:border-t-0">
             {current.deltas.map((row, i) => (
               <div key={row.label} className={i < current.deltas.length - 1 ? "border-b border-hairline" : ""}>
                 <LpDeltaRow {...row} />
@@ -779,13 +779,13 @@ function RequirementBoardSection() {
                 { label: "Profiles visible", className: "-left-4 bottom-12", style: { transform: "rotate(-3deg)" } },
               ]}
             >
-              <BrowserFrame url="mentr.in / parent / dashboard" className="border-2 border-ink">
+              <BrowserFrame url="mentr.in / parent / dashboard" className="border border-hairline">
                 <div className="bg-cream p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between">
                     <p className="text-sm font-bold text-ink">My requirements</p>
                     <span className="rounded-md bg-coral-wash px-2 py-1 text-[10px] font-bold text-coral">2 pending</span>
                   </div>
-                  <div className="mb-4 rounded-xl border-2 border-ink bg-white p-4">
+                  <div className="mb-4 rounded-xl border border-hairline bg-white p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wide text-coral">Your requirement</p>
@@ -803,13 +803,13 @@ function RequirementBoardSection() {
                       <div
                         key={pitch.name}
                         className={cn(
-                          "rounded-xl border-2 bg-white p-3.5",
-                          i === 0 ? "border-ink shadow-[2px_2px_0_0_#1c1a17]" : "border-ink/10",
+                          "rounded-xl border bg-white p-3.5",
+                          i === 0 ? "border-ink shadow-[0_4px_12px_rgba(26,35,28,0.06)]" : "border-ink/10",
                         )}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-lavender text-xs font-bold text-ink">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-lavender text-xs font-bold text-ink">
                               {pitch.name.split(" ").map((w) => w[0]).join("")}
                             </span>
                             <div>
@@ -862,7 +862,7 @@ function RequirementBoardSection() {
             <ol className="mt-8 space-y-4">
               {postSteps.map((s, i) => (
                 <li key={s.title} className="flex items-start gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-coral text-sm font-bold text-white shadow-[2px_2px_0_0_#1c1a17]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline bg-coral text-sm font-bold text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]">
                     {i + 1}
                   </span>
                   <div>
@@ -904,7 +904,7 @@ function ParentTestimonials() {
 
 function ParentFaqPreview() {
   const preview = [
-    { q: "Is Mentr really 100% free?", cat: "Fees" },
+    { q: "Is Mentr free for parents?", cat: "Fees" },
     { q: "How do parents contact a teacher?", cat: "Parents" },
     { q: "Why can't I see a teacher's number right away?", cat: "Safety" },
     { q: "Can I post my requirement instead of searching?", cat: "Parents" },
@@ -955,7 +955,7 @@ export function ParentsLanding() {
         primaryHref="/parent/signup"
         secondaryLabel="Browse tutors first"
         secondaryHref="/search"
-        perks={["Free forever", "No credit card", "Verified tutors", "Direct WhatsApp"]}
+        perks={["Free forever", "No credit card", "Verified tutors", "Book a demo"]}
       />
     </main>
   );

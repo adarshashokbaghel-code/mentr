@@ -29,12 +29,14 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Find Verified Tutors & Mentors Free · Mentr",
+  title: {
+    absolute: "Find Verified Tutors & Mentors · Mentr",
+  },
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   alternates: { canonical: "/" },
   openGraph: {
-    title: `${SITE_BRAND} — Free verified tutors & mentors`,
+    title: `${SITE_BRAND} — Verified tutors and mentors`,
     description: SITE_DESCRIPTION,
     url: absoluteUrl("/"),
     type: "website",
@@ -111,6 +113,7 @@ const jsonLd = [
       "Search verified tutors by subject and city",
       "Free parent account and demo booking",
       "Tutor listings with no commission",
+      "Optional tutor Premium at ₹199/month",
       "Learn Python free",
       "Loop company OA practice",
     ],
@@ -225,7 +228,6 @@ export default function Home() {
         <HomeJumpNav />
         <div className="w-full max-w-full overflow-x-clip">
           <HomeMentorStatsBand />
-          <HomeAnswer />
           <ParentNeedFinder className="scroll-mt-28" />
           <HomeMentors />
           <HomePaths />
@@ -234,6 +236,7 @@ export default function Home() {
           <Testimonials />
           <FAQ />
           <CTA />
+          <HomeAnswer />
         </div>
       </main>
       <Footer />

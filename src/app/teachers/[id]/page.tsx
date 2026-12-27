@@ -55,8 +55,11 @@ export async function generateMetadata({
   if (!teacher) {
     return { title: "Teacher profile", robots: { index: false } };
   }
-  const title = `${teacher.name} — ${teacher.subjectLine} Tutor in ${teacher.area}, Bengaluru`;
-  const description = `${teacher.name} teaches ${teacher.subjectLine} in ${teacher.area}. View the verified profile and book a free demo.`;
+  const place = /bengaluru/i.test(teacher.area)
+    ? teacher.area
+    : `${teacher.area}, Bengaluru`;
+  const title = `${teacher.name} — ${teacher.subjectLine} Tutor in ${place}`;
+  const description = `${teacher.name} teaches ${teacher.subjectLine} in ${place}. View the verified profile and book a free demo.`;
   return {
     title,
     description,

@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Premium Tutors — 100% Verified Mentors for Parents · Mentr",
+  title: "Premium Tutors — 100% Verified Mentors for Parents",
   description:
     "Browse 100% verified Premium tutors on Mentr without signing up. Identity-checked profiles, clear fees, and a free demo class with a free parent account. No agency fee for parents.",
   keywords: [
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/premiummentors" },
   openGraph: {
-    title: "Premium Tutors — 100% Verified · Mentr",
+    title: "Premium Tutors — 100% Verified",
     description:
       "Identity-verified Premium tutors for parents. Browse free and book a demo. No agency fee.",
     url: absoluteUrl("/premiummentors"),
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Premium Tutors — 100% Verified · Mentr",
+    title: "Premium Tutors — 100% Verified",
     description:
       "Browse verified Premium tutors free. Book a demo class with a free parent account.",
   },

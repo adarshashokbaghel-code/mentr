@@ -39,8 +39,9 @@ export function TeacherConnectPanel({
               Parents book a demo from this profile
             </p>
             <p className="mt-0.5 text-sm leading-relaxed text-muted">
-              They pick a subject, class, and time. You confirm the demo in
-              your inbox. You can also pitch on the requirements board.
+              They pick a subject, class, and time. On Free the request stays
+              locked until Premium shows who asked. You can also pitch on the
+              requirements board.
             </p>
           </div>
         </div>
@@ -55,9 +56,10 @@ export function TeacherConnectPanel({
                 Book a demo with {firstName}
               </p>
               <p className="mt-0.5 text-sm leading-relaxed text-muted">
-                Pick the subject, class, and a time. {firstName} sees your
-                number and confirms the demo. You agree fees directly after
-                that.
+                Pick the subject, class, and a time. A Premium tutor can see
+                your number and confirm. On Free they see that a request
+                arrived, without your name or phone. You agree fees directly
+                after that.
               </p>
             </div>
           </div>
@@ -72,8 +74,8 @@ export function TeacherConnectPanel({
             </span>
           )}
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            Mentr stays out of it — ₹0 platform fee · 100% to faculty · contact
-            always free.
+            Mentr stays out of the class — ₹0 platform fee · 100% to faculty ·
+            parents never pay.
           </p>
         </>
       )}

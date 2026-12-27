@@ -34,7 +34,12 @@ export function PhotoNudgeDialog({
 
   if (!open || typeof document === "undefined") return null;
 
-  const firstName = name.split(" ")[0] || "there";
+  const firstName =
+    name
+      .trim()
+      .split(/\s+/)
+      .find((part) => !/^(dr|mr|mrs|ms|prof|smt)\.?$/i.test(part)) ||
+    "there";
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4">

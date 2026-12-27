@@ -137,9 +137,9 @@ export function FeedbackExperience({
                   <li
                     key={s.id}
                     className={cn(
-                      "flex gap-3 rounded-xl border-2 p-4 transition-all duration-200",
+                      "flex gap-3 rounded-xl border p-4 transition-all duration-200",
                       active
-                        ? "border-ink bg-white shadow-[4px_4px_0_0_#1c1a17] ring-2 ring-sage/30"
+                        ? "border-ink bg-white shadow-[0_10px_28px_rgba(26,35,28,0.07)] ring-2 ring-sage/30"
                         : done
                           ? "border-sage/30 bg-sage-wash/40"
                           : "border-ink/10 bg-white/80 opacity-70",
@@ -180,7 +180,7 @@ export function FeedbackExperience({
             {step === 1 && (
               <div
                 className={cn(
-                  "mt-4 flex items-center gap-3 rounded-xl border-2 border-ink/10 bg-white p-3",
+                  "mt-4 flex items-center gap-3 rounded-xl border border-hairline/10 bg-white p-3",
                 )}
               >
                 <span

@@ -44,7 +44,7 @@ export function RoleChooserModal() {
         aria-label="Close dialog"
         onClick={closeRoleChooser}
       />
-      <div className="relative z-10 w-full max-w-md rounded-t-2xl border-2 border-ink bg-white p-4 shadow-[4px_4px_0_0_#1c1a17] sm:rounded-2xl sm:p-7">
+      <div className="relative z-10 w-full max-w-md rounded-t-2xl border border-hairline bg-white p-4 shadow-[0_10px_28px_rgba(26,35,28,0.07)] sm:rounded-2xl sm:p-7">
         <button
           type="button"
           onClick={closeRoleChooser}
@@ -68,7 +68,7 @@ export function RoleChooserModal() {
           <Link
             href={`/parent/signup${nextSuffix}`}
             onClick={closeRoleChooser}
-            className="group flex items-center gap-3 rounded-xl border-2 border-ink bg-butter/60 p-3 transition hover:bg-butter sm:gap-4 sm:p-4"
+            className="group flex items-center gap-3 rounded-xl border border-hairline bg-butter/60 p-3 transition hover:bg-butter sm:gap-4 sm:p-4"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-coral text-white sm:h-11 sm:w-11">
               <Users className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -87,7 +87,7 @@ export function RoleChooserModal() {
           <Link
             href={`/faculty${nextSuffix}`}
             onClick={closeRoleChooser}
-            className="group flex items-center gap-3 rounded-xl border-2 border-ink bg-white p-3 transition hover:bg-cream sm:gap-4 sm:p-4"
+            className="group flex items-center gap-3 rounded-xl border border-hairline bg-white p-3 transition hover:bg-cream sm:gap-4 sm:p-4"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-white sm:h-11 sm:w-11">
               <GraduationCap className="h-4 w-4 sm:h-5 sm:w-5" />

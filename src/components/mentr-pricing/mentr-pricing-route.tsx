@@ -9,9 +9,9 @@ import type { Metadata } from "next";
 export const MENTR_PRICING_PATH = "/mentrpricing";
 
 export const MENTR_PRICING_METADATA: Metadata = {
-  title: "Mentor Pricing — Free Forever or Premium $5/mo",
+  title: "Mentor Pricing — Free forever or Premium ₹199/month",
   description:
-    "Mentr mentor plans: Free forever with 3 pitches a day, or Premium at $5/month for unlimited pitches, 5 daily parent contact unlocks shared by the directory and the pitch board, SPOC support, and featured landing placement. No GST added on top. Razorpay checkout.",
+    "Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month to see who asked and to call or WhatsApp. Razorpay checkout in rupees.",
   keywords: [
     "Mentr premium mentor",
     "mentor pricing",
@@ -24,9 +24,9 @@ export const MENTR_PRICING_METADATA: Metadata = {
   ],
   alternates: { canonical: MENTR_PRICING_PATH },
   openGraph: {
-    title: "Mentr Mentor Pricing — Free or Premium $5/mo",
+    title: "Mentr Mentor Pricing — Free or Premium ₹199/month",
     description:
-      "Compare Free forever vs Premium: unlimited pitches, parent contact unlocks, SPOC, and featured placement. Price as shown — no GST added on top.",
+      "Parents never pay. Tutors list free. Premium ₹199/month to see parent requests and reply.",
     url: absoluteUrl(MENTR_PRICING_PATH),
     type: "website",
   },
@@ -36,12 +36,12 @@ const PAGE_FAQS = [
   {
     question: "What is Mentr Premium for mentors?",
     answer:
-      "Premium is an optional upgrade for mentors who want more reach: unlimited daily pitches, special access to parent listings with contact and requirement details, five parent contact unlocks every day, a dedicated support contact (SPOC), and featured placement on the Mentr landing page. The parent directory and Reveal parent on the requirements board share that same daily limit of 5.",
+      "Premium is ₹199/month. You see the parent who asked and can call or WhatsApp. Unlimited pitches, the parent directory, badge, featured listing, and SPOC stay included.",
   },
   {
     question: "Do parents need Premium to contact mentors?",
     answer:
-      "No. Parents can search, shortlist, and book a demo without paying. Mentors on Free still receive and can confirm those demos.",
+      "No. Parents can search, shortlist, and book a demo without paying. The request still reaches the tutor.",
   },
   {
     question: "Do you charge GST on Premium?",
@@ -51,12 +51,11 @@ const PAGE_FAQS = [
   {
     question: "How much is Mentr Premium?",
     answer:
-      "Premium costs $5 per month (about ₹449). The price you see is the price you pay.",
+      "Premium is ₹199 for 1 month, ₹499 for 3 months, or ₹1,499 for 12 months. The price you see is the price you pay.",
   },
   {
-    question: "Can mentors outside India buy Premium?",
-    answer:
-      "Yes. Mentors in India pay ₹449 per month in rupees. Mentors outside India pay a fixed $5 per month in US dollars with an international card; your bank converts it to your local currency, so the dollar price never changes.",
+    question: "What currency is Premium charged in?",
+    answer: "Rupees. Checkout is Razorpay in INR. No GST is added on top.",
   },
 ];
 
@@ -65,29 +64,29 @@ const productJsonLd = {
   "@type": "Product",
   name: "Mentr Premium Mentor",
   description:
-    "Optional mentor subscription: unlimited pitches, parent contact unlocks, SPOC support, and featured landing placement.",
+    "Optional mentor subscription at ₹199/month: see parent requests, call or WhatsApp, and keep unlimited pitches.",
   brand: { "@type": "Brand", name: SITE_BRAND },
   offers: [
     {
       "@type": "Offer",
       name: "Free",
       price: "0",
-      priceCurrency: "USD",
+      priceCurrency: "INR",
       availability: "https://schema.org/InStock",
       url: absoluteUrl(MENTR_PRICING_PATH),
     },
     {
       "@type": "Offer",
       name: "Premium",
-      price: "5",
-      priceCurrency: "USD",
+      price: "199",
+      priceCurrency: "INR",
       availability: "https://schema.org/InStock",
       url: absoluteUrl(`${MENTR_PRICING_PATH}#plans`),
     },
     {
       "@type": "Offer",
       name: "Premium (India)",
-      price: "449",
+      price: "199",
       priceCurrency: "INR",
       eligibleRegion: { "@type": "Country", name: "IN" },
       availability: "https://schema.org/InStock",

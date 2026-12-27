@@ -287,7 +287,7 @@ export function PremiumParentsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant="cream"
-                  className="gap-1 border-2 border-ink bg-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink shadow-[2px_2px_0_0_#1a231c]"
+                  className="gap-1 border border-hairline bg-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink shadow-[0_8px_24px_rgba(26,35,28,0.06)]"
                 >
                   <Crown className="h-3 w-3" />
                   Premium

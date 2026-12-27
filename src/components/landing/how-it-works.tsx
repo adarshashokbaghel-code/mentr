@@ -56,7 +56,7 @@ export function HowItWorks({ embedded = false }: { embedded?: boolean }) {
           className={cn(
             "overflow-hidden bg-lavender",
             embedded
-              ? "mt-2 rounded-xl border-2 border-ink"
+              ? "mt-2 rounded-xl border border-hairline"
               : "mt-12 rounded-lg",
           )}
         >
@@ -146,7 +146,7 @@ export function HowItWorks({ embedded = false }: { embedded?: boolean }) {
         <div
           className={cn(
             "mt-8 grid items-center gap-10 bg-sage-wash p-6 sm:p-10 lg:grid-cols-2 lg:gap-14",
-            embedded ? "rounded-xl border-2 border-ink" : "rounded-lg",
+            embedded ? "rounded-xl border border-hairline" : "rounded-lg",
           )}
         >
           <div>
@@ -196,7 +196,7 @@ export function HowItWorks({ embedded = false }: { embedded?: boolean }) {
           className={cn(
             "mt-8 grid items-center gap-10 bg-white p-6 sm:p-10 lg:grid-cols-2 lg:gap-14",
             embedded
-              ? "rounded-xl border-2 border-ink"
+              ? "rounded-xl border border-hairline"
               : "rounded-lg border border-hairline",
           )}
         >

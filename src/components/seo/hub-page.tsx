@@ -347,9 +347,10 @@ export function SeoHubPage({
             </h2>
             <p>
               Browse verified profiles for free, compare subjects, fees, and
-              availability, then book a demo. The tutor sees your number
-              and confirms the time. Session fees are arranged directly; Mentr
-              never takes a commission.
+              availability, then book a demo. A Premium tutor can see your
+              number and confirm. A Free tutor sees that a request arrived,
+              without your name or phone. Session fees are arranged directly;
+              Mentr never takes a commission.
             </p>
           </section>
 

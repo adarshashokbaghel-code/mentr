@@ -153,61 +153,40 @@ export function PremiumMentorCard({
     </>
   );
 
-  /* ── Compact KPI tile (stats row) ── */
+  /* Compact dashboard strip — one line, one action */
   if (variant === "stat") {
     if (active) {
       return (
         <>
           <div
             className={cn(
-              "flex h-full min-h-0 flex-col rounded-xl border border-sage/35 bg-gradient-to-br from-sage-wash via-white to-butter/50 p-4 shadow-[0_1px_3px_rgba(28,26,23,0.05)] sm:p-5",
+              "flex flex-wrap items-center gap-2 rounded-xl border border-hairline bg-sage-wash px-3 py-2 shadow-[0_8px_24px_rgba(26,35,28,0.06)]",
               className,
             )}
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[13px] font-medium text-muted">Premium</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage text-white">
-                <Crown className="h-4 w-4" />
-              </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage text-white">
+              <Crown className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-ink">Premium is on</p>
+              <p className="text-[11px] text-muted">
+                Names stay open until {formatDay(expiresAt)}
+              </p>
             </div>
-            <p className="mt-3 text-lg font-bold leading-tight text-ink">
-              Active
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              Until {formatDay(expiresAt)}
-            </p>
-            <div className="mt-auto flex flex-wrap gap-1.5 border-t border-hairline pt-2.5">
-              <Link href="/parentslist">
-                <Button
-                  type="button"
-                  size="sm"
-                  className="h-8 bg-sage px-2 text-xs hover:bg-sage/90"
-                >
-                  Parents
-                  <ArrowRight className="h-3 w-3" />
-                </Button>
-              </Link>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="h-8 px-2 text-xs"
-                onClick={() => setHistoryOpen(true)}
-              >
-                <History className="h-3 w-3" />
-                Bills
+            <Link href="/parentslist">
+              <Button type="button" size="sm" variant="secondary" className="h-8 px-2.5 text-xs">
+                Parent list
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={!canPurchase}
-                className="h-8 border border-ink/15 bg-white px-2 text-xs text-ink hover:bg-cream disabled:opacity-50"
-                onClick={() => setCheckoutOpen(true)}
-              >
-                <RefreshCw className="h-3 w-3" />
-                Renew
-              </Button>
-            </div>
+            </Link>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="h-8 px-2 text-xs"
+              onClick={() => setHistoryOpen(true)}
+            >
+              Bills
+            </Button>
           </div>
           {dialogs}
         </>
@@ -218,67 +197,47 @@ export function PremiumMentorCard({
       <>
         <div
           className={cn(
-            "relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-ink/15 bg-ink p-4 text-white shadow-[0_1px_3px_rgba(28,26,23,0.08)] transition hover:border-ink/25 hover:shadow-[0_4px_14px_rgba(28,26,23,0.12)] sm:p-5",
+            "flex flex-wrap items-center gap-2 rounded-xl border border-hairline bg-butter px-3 py-2 shadow-[0_8px_24px_rgba(26,35,28,0.06)]",
             className,
           )}
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-sage/35 blur-2xl"
-          />
-          <div className="relative flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-butter">
-              {expired ? "Expired" : "Grow faster"}
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-butter">
+            <Crown className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-ink">
+              {expired ? "Premium ended" : "See who asked"}
             </p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-butter text-ink">
-              <RefreshCw className="h-4 w-4" />
-            </span>
+            <p className="text-[11px] text-ink/70">
+              {expired ? "Renew to unlock names again" : "₹199/month · name and WhatsApp"}
+            </p>
           </div>
-          <p className="relative mt-3 text-[15px] font-bold leading-snug text-white">
-            {expired
-              ? "Premium ended — renew to continue"
-              : "Unlock Premium Mentor — from $5/mo"}
-          </p>
-          <p className="relative mt-1.5 text-[11px] leading-relaxed text-white/60">
-            {expired && expiresAt
-              ? `Ended ${formatDay(expiresAt)}`
-              : "Unlimited pitches · parent unlocks · SPOC · featured listing"}
-          </p>
-          <div className="relative mt-auto flex flex-wrap gap-1.5 border-t border-white/10 pt-2.5">
-            {payments.length > 0 ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="h-8 border-white/20 bg-white/10 px-2 text-xs text-white hover:bg-white/15"
-                onClick={() => setHistoryOpen(true)}
-              >
-                <History className="h-3 w-3" />
-                History
-              </Button>
-            ) : null}
+          {payments.length > 0 ? (
             <Button
               type="button"
+              variant="secondary"
               size="sm"
-              disabled={loading}
-              className="h-8 bg-butter px-2.5 text-xs text-ink hover:bg-butter-deep"
-              onClick={() => setCheckoutOpen(true)}
+              className="h-8 px-2 text-xs"
+              onClick={() => setHistoryOpen(true)}
             >
-              {loading ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : expired ? (
-                <>
-                  Renew
-                  <RefreshCw className="h-3 w-3" />
-                </>
-              ) : (
-                <>
-                  Get Premium
-                  <ArrowRight className="h-3 w-3" />
-                </>
-              )}
+              Bills
             </Button>
-          </div>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            disabled={loading}
+            className="h-8 bg-coral px-3 text-xs font-bold text-white hover:bg-coral-dark"
+            onClick={() => setCheckoutOpen(true)}
+          >
+            {loading ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : expired ? (
+              "Renew"
+            ) : (
+              "Get Premium"
+            )}
+          </Button>
         </div>
         {dialogs}
       </>
@@ -379,17 +338,17 @@ export function PremiumMentorCard({
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-butter">
-              {expired ? "Expired" : "Grow faster"}
+              {expired ? "Premium ended" : "Premium · ₹199/month"}
             </p>
             <p className="mt-0.5 text-sm font-bold text-white sm:text-[15px]">
               {expired
-                ? "Premium ended — renew to continue"
-                : "Unlock Premium Mentor — from $5/mo"}
+                ? "Renew to see parent names again"
+                : "See the parent who asked for you"}
             </p>
-            <p className="mt-0.5 text-xs text-white/60">
+            <p className="mt-0.5 text-xs text-white/70">
               {expired && expiresAt
                 ? `Ended ${formatDay(expiresAt)}`
-                : "Unlimited pitches · parent unlocks · SPOC · featured listing"}
+                : "Free shows subject, class, area, and time. Premium unlocks name and number."}
             </p>
           </div>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
@@ -421,7 +380,7 @@ export function PremiumMentorCard({
                 </>
               ) : (
                 <>
-                  Get Premium
+                  Get Premium · ₹199
                   <ArrowRight className="h-3.5 w-3.5" />
                 </>
               )}

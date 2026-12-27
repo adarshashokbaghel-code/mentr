@@ -15,7 +15,7 @@ const tabs = [
     headline: "Same parents reaching out.",
     accent: "Without buying leads.",
     description:
-      "No coins. No paying for leads that never reply. No cut. Parents worldwide message you on WhatsApp — contact is always free.",
+      "No coins. No paying for leads that never reply. No cut. List free. Premium at ₹199/month shows who asked so you can call or WhatsApp.",
     letterBg: "bg-coral",
     cta: "Register free",
     ctaHref: "/faculty/signup",
@@ -45,7 +45,7 @@ const tabs = [
     deltas: [
       { label: "Session cut", other: "15–30%", champs: "₹0" },
       { label: "Who sets the fee", other: "Agency", champs: "Faculty" },
-      { label: "Direct WhatsApp", other: "Rarely", champs: "Always" },
+      { label: "See who asked", other: "Pay per lead", champs: "Premium" },
     ],
   },
   {
@@ -57,7 +57,7 @@ const tabs = [
     headline: "Organized listings.",
     accent: "Not chaos.",
     description:
-      "Group chats bury posts and go stale. Mentr is a searchable directory — subjects, Verified profiles, live availability, one-tap WhatsApp.",
+      "Group chats bury posts and go stale. Mentr is a searchable directory — subjects, verified profiles, live availability, and a demo request.",
     letterBg: "bg-sage",
     cta: "Browse teachers",
     ctaHref: "/search",
@@ -71,8 +71,8 @@ const tabs = [
   },
 ];
 
-const hardShadow = "shadow-[4px_4px_0_0_#1c1a17]";
-const hardShadowSm = "shadow-[3px_3px_0_0_#1c1a17]";
+const hardShadow = "shadow-[0_10px_28px_rgba(26,35,28,0.07)]";
+const hardShadowSm = "shadow-[0_8px_24px_rgba(26,35,28,0.06)]";
 
 export function SwitchToChamps() {
   const [active, setActive] = useState(tabs[0].id);
@@ -108,7 +108,7 @@ export function SwitchToChamps() {
                 type="button"
                 onClick={() => setActive(tab.id)}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-xl border-2 bg-white px-3.5 py-3.5 text-left transition-all duration-150",
+                  "relative flex items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left transition-all duration-150",
                   isActive
                     ? cn("border-ink", hardShadowSm)
                     : "border-ink/20 hover:border-ink/40",
@@ -144,7 +144,7 @@ export function SwitchToChamps() {
         {/* Split comparison card */}
         <div
           className={cn(
-            "mt-8 overflow-hidden rounded-2xl border-2 border-ink bg-white lg:grid lg:grid-cols-2",
+            "mt-8 overflow-hidden rounded-2xl border border-hairline bg-white lg:grid lg:grid-cols-2",
             hardShadow,
           )}
         >
@@ -167,7 +167,7 @@ export function SwitchToChamps() {
               <Link
                 href={current.ctaHref}
                 className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-lg border-2 border-ink bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
+                  "inline-flex h-11 items-center gap-1.5 rounded-lg border border-hairline bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
                   hardShadowSm,
                 )}
               >
@@ -177,7 +177,7 @@ export function SwitchToChamps() {
               <Link
                 href={current.secondaryHref}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-lg border-2 border-ink bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
+                  "inline-flex h-11 items-center rounded-lg border border-hairline bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
                   hardShadowSm,
                 )}
               >
@@ -187,7 +187,7 @@ export function SwitchToChamps() {
           </div>
 
           {/* Right — deltas */}
-          <div className="flex flex-col justify-center border-t-2 border-ink bg-white lg:border-l-2 lg:border-t-0">
+          <div className="flex flex-col justify-center border-t border-hairline bg-white lg:border-l lg:border-t-0">
             {current.deltas.map((row, i) => (
               <div
                 key={row.label}

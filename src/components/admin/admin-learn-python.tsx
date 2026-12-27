@@ -120,7 +120,7 @@ export function AdminLearnPython({ adminKey }: { adminKey: string }) {
 
   if (error) {
     return (
-      <div className="rounded-xl border-2 border-ink bg-butter/50 px-4 py-3 text-sm text-ink">
+      <div className="rounded-xl border border-hairline bg-butter/50 px-4 py-3 text-sm text-ink">
         {error}
       </div>
     );
@@ -251,7 +251,7 @@ export function AdminLearnPython({ adminKey }: { adminKey: string }) {
           <div
             role="dialog"
             aria-modal
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-ink bg-white p-5 shadow-xl"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-hairline bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

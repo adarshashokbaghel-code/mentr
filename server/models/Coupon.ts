@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
-export const COUPON_PLAN_MONTHS = [2, 3, 4] as const;
+export const COUPON_PLAN_MONTHS = [1, 2, 3, 4, 12] as const;
 
 /** Flat-rupee discount code for Premium Mentor checkout (INR only). */
 export interface ICoupon extends Document {
@@ -48,7 +48,7 @@ const couponSchema = new Schema<ICoupon>(
           Array.isArray(v) &&
           v.length > 0 &&
           v.every((m) => (COUPON_PLAN_MONTHS as readonly number[]).includes(m)),
-        message: "planMonths must be a non-empty subset of 2, 3, 4",
+        message: "planMonths must be a non-empty subset of 1, 2, 3, 4, 12",
       },
     },
     maxRedemptions: { type: Number, min: 1, default: null },

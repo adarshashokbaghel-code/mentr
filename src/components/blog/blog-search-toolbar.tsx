@@ -52,7 +52,7 @@ export function BlogSearchToolbar({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Search guides — JEE, UrbanPro, AI study, Bengaluru…"
             className={cn(
-              "h-12 w-full rounded-xl border-2 border-ink bg-white pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-muted/80 focus:border-coral focus:ring-2 focus:ring-coral/20",
+              "h-12 w-full rounded-xl border border-hairline bg-white pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-muted/80 focus:border-coral focus:ring-2 focus:ring-coral/20",
               hardShadowSm,
             )}
             aria-label="Search blog guides"
@@ -80,7 +80,7 @@ export function BlogSearchToolbar({
               value={sort}
               onChange={(e) => onSortChange(e.target.value as BlogSort)}
               className={cn(
-                "h-12 min-w-[140px] appearance-none rounded-xl border-2 border-ink bg-white py-2 pl-9 pr-8 text-sm font-semibold text-ink outline-none focus:border-coral focus:ring-2 focus:ring-coral/20 sm:min-w-[160px]",
+                "h-12 min-w-[140px] appearance-none rounded-xl border border-hairline bg-white py-2 pl-9 pr-8 text-sm font-semibold text-ink outline-none focus:border-coral focus:ring-2 focus:ring-coral/20 sm:min-w-[160px]",
                 hardShadowSm,
               )}
             >
@@ -104,9 +104,9 @@ export function BlogSearchToolbar({
               type="button"
               onClick={() => onFunnelChange(opt.id)}
               className={cn(
-                "inline-flex min-h-9 items-center rounded-lg border-2 px-3 py-1.5 text-xs font-semibold transition active:scale-[0.98]",
+                "inline-flex min-h-9 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition active:scale-[0.98]",
                 active
-                  ? "border-ink bg-ink text-white shadow-[2px_2px_0_0_#1c1a17]"
+                  ? "border-ink bg-ink text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                   : "border-ink/15 bg-white text-ink hover:border-ink/35 hover:bg-cream",
               )}
             >

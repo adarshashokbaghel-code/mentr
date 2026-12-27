@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Create a free parent account — find tutors 100% free",
+  title: "Create a parent account — find tutors free",
   description:
-    "Sign up on Mentr, the best free platform to find verified home and online tutors worldwide. Search by subject and area, connect, and chat directly on WhatsApp — completely free, no contact fees, no middlemen.",
+    "Sign up on Mentr to find verified home and online tutors. Parents search, post, and book demos free. Contact is shared after the tutor accepts.",
   alternates: { canonical: "/parent/signup" },
   robots: { index: false, follow: true },
 };

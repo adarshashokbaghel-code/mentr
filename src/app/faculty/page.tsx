@@ -29,7 +29,7 @@ function FacultyLoginInner() {
             href="/search"
             className="font-semibold text-ink underline underline-offset-2"
           >
-            Search Bengaluru
+            Find tutors
           </Link>
         </>
       }

@@ -73,7 +73,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
   const premium = Boolean(teacher.premium);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink/10 bg-white transition duration-200 hover:border-ink/25">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline/10 bg-white transition duration-200 hover:border-ink/25">
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-band">
         <Link href={profileHref} className="absolute inset-0 block">
           <MentorPhoto
@@ -168,7 +168,7 @@ function SpotlightCard({ teacher }: { teacher: Teacher }) {
           />
           <Link
             href={profileHref}
-            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border-2 border-ink/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border border-hairline/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
           >
             Profile
           </Link>
@@ -231,7 +231,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             disabled={!canPrev}
             onClick={() => scrollByDir(-1)}
             className={cn(
-              "absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink transition sm:flex",
+              "absolute left-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline/10 bg-white text-ink transition sm:flex",
               "hover:border-ink/25 hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
               "-translate-x-1 lg:-translate-x-3",
             )}
@@ -244,7 +244,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             disabled={!canNext}
             onClick={() => scrollByDir(1)}
             className={cn(
-              "absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink transition sm:flex",
+              "absolute right-0 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline/10 bg-white text-ink transition sm:flex",
               "hover:border-ink/25 hover:bg-cream disabled:pointer-events-none disabled:opacity-30",
               "translate-x-1 lg:translate-x-3",
             )}
@@ -282,7 +282,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             aria-label="Previous mentors"
             disabled={!canPrev}
             onClick={() => scrollByDir(-1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink disabled:opacity-30"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline/10 bg-white text-ink disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
           </button>
@@ -291,7 +291,7 @@ function FeaturedStrip({ teachers }: { teachers: Teacher[] }) {
             aria-label="Next mentors"
             disabled={!canNext}
             onClick={() => scrollByDir(1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink disabled:opacity-30"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline/10 bg-white text-ink disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
           </button>
@@ -308,7 +308,7 @@ function FeaturedSkeleton() {
         <div
           key={i}
           className={cn(
-            "shrink-0 overflow-hidden rounded-2xl border-2 border-ink/10 bg-white",
+            "shrink-0 overflow-hidden rounded-2xl border border-hairline/10 bg-white",
             CARD_WIDTH,
           )}
         >

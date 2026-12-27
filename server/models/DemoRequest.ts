@@ -24,7 +24,8 @@ export interface IDemoHistoryEntry {
 
 /**
  * Online demo booked by a logged-in parent for one tutor.
- * The parent's phone is visible to that tutor as soon as the form is sent.
+ * Free tutors see subject, class, area, and time. Parent name and phone stay
+ * hidden until that tutor has active Premium.
  * The tutor accepts, declines, or proposes another time; a proposal waits
  * on the parent ("proposed") until they accept or decline it.
  */

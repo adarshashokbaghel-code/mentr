@@ -13,7 +13,7 @@ import {
 import { hubOpenGraph } from "@/lib/seo";
 import type { Metadata } from "next";
 
-const TITLE = "Learn Python Free — Beginner & Intermediate | Mentr";
+const TITLE = "Learn Python Free — Beginner & Intermediate";
 const DESCRIPTION =
   "Free Python Beginner and Intermediate for India. Certificates you can verify, a browser compiler, and practice on real tickets — Bengaluru, Mumbai, Delhi and remote. ₹0.";
 

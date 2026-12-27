@@ -12,7 +12,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
     readTimeMinutes: 6,
     author: "Mentr Editorial Team",
     intro:
-      "Loop by Mentr is free company OA practice at mentr.in/loop — campus or off-campus. Company-tagged DSA questions, timed Python rounds, and edutorial walkthroughs. Made by Mentr (Paprly) — separate from the tutor marketplace and from Mentr Learn for kids.",
+      "Loop by Mentr is free company OA practice at mentr.in/loop — campus or off-campus. Company-tagged DSA questions, timed Python rounds, and edutorial walkthroughs. Made by Mentr (Paprly) — separate from the tutor marketplace and from Learn Python.",
     sections: [
       {
         heading: "What Loop is (and is not)",
@@ -26,7 +26,7 @@ export const LOOP_SEO_ARTICLES: Record<string, ArticleContent> = {
             items: [
               "It is: company packs, timed sittings, edutorials, aptitude",
               "It is not: leaked company papers (practice titles and patterns for prep)",
-              "It is not: the Mentr tutor marketplace or Mentr Learn for Class 3–5",
+              "It is not: the Mentr tutor marketplace or Learn Python",
               "Coding language today: Python only",
             ],
           },

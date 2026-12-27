@@ -19,7 +19,7 @@ export function BlogSidebar({ activePillar, className }: Props) {
 
   return (
     <aside className={cn("space-y-6", className)}>
-      <div className={cn("rounded-2xl border-2 border-ink bg-white p-5", hardShadowSm)}>
+      <div className={cn("rounded-2xl border border-hairline bg-white p-5", hardShadowSm)}>
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
           Categories
         </h2>
@@ -59,7 +59,7 @@ export function BlogSidebar({ activePillar, className }: Props) {
         </ul>
       </div>
 
-      <div className={cn("rounded-2xl border-2 border-ink bg-white p-5", hardShadowSm)}>
+      <div className={cn("rounded-2xl border border-hairline bg-white p-5", hardShadowSm)}>
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
           Popular guides
         </h2>
@@ -79,7 +79,7 @@ export function BlogSidebar({ activePillar, className }: Props) {
         </ul>
       </div>
 
-      <div className={cn("rounded-2xl border-2 border-ink bg-coral-wash p-5", hardShadowSm)}>
+      <div className={cn("rounded-2xl border border-hairline bg-coral-wash p-5", hardShadowSm)}>
         <p className="text-sm font-semibold text-ink">Find a tutor free</p>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
           Search verified tutors in Bengaluru and online. No fees, no commission.

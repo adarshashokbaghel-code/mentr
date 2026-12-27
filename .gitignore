@@ -55,6 +55,16 @@ videos/**/*.mp4
 /video/.qa-token
 /video/.DS_Store
 
+# Loop launch film production (isolated from the app)
+/video-production/loop-launch-film/node_modules/
+/video-production/loop-launch-film/renders/*.mp4
+/video-production/loop-launch-film/renders/*.png
+/video-production/loop-launch-film/renders/qa-frames/
+/video-production/loop-launch-film/public/recordings/*.webm
+/video-production/loop-launch-film/public/recordings/*.mp4
+/video-production/loop-launch-film/.auth.json
+/video-production/loop-launch-film/.qa-session.json
+
 # Pyodide runtime (copied from node_modules by scripts/copy-pyodide.mjs)
 /public/pyodide/
 

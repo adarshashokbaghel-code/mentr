@@ -82,7 +82,7 @@ const BOARD_PREVIEW = [
 
 function TeacherRowSkeleton() {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-ink/10 bg-white p-3">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline/10 bg-white p-3">
       <div className="flex min-w-0 items-center gap-3">
         <Skeleton className="h-10 w-10 shrink-0 rounded-lg bg-cream-band" />
         <div className="min-w-0 space-y-1.5">
@@ -102,9 +102,9 @@ function TeacherRow({ teacher }: { teacher: Teacher }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 rounded-xl border-2 bg-white p-3 transition-all duration-200",
+        "flex items-center justify-between gap-3 rounded-xl border bg-white p-3 transition-all duration-200",
         available
-          ? "border-ink/10 hover:border-ink/30 hover:shadow-[2px_2px_0_0_#1c1a17]"
+          ? "border-ink/10 hover:border-ink/30 hover:shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
           : "border-hairline opacity-50",
       )}
     >
@@ -147,7 +147,7 @@ function TeacherRow({ teacher }: { teacher: Teacher }) {
               subjects: teacher.subjects,
             }}
             label="Book a demo"
-            className="inline-flex items-center justify-center gap-1 rounded-lg border-2 border-ink bg-ink px-2.5 py-1.5 text-[11px] font-bold text-white shadow-[2px_2px_0_0_#1c1a17]"
+            className="inline-flex items-center justify-center gap-1 rounded-lg border border-hairline bg-ink px-2.5 py-1.5 text-[11px] font-bold text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
           />
         </div>
       ) : (
@@ -207,10 +207,10 @@ function HeroSearchPanel({
     <BrowserFrame
       url="mentr.in / search"
       headerClassName="bg-white"
-      className="border-2 border-ink"
+      className="border border-hairline"
     >
       <div className="bg-white">
-        <div className="flex items-center justify-between border-b-2 border-ink/10 bg-cream px-4 py-2.5">
+        <div className="flex items-center justify-between border-b border-hairline/10 bg-cream px-4 py-2.5">
           <LpLiveDot
             label={
               tutorLabel !== "…"
@@ -233,7 +233,7 @@ function HeroSearchPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Class 10 Physics near Indiranagar"
-              className="h-11 w-full rounded-lg border-2 border-ink/10 bg-cream pl-10 pr-3 text-sm font-medium outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20"
+              className="h-11 w-full rounded-lg border border-hairline/10 bg-cream pl-10 pr-3 text-sm font-medium outline-none transition focus:border-ink/30 focus:ring-2 focus:ring-coral/20"
             />
           </div>
 
@@ -244,9 +244,9 @@ function HeroSearchPanel({
                 type="button"
                 onClick={() => setSubject(f)}
                 className={cn(
-                  "shrink-0 rounded-lg border-2 px-3 py-1 text-xs font-bold transition",
+                  "shrink-0 rounded-lg border px-3 py-1 text-xs font-bold transition",
                   subject === f
-                    ? "border-ink bg-ink text-white shadow-[2px_2px_0_0_#1c1a17]"
+                    ? "border-ink bg-ink text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                     : "border-transparent bg-cream text-muted hover:bg-cream-band",
                 )}
               >
@@ -258,7 +258,7 @@ function HeroSearchPanel({
           <button
             type="button"
             onClick={() => setOnlyOpen((v) => !v)}
-            className="flex w-full items-center justify-between rounded-lg border-2 border-ink/10 bg-cream px-3 py-2 text-left transition hover:border-ink/25"
+            className="flex w-full items-center justify-between rounded-lg border border-hairline/10 bg-cream px-3 py-2 text-left transition hover:border-ink/25"
           >
             <span className="text-xs font-semibold text-ink">Open slots only</span>
             <span
@@ -322,10 +322,10 @@ function HeroBoardPanel() {
     <BrowserFrame
       url="mentr.in / board"
       headerClassName="bg-white"
-      className="border-2 border-ink"
+      className="border border-hairline"
     >
       <div className="bg-white">
-        <div className="flex items-center justify-between border-b-2 border-ink/10 bg-cream px-4 py-2.5">
+        <div className="flex items-center justify-between border-b border-hairline/10 bg-cream px-4 py-2.5">
           <LpLiveDot label="Board live" />
           <span className="text-[10px] font-bold text-muted">3 open posts</span>
         </div>
@@ -335,7 +335,7 @@ function HeroBoardPanel() {
             <div
               key={req.subject}
               className={cn(
-                "rounded-xl border-2 border-ink/10 bg-white p-3 transition hover:border-ink/25",
+                "rounded-xl border border-hairline/10 bg-white p-3 transition hover:border-ink/25",
                 hardShadowSm,
               )}
             >
@@ -384,7 +384,7 @@ function HeroInteractiveMock({
 
   return (
     <div className="min-w-0 w-full max-w-full space-y-3">
-      <div className="flex w-full min-w-0 rounded-xl border-2 border-ink bg-white p-1 shadow-[3px_3px_0_0_#1c1a17]">
+      <div className="flex w-full min-w-0 rounded-xl border border-hairline bg-white p-1 shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
         <button
           type="button"
           onClick={() => setMode("search")}
@@ -423,7 +423,7 @@ function HeroInteractiveMock({
             style: { transform: "rotate(-4deg)" },
           },
           {
-            label: "₹0 forever",
+            label: "Parents ₹0",
             className: "-right-2 top-14",
             style: { transform: "rotate(3deg)" },
           },
@@ -459,12 +459,12 @@ export function Hero() {
       <div className="relative mx-auto w-full max-w-[1400px] px-4 py-10 short:py-6 shorter:py-4 sm:px-6 sm:py-16 short:sm:py-8 lg:px-8 lg:py-24 short:lg:py-10 shorter:lg:py-8">
         <div className="grid w-full min-w-0 items-center gap-8 short:gap-5 shorter:gap-4 sm:gap-12 short:sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14 short:lg:gap-8">
           <div className="min-w-0 w-full max-w-full space-y-5 short:space-y-3 shorter:space-y-2.5 sm:space-y-6 short:sm:space-y-4 text-center lg:text-left">
-            <h1 className="text-[1.75rem] font-bold leading-[1.08] tracking-tight text-balance text-ink short:text-[1.5rem] shorter:text-[1.35rem] sm:text-4xl short:sm:text-[1.85rem] lg:text-[52px] lg:leading-[1.05] short:lg:text-[2.35rem] shorter:lg:text-[2.1rem]">
+            <h1 className="text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.03em] text-balance text-ink short:text-[1.5rem] shorter:text-[1.35rem] sm:text-4xl short:sm:text-[1.85rem] lg:text-[48px] lg:leading-[1.06] short:lg:text-[2.35rem] shorter:lg:text-[2.1rem]">
               Find a verified tutor
               <br />
               near you or online.
               <span className="mt-2.5 block text-lg font-semibold leading-snug text-coral short:mt-1.5 short:text-base shorter:text-[15px] sm:text-xl short:sm:text-lg lg:text-[1.85rem] short:lg:text-xl">
-                Free for parents and teachers.
+                Parents never pay. Tutors list free.
               </span>
             </h1>
 
@@ -477,7 +477,7 @@ export function Hero() {
               <ParentActionLink href="/search" className="block w-full max-w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[3px_3px_0_0_#1c1a17] short:h-11 short:text-sm sm:w-auto sm:px-8 short:sm:h-12"
+                  className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[0_8px_24px_rgba(26,35,28,0.06)] short:h-11 short:text-sm sm:w-auto sm:px-8 short:sm:h-12"
                 >
                   <Search className="h-4 w-4 shrink-0" />
                   Find a teacher
@@ -488,7 +488,7 @@ export function Hero() {
                 label="Tell us what you need"
                 size="lg"
                 variant="secondary"
-                className="h-13 w-full max-w-full border-2 border-ink px-5 shadow-[3px_3px_0_0_#1c1a17] short:h-11 short:text-sm sm:w-auto sm:px-8 short:sm:h-12"
+                className="h-13 w-full max-w-full border border-hairline px-5 shadow-[0_8px_24px_rgba(26,35,28,0.06)] short:h-11 short:text-sm sm:w-auto sm:px-8 short:sm:h-12"
               />
             </div>
 
@@ -496,7 +496,7 @@ export function Hero() {
               <Link
                 href="/parents"
                 className={cn(
-                  "rounded-xl border-2 border-ink/10 bg-white px-4 py-3 text-left transition hover:border-ink hover:bg-cream-band short:px-3 short:py-2.5",
+                  "rounded-xl border border-hairline/10 bg-white px-4 py-3 text-left transition hover:border-ink hover:bg-cream-band short:px-3 short:py-2.5",
                   hardShadowSm,
                   "hover:-translate-y-0.5",
                 )}
@@ -512,7 +512,7 @@ export function Hero() {
               <Link
                 href="/for-faculty"
                 className={cn(
-                  "rounded-xl border-2 border-ink/10 bg-white px-4 py-3 text-left transition hover:border-ink hover:bg-cream-band short:px-3 short:py-2.5",
+                  "rounded-xl border border-hairline/10 bg-white px-4 py-3 text-left transition hover:border-ink hover:bg-cream-band short:px-3 short:py-2.5",
                   hardShadowSm,
                   "hover:-translate-y-0.5",
                 )}
@@ -533,14 +533,14 @@ export function Hero() {
                   ? [0, 1, 2, 3].map((i) => (
                       <Skeleton
                         key={i}
-                        className="h-8 w-8 rounded-full border-2 border-cream bg-cream-band short:h-7 short:w-7"
+                        className="h-8 w-8 rounded-full border border-cream bg-cream-band short:h-7 short:w-7"
                       />
                     ))
                   : previewFaces.map((t) => (
                       <span
                         key={t.id}
                         title={t.name}
-                        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-cream bg-lavender text-[10px] font-bold text-ink short:h-7 short:w-7"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-cream bg-lavender text-[10px] font-bold text-ink short:h-7 short:w-7"
                       >
                         {t.initials}
                       </span>

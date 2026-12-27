@@ -48,8 +48,8 @@ const STEPS = [
     body: "Open the slots you can teach. Parents see who is free nearby or online.",
   },
   {
-    title: "Confirm demos",
-    body: "Each request includes subject, class, and time. Confirm the ones that fit.",
+    title: "Review requests",
+    body: "A parent can still send a request. On Free it stays locked. Premium lets you see the parent and reply.",
   },
   {
     title: "WhatsApp · keep 100%",
@@ -65,11 +65,11 @@ const SWITCH_TABS = [
     headline: "Same parents reaching out.",
     accent: "Without buying leads.",
     description:
-      "UrbanPro charges tutors for coins and lead packs — often for parents who never reply. On Mentr, parents contact you for free and you respond for free.",
+      "UrbanPro charges tutors for coins and lead packs — often for parents who never reply. On Mentr you list free, pitch 2 times a day, and keep 100% of tuition. Premium at ₹199/month is how you see who asked and reply.",
     rows: [
       { label: "Pay for leads / coins", other: "Yes", mentr: "Never" },
       { label: "Cut on sessions", other: "Often", mentr: "₹0" },
-      { label: "Parent contact", other: "Via platform", mentr: "WhatsApp" },
+      { label: "See who asked", other: "Buy the lead", mentr: "₹199/month" },
     ],
   },
   {
@@ -79,11 +79,11 @@ const SWITCH_TABS = [
     headline: "You own the relationship.",
     accent: "Keep every rupee.",
     description:
-      "Agencies take a cut from every session and control pricing. Mentr lists you free — parents message on WhatsApp, you set your own fees, and keep 100%.",
+      "Agencies take a cut from every session and control pricing. Mentr lists you free. Parents can ask for a demo. Premium lets you see who asked, then you set your own fees and keep 100%.",
     rows: [
       { label: "Session cut", other: "15–30%", mentr: "0%" },
       { label: "Who sets the fee", other: "Agency", mentr: "You" },
-      { label: "Direct WhatsApp", other: "Rarely", mentr: "Always" },
+      { label: "See who asked", other: "Rarely", mentr: "With Premium" },
     ],
   },
   {
@@ -106,8 +106,8 @@ const FEE_ROWS = [
   { label: "Cost to list profile", mentr: "₹0", others: "₹5,000+/yr" },
   { label: "Pay for leads / coins", mentr: "Never", others: "Yes" },
   { label: "Commission on sessions", mentr: "0%", others: "15–30%" },
-  { label: "Direct WhatsApp contact", mentr: "Free", others: "Gated" },
-  { label: "Requirements board", mentr: "Free", others: "N/A" },
+  { label: "See who asked", mentr: "Premium", others: "Per lead" },
+  { label: "Requirements board", mentr: "2/day Free", others: "N/A" },
 ] as const;
 
 const BOARD_REQS = [
@@ -145,16 +145,17 @@ function FacultyHero() {
               </span>
             </h1>
             <p className="mx-auto mt-4 max-w-md text-center text-base leading-relaxed text-pretty text-muted lg:mx-0 lg:text-left sm:text-[17px]">
-              List free from any country. Set your time zone, confirm demo
-              bookings, and pitch on the requirements board. No coins, no lead
-              packs, no commission.
+              List free from any country. Set your time zone, see parent
+              requests, and pitch on the requirements board. No coins, no lead
+              packs, no commission. Premium at ₹199/month lets you see who
+              asked and reply.
             </p>
             <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-muted lg:mx-0 lg:text-left">
               {GLOBAL_REACH_LINE}
             </p>
 
             <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-semibold text-ink/80 lg:justify-start">
-              {["Free to list", "No coins", "0% commission"].map((item) => (
+              {["Free to list", "2 pitches a day", "Premium to reply"].map((item) => (
                 <li key={item} className="inline-flex items-center gap-1.5">
                   <BadgeCheck className="h-4 w-4 shrink-0 text-sage" />
                   {item}
@@ -169,7 +170,7 @@ function FacultyHero() {
               >
                 <Button
                   size="lg"
-                  className="h-12 w-full gap-2 px-6 shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+                  className="h-12 w-full gap-2 px-6 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
                 >
                   <UserPlus className="h-4 w-4" />
                   Register free
@@ -180,7 +181,7 @@ function FacultyHero() {
                 <Button
                   size="lg"
                   variant="secondary"
-                  className="h-12 w-full gap-2 border-2 border-ink px-6 shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+                  className="h-12 w-full gap-2 border border-hairline px-6 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
                 >
                   <Megaphone className="h-4 w-4" />
                   Requirements board
@@ -201,11 +202,11 @@ function FacultyHero() {
           </div>
 
           <div className="min-w-0 w-full max-w-full">
-            <div className="overflow-hidden rounded-lg shadow-[3px_3px_0_0_#1c1a17]">
+            <div className="overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
               <BrowserFrame
                 url="mentr.in / faculty / onboarding"
                 headerClassName="bg-white"
-                className="border-2 border-ink shadow-none"
+                className="border border-hairline shadow-none"
               >
                 <div className="bg-cream p-4 sm:p-5">
                   <div className="mb-4 flex items-center justify-between gap-3">
@@ -224,7 +225,7 @@ function FacultyHero() {
                     <div
                       key={field.label}
                       className={cn(
-                        "mb-2 flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3",
+                        "mb-2 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3",
                         field.done
                           ? "border-ink/10 bg-white"
                           : "border-dashed border-ink/15 bg-white/70",
@@ -236,7 +237,7 @@ function FacultyHero() {
                             <Check className="h-3.5 w-3.5" />
                           </span>
                         ) : (
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink/15 text-[10px] font-bold text-muted">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hairline/15 text-[10px] font-bold text-muted">
                             4
                           </span>
                         )}
@@ -249,7 +250,7 @@ function FacultyHero() {
                       </span>
                     </div>
                   ))}
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-ink/10 bg-sage-wash px-3 py-2.5">
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-hairline/10 bg-sage-wash px-3 py-2.5">
                     <BadgeCheck className="h-4 w-4 shrink-0 text-sage" />
                     <p className="text-xs font-bold text-ink">
                       Goes live after verification — usually 24h
@@ -270,7 +271,7 @@ function DashboardMock({ step }: { step: number }) {
     <BrowserFrame
       url="mentr.in / dashboard"
       headerClassName="bg-white"
-      className="border-2 border-ink shadow-none"
+      className="border border-hairline shadow-none"
     >
       <div className="space-y-4 bg-cream p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
@@ -291,7 +292,7 @@ function DashboardMock({ step }: { step: number }) {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border-2 border-ink/10 bg-white px-2 py-3 text-center"
+              className="rounded-xl border border-hairline/10 bg-white px-2 py-3 text-center"
             >
               <p className="text-lg font-bold text-ink">{stat.value}</p>
               <p className="text-[10px] font-semibold text-muted">{stat.label}</p>
@@ -313,7 +314,7 @@ function DashboardMock({ step }: { step: number }) {
                 <div
                   key={slot.t}
                   className={cn(
-                    "flex items-center justify-between rounded-lg border-2 px-3 py-2 text-xs font-bold",
+                    "flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-bold",
                     slot.on
                       ? "border-sage/30 bg-sage-wash text-sage"
                       : "border-hairline bg-white text-muted line-through",
@@ -335,7 +336,7 @@ function DashboardMock({ step }: { step: number }) {
         ) : null}
 
         {step >= 2 ? (
-          <div className="rounded-xl border-2 border-ink/10 bg-white p-3">
+          <div className="rounded-xl border border-hairline/10 bg-white p-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-ink">New demo booking</p>
               <span className="rounded-md bg-coral-wash px-1.5 py-0.5 text-[9px] font-bold text-coral">
@@ -349,7 +350,7 @@ function DashboardMock({ step }: { step: number }) {
               <span className="flex-1 rounded-lg bg-sage py-2 text-center text-[10px] font-bold text-white">
                 Confirm
               </span>
-              <span className="flex-1 rounded-lg border-2 border-ink/10 py-2 text-center text-[10px] font-bold text-muted">
+              <span className="flex-1 rounded-lg border border-hairline/10 py-2 text-center text-[10px] font-bold text-muted">
                 Decline
               </span>
             </div>
@@ -357,7 +358,7 @@ function DashboardMock({ step }: { step: number }) {
         ) : null}
 
         {step >= 3 ? (
-          <div className="flex items-center gap-2 rounded-xl border-2 border-ink/10 bg-sage-wash px-3 py-2.5">
+          <div className="flex items-center gap-2 rounded-xl border border-hairline/10 bg-sage-wash px-3 py-2.5">
             <Wallet className="h-4 w-4 text-sage" />
             <p className="text-xs font-bold text-ink">
               You keep 100% — Mentr takes ₹0
@@ -393,7 +394,7 @@ function FacultyDashboardSection() {
                     type="button"
                     onClick={() => setStep(index)}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left transition",
+                      "flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition",
                       step === index
                         ? "border-ink/20 bg-cream"
                         : "border-ink/10 bg-white hover:border-ink/20",
@@ -425,7 +426,7 @@ function FacultyDashboardSection() {
               <FacultyActionLink href="/faculty/signup" className="block w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="h-12 w-full shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+                  className="h-12 w-full shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
                 >
                   <UserPlus className="h-4 w-4" />
                   Register as faculty
@@ -435,14 +436,14 @@ function FacultyDashboardSection() {
                 <Button
                   size="lg"
                   variant="secondary"
-                  className="h-12 w-full border-2 border-ink/10 sm:w-auto"
+                  className="h-12 w-full border border-hairline/10 sm:w-auto"
                 >
                   Faculty login
                 </Button>
               </FacultyActionLink>
             </div>
           </div>
-          <div className="overflow-hidden rounded-lg shadow-[3px_3px_0_0_#1c1a17]">
+          <div className="overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
             <DashboardMock step={step} />
           </div>
         </div>
@@ -466,7 +467,7 @@ function FacultySwitchSection() {
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           Compare Mentr with UrbanPro, tuition agencies, and WhatsApp groups.
-          Listing and contact stay free.
+          Listing stays free. Premium is how you see who asked.
         </p>
 
         <div className="mt-6 grid gap-2 sm:grid-cols-3">
@@ -476,7 +477,7 @@ function FacultySwitchSection() {
               type="button"
               onClick={() => setActive(tab.id)}
               className={cn(
-                "rounded-xl border-2 px-4 py-3 text-left transition",
+                "rounded-xl border px-4 py-3 text-left transition",
                 active === tab.id
                   ? "border-ink/20 bg-white"
                   : "border-ink/10 bg-cream hover:border-ink/20",
@@ -488,7 +489,7 @@ function FacultySwitchSection() {
           ))}
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-2xl border-2 border-ink/10 bg-white lg:grid lg:grid-cols-2">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-hairline/10 bg-white lg:grid lg:grid-cols-2">
           <div className="bg-lavender/50 p-5 sm:p-7">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
               {current.label} → Mentr
@@ -502,7 +503,7 @@ function FacultySwitchSection() {
             </p>
             <FacultyActionLink
               href="/faculty/signup"
-              className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+              className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] hover:bg-coral-dark"
             >
               Register free
               <ArrowRight className="h-4 w-4" />
@@ -531,11 +532,11 @@ function RequirementsBoardSection() {
     <section className="border-b border-hairline bg-white">
       <div className="mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:px-8">
         <div className="order-2 lg:order-1">
-          <div className="overflow-hidden rounded-lg shadow-[3px_3px_0_0_#1c1a17]">
+          <div className="overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
             <BrowserFrame
               url="mentr.in / board"
               headerClassName="bg-white"
-              className="border-2 border-ink shadow-none"
+              className="border border-hairline shadow-none"
             >
               <div className="bg-cream p-4 sm:p-5">
                 <div className="mb-4 flex items-center justify-between gap-3">
@@ -549,7 +550,7 @@ function RequirementsBoardSection() {
                   {BOARD_REQS.map((req) => (
                     <div
                       key={req.title}
-                      className="flex items-center justify-between gap-3 rounded-xl border-2 border-ink/10 bg-white px-3.5 py-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-hairline/10 bg-white px-3.5 py-3"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-ink">
@@ -602,7 +603,7 @@ function RequirementsBoardSection() {
           <FacultyActionLink href="/board" className="mt-6 inline-block w-full sm:w-auto">
             <Button
               size="lg"
-              className="h-12 w-full shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+              className="h-12 w-full shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
             >
               <Megaphone className="h-4 w-4" />
               View requirements board
@@ -624,12 +625,14 @@ function ZeroFeesSection() {
             Zero fees. Keep every rupee.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            List free, get contacted free, and keep 100% of your tuition fees.
+            List free, pitch 2 times a day, and keep 100% of your tuition fees.
             Mentr connects parents and tutors. It does not take a cut.
           </p>
-          <p className="mt-4 rounded-xl border-2 border-ink/10 bg-white px-4 py-3 text-sm text-muted">
+          <p className="mt-4 rounded-xl border border-hairline/10 bg-white px-4 py-3 text-sm text-muted">
             <strong className="text-ink">How we make money:</strong> Optional
-            profile boosts later. Contact always stays free.
+            tutor Premium at ₹199/month. A parent can still send a request on
+            Free, but it stays locked. Premium shows the name and number so you
+            can reply.
           </p>
           <FacultyActionLink
             href="/faculty/signup"
@@ -637,14 +640,14 @@ function ZeroFeesSection() {
           >
             <Button
               size="lg"
-              className="h-12 w-full shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+              className="h-12 w-full shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
             >
               Register free
             </Button>
           </FacultyActionLink>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border-2 border-ink/10 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-hairline/10 bg-white">
           <div className="grid grid-cols-3 border-b border-hairline bg-cream text-center text-[11px] font-bold">
             <div className="px-2 py-3 text-muted">Feature</div>
             <div className="border-x border-hairline px-2 py-3 text-coral">
@@ -688,7 +691,7 @@ function FacultyTestimonials() {
           {items.map((item, index) => (
             <article
               key={index}
-              className="flex flex-col rounded-2xl border-2 border-ink/10 bg-cream/50 p-5 sm:p-6"
+              className="flex flex-col rounded-2xl border border-hairline/10 bg-cream/50 p-5 sm:p-6"
             >
               <p className="flex-1 text-sm leading-relaxed text-ink sm:text-base">
                 &ldquo;{item.quote}&rdquo;
@@ -726,9 +729,9 @@ export function FacultyLanding() {
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
             Mentr is a free listing for tutors and mentors, local or online, in
             any country. Register, complete your profile, pass verification, then
-            receive demo bookings and pitch on the requirements board. There are
-            no coins, no lead fees, and no commission. You keep 100% of what
-            parents pay you.
+            receive demo requests and pitch 2 times a day. On Free the request
+            stays locked. Premium at ₹199/month shows the parent so you can
+            reply. You keep 100% of what parents pay you.
           </p>
         </div>
       </section>
@@ -775,7 +778,7 @@ export function FacultyLanding() {
             <FacultyActionLink href="/faculty/signup" className="block w-full sm:w-auto">
               <Button
                 size="lg"
-                className="h-12 w-full gap-2 shadow-[3px_3px_0_0_#1c1a17] sm:w-auto"
+                className="h-12 w-full gap-2 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto"
               >
                 Register free
                 <ArrowRight className="h-4 w-4" />
@@ -806,7 +809,7 @@ export function FacultyLanding() {
               .
             </p>
           </div>
-          <div className="divide-y divide-hairline rounded-2xl border-2 border-ink/10 bg-cream/40">
+          <div className="divide-y divide-hairline rounded-2xl border border-hairline/10 bg-cream/40">
             {FACULTY_PAGE_FAQS.map((item) => (
               <details key={item.question} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[15px] font-bold text-ink sm:px-5 [&::-webkit-details-marker]:hidden">

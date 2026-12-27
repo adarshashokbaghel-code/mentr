@@ -94,7 +94,7 @@ export function FacultyAuthShell({
             {isParent ? (
               <>
                 Find the right teacher.{" "}
-                <span className="text-coral">Contact free on WhatsApp.</span>
+                <span className="text-coral">Search and book for free.</span>
               </>
             ) : (
               <>

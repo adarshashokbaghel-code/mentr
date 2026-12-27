@@ -7,11 +7,11 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
   "book-a-demo-class-with-a-tutor-india": {
     slug: "book-a-demo-class-with-a-tutor-india",
     publishedAt: "2026-10-06",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-27",
     readTimeMinutes: 9,
     author: "Mentr Editorial Team",
     intro:
-      "To book a demo class with a tutor in India, pick a verified profile, send the subject, class, board, and a time that works, and wait for that tutor to confirm. On Mentr the form is for an online demo. The tutor sees your name and phone as soon as you send it, and you can follow Waiting, Accepted, or Declined on your parent dashboard. You do not pay Mentr to book, and you do not agree a monthly fee until you have actually spoken.",
+      "To book a demo class with a tutor in India, pick a verified profile, send the subject, class, board, and a time that works, and wait for that tutor to confirm. On Mentr the form is for an online demo. A Premium tutor can see your name and phone so they can reply. A Free tutor sees that a request arrived, without your name or number. You can follow Waiting, Accepted, or Declined on your parent dashboard. You do not pay Mentr to book, and you do not agree a monthly fee until you have actually spoken.",
     sections: [
       {
         heading: "What parents usually mean by a demo class",
@@ -62,12 +62,12 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
               "Open a tutor who teaches that level. Check the board, the languages, and the indicative hourly rate on the card.",
               "Tap Book a demo. If you are not logged in as a parent, create a free parent account and come back to the same profile.",
               "Fill subject, class, board, date, and time. Add a note if you want them to cover a specific chapter.",
-              "Read the line that says your phone number will be visible to this tutor, then send.",
+              "Read the line about when this tutor can see your phone number, then send.",
             ],
           },
           {
             type: "paragraph",
-            text: "That last line is deliberate. The tutor needs a number to confirm the slot. It goes to that tutor only, at the moment you send the form. It is not posted on a public board, and it is not sold as a lead.",
+            text: "That last line is deliberate. Mentr stores the request for that tutor only. A Premium tutor can see your name and number so they can confirm the slot. A Free tutor sees that a request arrived, without your name or phone, until they upgrade. It is not posted on a public board, and it is not sold as a lead.",
           },
           {
             type: "cta",
@@ -83,7 +83,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "The tutor gets an email with your name, phone, subject, class, the time you picked, and your note. The same request appears in their Mentr inbox labelled Demo request. They can accept, decline, or reply with a note, and they can message you on WhatsApp to fix the exact link and timing.",
+            text: "The tutor gets an email and a dashboard request with the subject, class, time, and note. If they have Premium, the email and inbox also show your name and phone, and they can accept and reply on WhatsApp. If they are on Free, the request stays locked: they see that someone asked, not who.",
           },
           {
             type: "paragraph",
@@ -97,7 +97,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
               [
                 "Book a demo",
                 "You have a tutor in mind and want one online class",
-                "Your name, phone, subject, class, and time, immediately",
+                "Subject, class, and time. Name and phone if that tutor has Premium",
               ],
               [
                 "Connect",
@@ -157,7 +157,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
       {
         question: "How do I book a demo class with a tutor online?",
         answer:
-          "Search for a tutor on Mentr, open their profile, and tap Book a demo. Enter the subject, class, board, date, and time, plus a note if you want. The tutor receives your name and phone and can confirm the online session.",
+          "Search for a tutor on Mentr, open their profile, and tap Book a demo. Enter the subject, class, board, date, and time, plus a note if you want. A Premium tutor can see your name and phone and confirm. A Free tutor sees that a request arrived, without your name or number.",
       },
       {
         question: "Is booking a tutor demo free?",
@@ -167,7 +167,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
       {
         question: "Will the tutor see my phone number if I book a demo?",
         answer:
-          "Yes. The form tells you this before you send. That tutor sees your number immediately so they can confirm the slot. It is not shown to every tutor on the site.",
+          "Only if that tutor has Premium. The form tells you this before you send. A Free tutor sees that a request arrived, without your name or number. It is not shown to every tutor on the site.",
       },
       {
         question: "Can I book a home demo through the same form?",
@@ -182,7 +182,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
       {
         question: "How is Book a demo different from Connect?",
         answer:
-          "Book a demo asks for a specific online class and shares your number with that tutor at once. Connect sends a message and unlocks the tutor’s WhatsApp only after they accept.",
+          "Book a demo asks for a specific time. The tutor receives the class and time. Track the reply on your parent dashboard. Connect is a message; the tutor’s WhatsApp appears after they accept.",
       },
     ],
     relatedLinks: [
@@ -206,11 +206,11 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
   "book-a-mentor-for-your-child": {
     slug: "book-a-mentor-for-your-child",
     publishedAt: "2026-10-06",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-27",
     readTimeMinutes: 9,
     author: "Mentr Editorial Team",
     intro:
-      "To book a mentor for your child, decide whether you need someone to teach one subject or someone to steady the whole term, then book one online demo with a clear chapter and a clear time. A mentor is not a more expensive word for a tutor. Use it when your child needs a plan, not only a solved exercise. On Mentr you book that first session from the mentor’s profile. They get your number and the note you wrote, and you track the reply under Demos.",
+      "To book a mentor for your child, decide whether you need someone to teach one subject or someone to steady the whole term, then book one online demo with a clear chapter and a clear time. A mentor is not a more expensive word for a tutor. Use it when your child needs a plan, not only a solved exercise. On Mentr you book that first session from the mentor’s profile. A Premium mentor can see your number and the note you wrote. A Free mentor sees that a request arrived. You track the reply under Demos.",
     sections: [
       {
         heading: "Tutor or mentor: pick the word that matches the problem",
@@ -256,7 +256,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Search, open a profile that lists the class and the board, and tap Book a demo. The session is online. You will be told that your phone number is shared with this mentor when you send the form. They get an email and an inbox request with your subject, time, and note. You see Waiting until they accept or decline.",
+            text: "Search, open a profile that lists the class and the board, and tap Book a demo. The session is online. You will be told when this mentor can see your phone number. A Premium mentor sees your name and phone and can reply. A Free mentor sees that a request arrived, without your name or number. You see Waiting until they accept or decline.",
           },
           {
             type: "list",
@@ -333,7 +333,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
       {
         question: "How do I book a mentor for my child?",
         answer:
-          "Search mentors who teach your child’s class and board, open a profile, and book an online demo. Add the subject, a time, and a note with the chapter that is weak. The mentor receives your phone number and can confirm.",
+          "Search mentors who teach your child’s class and board, open a profile, and book an online demo. Add the subject, a time, and a note with the chapter that is weak. A Premium mentor can see your phone number and confirm. A Free mentor sees that a request arrived, without your name or number.",
       },
       {
         question: "What is the difference between a tutor and a mentor?",
@@ -348,7 +348,7 @@ export const DEMO_BOOKING_OCT2026: Record<string, ArticleContent> = {
       {
         question: "Does the mentor get my number when I book?",
         answer:
-          "Yes. Booking a demo shares your number with that mentor so they can confirm the time. It is not shared with every mentor on the site. If you post a requirement instead, your number stays private until you accept a pitch.",
+          "The tutor you chose receives the request, with class and time. Your number is not shown to every mentor on the site. Track the reply from your parent dashboard. If you post a requirement instead, your name stays hidden until you accept a pitch.",
       },
       {
         question: "How many demo sessions should I book?",

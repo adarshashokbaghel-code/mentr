@@ -15,9 +15,6 @@ export const SITE_BRAND = "Mentr by Paprly";
 export const PARENT_COMPANY_NAME = "Paprly";
 export const PARENT_COMPANY_URL = "https://www.paprly.in";
 
-export const GITHUB_REPO_URL =
-  "https://github.com/adarshashokbaghel-code/mentr";
-
 export const LINKEDIN_URL =
   "https://www.linkedin.com/company/mentrbypaprly/";
 
@@ -25,14 +22,14 @@ export const LINKEDIN_URL =
 export const LAUNCH_HUB_CITY = "Bengaluru";
 
 export const SITE_TAGLINE =
-  "Find tutors & mentors near you or online — 100% free";
+  "Find verified tutors and mentors near you or online";
 
 export const SITE_DESCRIPTION =
-  "Find verified tutors and mentors free on Mentr. Built for parents and adult students: search by subject, book a demo, or post a need. Free guides, Learn Python, and Loop. No fees, no commission.";
+  "Find verified tutors and mentors on Mentr. Parents search, book a demo, or post a need for free. Tutors list free. Premium is ₹199/month to see who asked and reply. Learn Python and Loop are free.";
 
 /** One sentence for landing subcopy. */
 export const GLOBAL_REACH_LINE =
-  "Search verified tutors by subject or post what you need. Free for parents and teachers.";
+  "Search verified tutors by subject or post what you need. Parents never pay. Tutors list free.";
 
 export const SITE_KEYWORDS = [
   "Mentr by Paprly",
@@ -42,7 +39,7 @@ export const SITE_KEYWORDS = [
   "find a mentor online in india",
   "best free platform to find mentors",
   "best free platform to find tutors",
-  "100% free tutoring platform",
+  "parents never pay tutoring platform",
   "free tutor finder",
   "history tutors bangalore",
   "maths tutors bengaluru",
@@ -63,11 +60,9 @@ export const SITE_KEYWORDS = [
   "find mentors near me",
   "online tutor jobs",
   "Paprly",
-  "Mentr open source",
-  "open source tutoring platform",
-  "free open source mentor finder",
-  "MIT licensed tutor platform",
-  "contribute to Mentr",
+  "Mentr Premium ₹199",
+  "tutor finder India",
+  "verified tutors Bengaluru",
 ];
 
 /**

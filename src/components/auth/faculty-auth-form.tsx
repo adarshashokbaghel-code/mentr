@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type Step = "email" | "otp";
 
 const field =
-  "mt-1.5 h-11 w-full rounded-md border border-[#e5e2dc] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-[#a39e96] focus:border-ink";
+  "mt-1.5 h-11 w-full rounded-lg border border-hairline bg-white px-3 text-[15px] text-ink outline-none placeholder:text-muted focus:border-coral focus:ring-2 focus:ring-coral/20";
 
 interface FacultyAuthFormProps {
   className?: string;
@@ -203,8 +203,8 @@ export function FacultyAuthForm({
     step === "email"
       ? mode === "signup"
         ? role === "parent"
-          ? "Find trusted tutors near you. Contact free on WhatsApp."
-          : "List worldwide. Parents reach you on WhatsApp."
+          ? "Find trusted tutors near you. Search and book a demo for free."
+          : "List free. Pitch 2 times a day. Premium shows who asked so you can reply."
         : null
       : `Sent to ${email}`;
 

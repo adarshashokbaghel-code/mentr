@@ -546,7 +546,7 @@ export function SearchHeader({
           {/* Premium / Regular toggle — centered */}
           <div className="mb-1.5 flex justify-center sm:mb-2.5">
             <div
-              className="inline-flex w-full max-w-[280px] items-center rounded-lg border-2 border-ink bg-white p-0.5 shadow-[2px_2px_0_0_#1a231c] sm:max-w-[300px]"
+              className="inline-flex w-full max-w-[280px] items-center rounded-lg border border-hairline bg-white p-0.5 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:max-w-[300px]"
               role="group"
               aria-label="Mentor tier"
             >

@@ -83,7 +83,7 @@ function PremiumBadgeChip({
     <span
       className={cn(
         "inline-flex items-center rounded font-bold uppercase tracking-wide",
-        "border border-ink/15 bg-gradient-to-r from-butter to-[#ffe08a] text-ink shadow-[1px_1px_0_0_rgba(26,35,28,0.15)]",
+        "border border-ink/15 bg-gradient-to-r from-butter to-[#ffe08a] text-ink shadow-[0_8px_24px_rgba(26,35,28,0.06)]",
         sizeCls[size],
         className,
       )}
@@ -165,7 +165,7 @@ export function PremiumMentorBadge({
           side="top"
           sideOffset={8}
           className={cn(
-            "z-[80] w-[min(18.5rem,calc(100vw-1.5rem))] rounded-xl border-2 border-ink/10 bg-white p-3 text-left text-ink shadow-[0_12px_32px_rgba(28,26,23,0.14)]",
+            "z-[80] w-[min(18.5rem,calc(100vw-1.5rem))] rounded-xl border border-hairline/10 bg-white p-3 text-left text-ink shadow-[0_12px_32px_rgba(28,26,23,0.14)]",
             "animate-in fade-in-0 zoom-in-95",
             "[&>svg]:hidden",
           )}

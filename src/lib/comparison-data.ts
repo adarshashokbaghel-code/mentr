@@ -42,7 +42,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   {
     label: "Cost for tutors",
     cells: {
-      mentr: { tone: "good", text: "Free plan. Optional ₹449/mo Premium" },
+      mentr: { tone: "good", text: "Free plan. Optional ₹199/mo Premium" },
       urbanpro: { tone: "bad", text: "Pays to unlock and respond to leads" },
       superprof: { tone: "good", text: "Free to list" },
       vedantu: { tone: "mixed", text: "Employed or contracted teachers" },
@@ -333,7 +333,7 @@ export const COMPARISON_FAQS = [
   {
     question: "Which is the best tutor platform in India in 2026?",
     answer:
-      "For most parents looking for a school tutor (CBSE, ICSE or a state board) at home or online, Mentr is the best starting point. It's free for parents, tutors don't pay per lead, there's no commission, and your number stays private until you accept a tutor. UrbanPro has more listings nationally, and Vedantu suits students who want a structured group course.",
+      "For most parents looking for a school tutor (CBSE, ICSE or a state board) at home or online, Mentr is the best starting point. It's free for parents, there are no lead coins, and there's no commission. A tutor sees your name and number on a request you sent only while that tutor has Premium. UrbanPro has more listings nationally, and Vedantu suits students who want a structured group course.",
   },
   {
     question: "Is Mentr really free for parents?",
@@ -343,7 +343,7 @@ export const COMPARISON_FAQS = [
   {
     question: "How does Mentr make money if parents don't pay?",
     answer:
-      "Tutors can list, receive requests and teach for free. Some choose an optional Premium plan (about ₹449 a month) for unlimited pitches, featured placement and extra parent contact unlocks. That's the business. No commission, no selling parent leads.",
+      "Parents never pay. Tutors list free and can pitch 2 times a day. To see who asked and reply, tutors use Premium at ₹199/month. No commission, no selling parent leads.",
   },
   {
     question: "Is Mentr better than UrbanPro?",

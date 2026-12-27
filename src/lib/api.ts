@@ -307,8 +307,10 @@ export const profileApi = {
 
 /* ------------------------------ premium mentor (Razorpay) ------------------------------ */
 
+export type PremiumPlanMonths = 1 | 3 | 12;
+
 export type PremiumPlanOption = {
-  months: 2 | 3 | 4;
+  months: PremiumPlanMonths;
   label: string;
   listInr: number;
   payInr: number;
@@ -408,7 +410,7 @@ export const premiumMentorApi = {
     ),
 
   createOrder: (
-    months: 2 | 3 | 4,
+    months: PremiumPlanMonths,
     opts?: {
       acceptedLegal?: boolean;
       legalVersion?: string;
@@ -447,7 +449,7 @@ export const premiumMentorApi = {
 
   validateCoupon: (body: {
     code: string;
-    months: 2 | 3 | 4;
+    months: PremiumPlanMonths;
     currency: PremiumCurrency;
   }) =>
     request<{ coupon: PremiumCouponQuote }>("/premium-mentor/coupon/validate", {
@@ -627,6 +629,7 @@ export interface ParentConnection {
 /** A request as the teacher sees it */
 export interface ConnectionRequest {
   id: string;
+  contactLocked?: boolean;
   parentName: string;
   parentArea: string | null;
   message: string;
@@ -702,6 +705,8 @@ export interface TutorDemoRequest extends DemoLifecycle {
   /** The parent's post this demo was booked from */
   fromPost?: DemoPostContext | null;
   id: string;
+  /** True when the tutor must buy Premium before seeing who asked */
+  contactLocked?: boolean;
   parentName: string;
   parentPhone: string;
   parentEmail: string;
@@ -895,6 +900,8 @@ export interface BoardRequirement {
   postedAt: string;
   expiresAt: string;
   myInterestStatus: ConnectionStatus | null;
+  /** Free tutors see 3 posts clearly; extra posts stay locked. */
+  locked?: boolean;
 }
 
 export interface NewRequirement {
@@ -947,10 +954,12 @@ export interface TutorPitch {
   message: string;
   sentAt: string;
   respondedAt: string | null;
-  /** Only revealed once the parent accepts */
+  /** Only revealed once the parent accepts and the tutor has Premium */
   parentName: string | null;
-  /** Parent's wa.me-ready number — acceptance is mutual consent */
+  /** Parent's wa.me-ready number — Premium after the parent accepts */
   parentPhone: string | null;
+  /** True when the parent accepted but Premium is required to see contact */
+  contactLocked?: boolean;
   parentArea: string | null;
   requirement: {
     subject: string;

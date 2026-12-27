@@ -47,13 +47,13 @@ const COPY: Record<
   },
   "live-free": {
     title: "You're live on Free",
-    body: "Parents can find you now. Pitch up to 3 times a day — upgrade to Premium anytime for unlimited reach.",
+    body: "Parents can find you. You can pitch 2 posts a day. If someone books, the request stays locked. Premium unlocks the name and number so you can reply.",
     primary: "Go to dashboard",
     secondary: "Browse requirements",
   },
   "live-premium": {
     title: "Premium is active",
-    body: "You're live with unlimited pitches, parent unlocks, and featured placement. Time to win students.",
+    body: "You're live on Premium. Open a parent request to see the name and number, then accept, call, or WhatsApp. Pitches are unlimited while Premium is on.",
     primary: "Open dashboard",
     secondary: "Browse requirements",
   },

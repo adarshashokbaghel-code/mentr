@@ -84,7 +84,7 @@ export function coreSitemapEntries(): MetadataRoute.Sitemap {
     ),
     ...BLOG_POSTS.map((p) => entry(`/blog/${p.slug}`, 0.7, "monthly")),
     entry("/about", 0.7, "monthly"),
-    entry("/open-source", 0.9, "weekly"),
+    entry("/open-source", 0.6, "monthly"),
     entry("/editorial-policy", 0.6, "monthly"),
     entry("/safety", 0.7, "monthly"),
     entry("/contact", 0.7, "monthly"),

@@ -377,8 +377,8 @@ function BookDemoModal({
               {formatDemoDate(preferredDate)} · {timeLabel(preferredTime)}
             </p>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-muted">
-              {firstName} can see your name and phone number now. Track the
-              request under Demos on your dashboard.
+              Request sent. The tutor will reply here. Track the request
+              under Demos on your dashboard.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Link
@@ -424,7 +424,9 @@ function BookDemoModal({
                 {visiblePhone ? (
                   <span className="font-semibold"> {visiblePhone}</span>
                 ) : null}{" "}
-                will be visible to {firstName} as soon as you send this.
+                goes to {firstName} with this request. A Premium tutor can see
+                your name and number and reply. On Free they see that a request
+                arrived, without your name or phone.
               </p>
             </div>
 

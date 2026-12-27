@@ -7,10 +7,13 @@ import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 import type { Metadata } from "next";
 
+const TITLE = "How Mentr Works — Connect Parents and Tutors";
+const DESCRIPTION =
+  "See how Mentr connects parents and verified tutors: search locally or online, book a demo, or post a requirement and get pitches. Parents never pay. Tutors list free.";
+
 export const metadata: Metadata = {
-  title: "How Mentr Works — Connect Parents and Tutors",
-  description:
-    "See how Mentr connects parents and verified tutors: search locally or online, book a demo, or post a requirement and get pitches. Free for both sides.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "how Mentr works",
     "find a tutor free",
@@ -20,6 +23,17 @@ export const metadata: Metadata = {
     "Mentr app",
   ],
   alternates: { canonical: "/how-it-works" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: absoluteUrl("/how-it-works"),
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default function HowItWorksPage() {
@@ -36,7 +50,7 @@ export default function HowItWorksPage() {
             "@type": "WebPage",
             name: "How Mentr works",
             description:
-              "Search verified tutors, book a demo, or post what your child needs. Free for parents and tutors.",
+              "Search verified tutors, book a demo, or post what your child needs. Parents never pay. Tutors list free.",
             url: absoluteUrl("/how-it-works"),
             keywords:
               "how Mentr works, find a tutor free, book a tutor demo, Mentr app",

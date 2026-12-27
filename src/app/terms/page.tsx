@@ -7,8 +7,21 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of service",
   description:
-    "Rules for using Mentr as a parent, student, or mentor — including contact sharing, Premium parent directory, and acceptable use.",
+    "Rules for using Mentr as a parent, student, or mentor — including Free vs Premium contact sharing, inbound requests, the Premium directory, and acceptable use.",
   alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "Terms of service",
+    description:
+      "Rules for using Mentr as a parent, student, or mentor, including Free vs Premium contact sharing.",
+    url: "/terms",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms of service",
+    description:
+      "Rules for using Mentr as a parent, student, or mentor, including Free vs Premium contact sharing.",
+  },
 };
 
 const sections = [
@@ -43,7 +56,7 @@ const sections = [
     body: [
       "If you register as a parent (including student/guardian parent accounts), you authorise Mentr to use your profile data — name, location fields, email, and phone — to operate the platform and to help mentors reach you about tutoring or mentoring, as described in the Privacy policy.",
       "That includes appearing in search-related flows, connection/pitch flows, and the Premium parent directory available to mentors with an active Premium subscription, subject to reveal limits and masking rules.",
-      "You understand Premium mentors may unlock your phone and email under product rules (daily caps and time-limited unlock). You agree that this is a legitimate use of your contact details for tutoring or mentoring outreach, not a sale of your data to third-party data brokers.",
+      "You understand a tutor you request can see your name and number only while that tutor has active Premium. You also understand Premium mentors may unlock directory contacts under product rules (daily caps and time-limited unlock). You agree that this is a legitimate use of your contact details for tutoring or mentoring outreach, not a sale of your data to third-party data brokers.",
       "Mentors must use contacts only to offer or arrange tutoring or mentoring. Spam, harassment, or resale of contacts is forbidden and may result in account suspension.",
     ],
   },
@@ -58,22 +71,25 @@ const sections = [
   {
     title: "When contact details may be shared",
     body: [
-      "Standard connect / pitch: full phone/WhatsApp between parent and mentor only after the required acceptance (mentor accepts request, or parent accepts pitch), unless a Premium reveal applies as described next.",
-      "Premium directory and requirements board: contact stays masked until a Premium mentor uses a reveal — either in the parent directory or with Reveal parent on a requirements-board post. Both actions share one daily reveal cap (currently 5 parent contacts per day, IST). They are not separate limits. Phone/email then show for the unlock window in the product UI and Privacy policy, then lock again per those rules.",
-      "Guest requirement forms: shared with mentors you select and with Mentr operators for delivery.",
+      "Parents never pay. A parent request still reaches the tutor.",
+      "Inbound requests: a Free tutor sees that a request arrived. The request stays locked: the tutor does not see the parent’s name, phone, email, WhatsApp, or notes, and cannot accept, call, or WhatsApp that parent until Premium is active. Decline is also blocked while the inbound request is locked, except as the product UI later allows.",
+      "After Premium is active, the tutor can see the inbound parent and reply. That inbound contact stays visible while Premium remains active. It does not use the daily directory reveal cap.",
+      "Premium directory and outbound requirements-board reveals: contact stays masked until a Premium mentor uses a reveal — either in the parent directory or with Reveal parent on a requirements-board post. Both actions share one daily reveal cap (currently 5 parent contacts per day, IST). They are not separate limits. Phone/email then show for the unlock window in the product UI and Privacy policy, then lock again per those rules.",
+      "Guest requirement forms: shared with mentors you select and with Mentr operators for delivery, subject to the same inbound Premium rule for parent identity.",
       "No scraping, harvesting, or republishing of profiles or contacts from Mentr.",
     ],
   },
   {
     title: "Premium for mentors — clear rules",
     body: [
-      "Free plan: list, appear in search, and receive demo bookings (fair-use limits may apply, e.g. daily pitch caps).",
-      "What Premium is: an optional paid upgrade so serious, verified mentors can use extra connectivity tools — mainly a parent/enquiry directory and limited daily contact reveals.",
-      "Why it exists: to filter for mentors who invest in outreach tools. It is not a placement agency, staffing service, or “guaranteed students” product.",
-      "What you get: access to those tools as described when you pay (directory browsing + reveal quota / unlock behaviour shown in the product).",
+      "Free plan: list, appear in search, receive demo bookings as locked requests, and pitch up to 2 parent posts a day. Free tutors can see that a parent asked. They cannot see who asked, and they cannot accept or reply until Premium.",
+      "What Premium is: an optional prepaid tutor plan. Current prices are ₹199 for 1 month, ₹499 for 3 months, and ₹1,499 for 12 months, in INR. Premium lets the tutor see inbound parent identity and reply, pitch without the daily cap, and use the parent directory and the other Premium perks listed at checkout.",
+      "Payment: Razorpay. The displayed price is the amount charged. Mentr does not add GST on top. Premium is prepaid and does not auto-renew. Access runs until the expiry recorded after payment.",
+      "Existing paid Premium: if you already paid, your current Premium stays active until the expiry already on your account. We do not claw back remaining paid days. After expiry, the current prices and inbound rules apply.",
+      "Why it exists: the parent who already asked is the highest-intent contact. Premium is how a tutor pays to see and answer that parent. It is not a placement agency, staffing service, or “guaranteed students” product.",
       "What you do not get: any guarantee of replies, trials, hires, fees, rankings, or income. Conversion is entirely between you and the parent.",
       "No results guarantee (plain language): if parents do not reply or hire you, that alone does not mean Premium failed to deliver — tools access is what was sold, not hiring outcomes.",
-      "Quotas, unlock windows, and who appears in the list may change with notice. Payments via Razorpay; tax/invoice as on the pricing page at purchase.",
+      "Quotas, unlock windows, and who appears in the directory may change with notice. Tax/invoice treatment is as stated on the pricing page at purchase.",
       "Conduct: introduce yourself politely, confirm interest, do not claim Mentr employs you or guarantees a hire. Spam/harassment/resale of contacts = suspension.",
       "Refunds: only as stated on the pricing page and payment-provider rules at purchase. Fewer hires than you hoped is not, by itself, grounds for a mandatory refund if the connectivity tools were provided as described.",
     ],
@@ -81,8 +97,8 @@ const sections = [
   {
     title: "Free use & fair limits",
     body: [
-      "Core discovery and connections are free — no platform commission on private tutoring fees.",
-      "We apply fair-use and anti-abuse limits. Bypassing limits, creating fake accounts, or manipulating verification may lead to suspension.",
+      "Parents use search, posting, and demo booking for free. Tutors may list for free. There is no platform commission on private tutoring fees.",
+      "Free tutors have a daily pitch cap. Inbound parent identity stays behind Premium. We apply fair-use and anti-abuse limits. Bypassing limits, creating fake accounts, or manipulating verification may lead to suspension.",
     ],
   },
   {
@@ -123,7 +139,7 @@ const sections = [
       "Mentr is provided “as is”. To the fullest extent permitted by law, we are not liable for disputes, payments, injuries, or outcomes between users — including failure to obtain students, clients, or income after using Premium or any other feature.",
       "We may suspend or terminate accounts that violate these Terms.",
       "We may update these Terms by posting a new version on this page. Material updates will change the “Last updated” date. Continued use after an update constitutes acceptance where allowed by law.",
-      `Last substantive update: ${LEGAL_LAST_UPDATED_LABEL} — Reveal parent on the requirements board shares the Premium daily contact-reveal cap.`,
+      `Last substantive update: ${LEGAL_LAST_UPDATED_LABEL} — inbound parent contact requires active Premium. Free tutors see locked requests. Paid Premium already in force remains until its recorded expiry.`,
     ],
   },
 ];
@@ -144,10 +160,11 @@ export default function TermsPage() {
             Last updated: {LEGAL_LAST_UPDATED_LABEL}
           </p>
           <p className="mt-5 text-base leading-relaxed text-muted">
-            Short version: Mentr connects parents/students with mentors;
-            tutoring deals stay between you; Premium is connectivity for serious
-            mentors with no hire guarantee; contact sharing follows acceptance
-            and reveal rules; abuse gets you removed. Details below — also read
+            Short version: parents never pay; tutors may list free; a Free tutor
+            sees a locked inbound request without the parent’s name or number;
+            Premium unlocks that contact so the tutor can reply; outbound
+            directory reveals follow their own daily cap; Premium has no hire
+            guarantee; abuse gets you removed. Details below — also read
             the{" "}
             <Link
               href="/privacy"

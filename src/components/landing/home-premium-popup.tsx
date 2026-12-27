@@ -55,21 +55,49 @@ function primarySubject(teacher: Teacher): string {
   );
 }
 
-async function loadPremiumMentors(): Promise<Teacher[]> {
+function uniqueTeachers(list: Teacher[]): Teacher[] {
+  const seen = new Set<string>();
+  const out: Teacher[] = [];
+  for (const teacher of list) {
+    if (!teacher?.id || seen.has(teacher.id)) continue;
+    seen.add(teacher.id);
+    out.push(teacher);
+  }
+  return out;
+}
+
+function premiumFirst(list: Teacher[]): Teacher[] {
+  const unique = uniqueTeachers(list);
+  return [
+    ...unique.filter((t) => t.premium),
+    ...unique.filter((t) => !t.premium),
+  ];
+}
+
+async function fetchTeacherList(url: string): Promise<Teacher[]> {
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const data = (await res.json()) as { teachers?: Teacher[] };
+  return Array.isArray(data.teachers) ? data.teachers : [];
+}
+
+async function loadReadyMentors(): Promise<Teacher[]> {
+  const merged: Teacher[] = [];
   try {
-    const featuredRes = await fetch("/api/teachers/featured");
-    if (featuredRes.ok) {
-      const data = (await featuredRes.json()) as { teachers?: Teacher[] };
-      const curated = Array.isArray(data.teachers) ? data.teachers : [];
-      const premium = curated.filter((t) => t.premium);
-      if (premium.length > 0) return premium.slice(0, MENTOR_LIMIT);
-      if (curated.length > 0) return curated.slice(0, MENTOR_LIMIT);
-    }
+    merged.push(...(await fetchTeacherList("/api/teachers/featured")));
   } catch {
-    /* featured list is enough */
+    /* public list can still fill the strip */
   }
 
-  return [];
+  if (uniqueTeachers(merged).length < MENTOR_LIMIT) {
+    try {
+      merged.push(...(await fetchTeacherList("/api/teachers/public")));
+    } catch {
+      /* featured list is enough */
+    }
+  }
+
+  return premiumFirst(merged).slice(0, MENTOR_LIMIT);
 }
 
 function MentorScrollCard({ teacher }: { teacher: Teacher }) {
@@ -78,8 +106,11 @@ function MentorScrollCard({ teacher }: { teacher: Teacher }) {
   const rate = formatHourlyRate(teacher.hourlyRate);
 
   return (
-    <div className="home-premium-mentor-card group relative h-[132px] w-[118px] shrink-0 sm:h-[180px] sm:w-[158px]">
-      <div className="home-premium-mentor-card-inner absolute inset-0 flex flex-col overflow-hidden rounded-lg border border-white/25 bg-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.28)] backdrop-blur-md">
+    <Link
+      href={`/teachers/${teacher.id}`}
+      className="home-premium-mentor-card group relative block h-[132px] w-[118px] shrink-0 sm:h-[180px] sm:w-[158px]"
+    >
+      <div className="home-premium-mentor-card-inner absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.06)]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <MentorPhoto
             name={name}
@@ -89,7 +120,7 @@ function MentorScrollCard({ teacher }: { teacher: Teacher }) {
             className="!rounded-none object-cover"
             showInitials
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1a1814]/90 via-[#1a1814]/15 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
           {teacher.premium ? (
             <div className="absolute left-1.5 top-1.5">
               <PremiumMentorBadge size="sm" />
@@ -97,24 +128,24 @@ function MentorScrollCard({ teacher }: { teacher: Teacher }) {
           ) : null}
         </div>
         <div className="flex shrink-0 flex-col justify-center px-2 py-1.5 sm:px-2.5 sm:py-2">
-          <p className="truncate text-[10px] font-bold leading-tight text-white sm:text-xs">
+          <p className="truncate text-[10px] font-bold leading-tight text-ink sm:text-xs">
             {name}
           </p>
-          <p className="truncate text-[9px] font-medium text-white/65 sm:text-[10px]">
+          <p className="truncate text-[9px] font-medium text-muted sm:text-[10px]">
             {subject}
             {rate ? ` · ${rate}` : ""}
           </p>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
 function MentorMarquee({ mentors }: { mentors: Teacher[] }) {
   if (mentors.length === 0) {
     return (
-      <div className="flex h-[132px] items-center justify-center rounded-lg border border-white/15 bg-white/5 sm:h-[180px]">
-        <p className="text-xs text-white/50 sm:text-sm">Loading premium tutors…</p>
+      <div className="flex h-[132px] items-center justify-center rounded-xl border border-hairline bg-cream sm:h-[180px]">
+        <p className="text-xs text-muted sm:text-sm">Loading tutors…</p>
       </div>
     );
   }
@@ -122,9 +153,9 @@ function MentorMarquee({ mentors }: { mentors: Teacher[] }) {
   const loop = [...mentors, ...mentors];
 
   return (
-    <div className="home-premium-marquee relative overflow-hidden rounded-lg border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.02] py-2.5 sm:py-4">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#1c1915] to-transparent sm:w-14" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#1c1915] to-transparent sm:w-14" />
+    <div className="home-premium-marquee relative overflow-hidden rounded-xl border border-hairline bg-cream py-2.5 sm:py-4">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-cream to-transparent sm:w-14" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-cream to-transparent sm:w-14" />
       <div className="home-premium-marquee-track flex w-max gap-2.5 px-2.5 sm:gap-4 sm:px-4">
         {loop.map((t, i) => (
           <MentorScrollCard key={`${t.id}-${i}`} teacher={t} />
@@ -157,7 +188,7 @@ export function HomePremiumPopup() {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    void loadPremiumMentors().then((list) => {
+    void loadReadyMentors().then((list) => {
       if (!cancelled) setMentors(list);
     });
     return () => {
@@ -196,7 +227,7 @@ export function HomePremiumPopup() {
     >
       <button
         type="button"
-        className="absolute inset-0 bg-[#0f0e0c]/55 backdrop-blur-[6px]"
+        className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
         aria-label="Dismiss"
         onClick={dismiss}
       />
@@ -207,28 +238,14 @@ export function HomePremiumPopup() {
         aria-labelledby="home-premium-popup-title"
         className={cn(
           "home-premium-glass-card relative z-10 flex max-h-[min(90dvh,920px)] w-full max-w-[640px] flex-col overflow-hidden",
-          "rounded-t-xl border border-white/20 sm:rounded-xl",
+          "rounded-t-2xl border border-hairline sm:rounded-2xl",
           "champs-pop",
         )}
       >
-        {/* Ambient light */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-[#5b7cfa]/35 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-16 -right-10 h-60 w-60 rounded-full bg-[#c4a574]/28 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 home-premium-glass-shine"
-        />
-
         <button
           type="button"
           onClick={dismiss}
-          className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-md border border-white/20 bg-white/10 text-white/80 backdrop-blur-md transition hover:bg-white/20 hover:text-white sm:right-4 sm:top-4 sm:h-9 sm:w-9"
+          className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-cream text-ink transition hover:bg-cream-band sm:right-4 sm:top-4 sm:h-9 sm:w-9"
           aria-label="Close"
         >
           <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.25} />
@@ -237,15 +254,13 @@ export function HomePremiumPopup() {
         <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-5 sm:px-8 sm:pb-8 sm:pt-9">
           <h2
             id="home-premium-popup-title"
-            className="max-w-[20ch] pr-9 text-[1.35rem] font-bold leading-[1.12] tracking-tight text-white sm:pr-10 sm:text-[2.35rem]"
+            className="max-w-[20ch] pr-9 text-[1.35rem] font-semibold leading-[1.12] tracking-tight text-ink sm:pr-10 sm:text-[2.15rem]"
           >
             In a hurry? Need an{" "}
-            <span className="bg-gradient-to-r from-[#9eb4ff] via-[#c4a574] to-[#e8d5b5] bg-clip-text text-transparent">
-              instant tutor
-            </span>
+            <span className="text-coral">instant tutor</span>
           </h2>
 
-          <p className="mt-2 max-w-[44ch] text-[12.5px] leading-relaxed text-white/70 sm:mt-3.5 sm:text-[15px]">
+          <p className="mt-2 max-w-[44ch] text-[12.5px] leading-relaxed text-muted sm:mt-3.5 sm:text-[15px]">
             Drop your requirement to our premium tutors now — they respond
             fast when you need someone today. Prefer to browse first? Take your
             time, compare profiles, and choose with confidence.
@@ -253,10 +268,10 @@ export function HomePremiumPopup() {
 
           <div className="mt-4 sm:mt-6">
             <div className="mb-2 flex items-center justify-between gap-2 sm:mb-2.5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45 sm:text-[11px]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted sm:text-[11px]">
                 Tutors ready for you
               </p>
-              <span className="inline-flex items-center gap-1 text-[9px] font-medium text-[#c4a574] sm:text-[10px]">
+              <span className="inline-flex items-center gap-1 text-[9px] font-medium text-coral-dark sm:text-[10px]">
                 <Zap className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                 Live profiles
               </span>
@@ -271,10 +286,8 @@ export function HomePremiumPopup() {
                 onClick={dismiss}
                 className={cn(
                   "group relative flex h-10 items-center justify-center gap-2 overflow-hidden rounded-lg sm:h-12",
-                  "bg-gradient-to-r from-[#6b87f5] via-[#7a92f7] to-[#c4a574]",
-                  "text-[13px] font-bold text-[#0f0e0c] sm:text-[14px]",
-                  "shadow-[0_10px_28px_rgba(107,135,245,0.35)]",
-                  "transition hover:brightness-105 active:scale-[0.99]",
+                  "bg-coral text-[13px] font-semibold text-white sm:text-[14px]",
+                  "transition hover:bg-coral-dark active:scale-[0.99]",
                 )}
               >
                 <span className="relative z-10">Explore premium tutors</span>
@@ -289,16 +302,16 @@ export function HomePremiumPopup() {
                 }}
                 className={cn(
                   "flex h-9 items-center justify-center gap-2 rounded-lg sm:h-11",
-                  "border border-white/20 bg-white/5 text-[12px] font-semibold text-white/85 sm:text-[13px]",
-                  "backdrop-blur-md transition hover:border-white/35 hover:bg-white/10 hover:text-white",
+                  "border border-hairline bg-cream text-[12px] font-semibold text-ink sm:text-[13px]",
+                  "transition hover:bg-cream-band",
                 )}
               >
-                <Clock3 className="h-3 w-3 text-[#c4a574] sm:h-3.5 sm:w-3.5" />
+                <Clock3 className="h-3 w-3 text-coral sm:h-3.5 sm:w-3.5" />
                 Have enough time? Login, search &amp; compare
               </button>
             </div>
           ) : isFaculty ? (
-            <p className="mt-4 text-center text-[11px] text-white/45 sm:mt-6 sm:text-xs">
+            <p className="mt-4 text-center text-[11px] text-muted sm:mt-6 sm:text-xs">
               Parents see this when they need a tutor fast.
             </p>
           ) : null}

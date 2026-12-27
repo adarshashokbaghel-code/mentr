@@ -24,6 +24,8 @@ type ProfileImageUploaderProps = {
   /** Override default tutor-oriented copy */
   title?: string;
   description?: string;
+  /** Hide the inner heading when a parent section already labels this. */
+  embedded?: boolean;
 };
 
 async function cropToJpeg(
@@ -67,6 +69,7 @@ export function ProfileImageUploader({
   className,
   title = "Profile photo",
   description = "Square crop works best. Parents trust listings with a real face — optional, but worth it.",
+  embedded = false,
 }: ProfileImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState(imageUrl || null);
@@ -148,7 +151,7 @@ export function ProfileImageUploader({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <MentorPhoto
           name={name}
           initials={initials}
@@ -157,13 +160,20 @@ export function ProfileImageUploader({
           rounded="2xl"
         />
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="text-sm font-semibold text-ink">{title}</p>
-          <p className="text-xs leading-relaxed text-muted">{description}</p>
+          {!embedded && (
+            <>
+              <p className="text-sm font-semibold text-ink">{title}</p>
+              <p className="text-xs leading-relaxed text-muted">{description}</p>
+            </>
+          )}
+          {embedded && description ? (
+            <p className="text-xs leading-relaxed text-muted">{description}</p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={openPicker}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-hairline bg-white px-3 text-[13px] font-semibold text-ink transition hover:bg-cream"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-hairline bg-cream px-3 text-[13px] font-semibold text-ink transition hover:bg-cream-band"
             >
               <Camera className="h-3.5 w-3.5" />
               {previewUrl ? "Change photo" : "Upload photo"}

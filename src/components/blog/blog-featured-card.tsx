@@ -26,7 +26,7 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-2xl border-2 border-ink bg-ink text-white transition duration-200 hover:-translate-y-0.5",
+        "group relative overflow-hidden rounded-2xl border border-hairline bg-ink text-white transition duration-200 hover:-translate-y-0.5",
         hardShadow,
       )}
     >
@@ -52,11 +52,11 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
           className="flex min-w-0 flex-1 flex-col justify-center px-5 py-7 active:bg-white/5 sm:px-8 sm:py-10 lg:px-10 lg:py-12 touch-manipulation"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-coral px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[2px_2px_0_0_#1c1a17]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-coral px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]">
               <Sparkles className="h-3 w-3" />
               Featured
             </span>
-            <span className="rounded-full border-2 border-white/30 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90">
+            <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90">
               {pillar.shortLabel}
             </span>
             <span className="flex items-center gap-1 text-[11px] font-medium text-white/55">
@@ -75,7 +75,7 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
 
           <span
             className={cn(
-              "mt-6 inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-coral px-5 py-3 text-sm font-bold text-white transition active:scale-[0.98] sm:mt-7 sm:w-fit group-hover:translate-y-[-1px] group-hover:bg-coral-dark touch-manipulation",
+              "mt-6 inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline bg-coral px-5 py-3 text-sm font-bold text-white transition active:scale-[0.98] sm:mt-7 sm:w-fit group-hover:translate-y-[-1px] group-hover:bg-coral-dark touch-manipulation",
               hardShadowSm,
             )}
           >
@@ -87,12 +87,12 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
         {/* Right meta panel */}
         <div
           className={cn(
-            "relative flex shrink-0 flex-col items-stretch gap-0 border-t-2 border-ink/20 sm:flex-row lg:w-[260px] lg:flex-col lg:border-l-2 lg:border-t-0",
+            "relative flex shrink-0 flex-col items-stretch gap-0 border-t border-hairline/20 sm:flex-row lg:w-[260px] lg:flex-col lg:border-l lg:border-t-0",
             "bg-gradient-to-br",
             panel,
           )}
         >
-          <div className="flex flex-1 flex-col justify-center border-b-2 border-ink/10 px-5 py-5 sm:border-b-0 sm:border-r-2 lg:border-b-2 lg:border-r-0 lg:px-6 lg:py-6">
+          <div className="flex flex-1 flex-col justify-center border-b border-hairline/10 px-5 py-5 sm:border-b-0 sm:border-r lg:border-b lg:border-r-0 lg:px-6 lg:py-6">
             <BookOpen className="h-5 w-5 text-ink/50" />
             <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-ink/50">
               Published

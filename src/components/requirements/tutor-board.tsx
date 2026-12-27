@@ -9,6 +9,8 @@ import {
   type PremiumRevealRow,
 } from "@/lib/api";
 import { timeAgo } from "@/components/dashboard/widgets";
+import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
+import { UpgradeUnlockCta } from "@/components/dashboard/upgrade-unlock-cta";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -76,6 +78,79 @@ function MidnightCountdown() {
 
 const PITCH_MIN = 10;
 const PITCH_MAX = 500;
+const FREE_BOARD_PREVIEW = 3;
+
+const OPEN_BOARD_TEASERS: BoardRequirement[] = [
+  {
+    id: "teaser-open-1",
+    subject: "Mathematics",
+    classLevel: "Class 9–10",
+    city: "Bengaluru",
+    area: "HSR Layout",
+    modes: ["online"],
+    budgetMin: 400,
+    budgetMax: 700,
+    details:
+      "Parent needs weekday evening help with algebra and board exam practice.",
+    startTimeline: "within_week",
+    board: "CBSE",
+    goal: "Board exams",
+    classesPerWeek: "3 classes / week",
+    preferredTime: "Evenings",
+    status: "open",
+    interestCount: 4,
+    postedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+    myInterestStatus: null,
+    locked: true,
+  },
+  {
+    id: "teaser-open-2",
+    subject: "Physics",
+    classLevel: "Class 11–12",
+    city: "Bengaluru",
+    area: "Koramangala",
+    modes: ["student_home"],
+    budgetMin: 600,
+    budgetMax: 900,
+    details:
+      "Looking for a home tutor for mechanics and numericals before internals.",
+    startTimeline: "immediately",
+    board: "CBSE",
+    goal: "Concept clarity",
+    classesPerWeek: "4 classes / week",
+    preferredTime: "Afternoons",
+    status: "open",
+    interestCount: 2,
+    postedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+    myInterestStatus: null,
+    locked: true,
+  },
+  {
+    id: "teaser-open-3",
+    subject: "English",
+    classLevel: "Class 6–8",
+    city: "Bengaluru",
+    area: "Indiranagar",
+    modes: ["online"],
+    budgetMin: 350,
+    budgetMax: 550,
+    details:
+      "Spoken English and writing practice for a middle-school student.",
+    startTimeline: "flexible",
+    board: "ICSE",
+    goal: "Spoken language",
+    classesPerWeek: "2 classes / week",
+    preferredTime: "Mornings",
+    status: "open",
+    interestCount: 1,
+    postedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString(),
+    myInterestStatus: null,
+    locked: true,
+  },
+];
 
 const MODE_LABELS: Record<string, string> = {
   online: "Online",
@@ -150,10 +225,12 @@ const SORTS: { id: SortMode; label: string; icon: typeof Sparkles }[] = [
 function StatusToggle({
   statusFilter,
   closedCount,
+  hideCount = false,
   onChange,
 }: {
   statusFilter: "open" | "closed";
   closedCount: number;
+  hideCount?: boolean;
   onChange: (next: "open" | "closed") => void;
 }) {
   if (closedCount === 0) return null;
@@ -179,7 +256,7 @@ function StatusToggle({
             )}
           >
             {id === "open" ? "Open" : "Closed"}
-            {id === "closed" && (
+            {id === "closed" && !hideCount && (
               <span className="rounded-full bg-cream-band px-1.5 text-[10px] tabular-nums text-muted">
                 {closedCount}
               </span>
@@ -195,7 +272,7 @@ function StatusToggle({
 export function RequirementsFeed() {
   const [posts, setPosts] = useState<BoardRequirement[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dailyLimit, setDailyLimit] = useState<number | null>(3);
+  const [dailyLimit, setDailyLimit] = useState<number | null>(2);
   const [usedToday, setUsedToday] = useState(0);
   const [unlimitedPitches, setUnlimitedPitches] = useState(false);
   const [premiumMentor, setPremiumMentor] = useState(false);
@@ -203,6 +280,7 @@ export function RequirementsFeed() {
   const [revealLimit, setRevealLimit] = useState(5);
   const [pitchFor, setPitchFor] = useState<BoardRequirement | null>(null);
   const [revealFor, setRevealFor] = useState<BoardRequirement | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const [sort, setSort] = useState<SortMode>("new");
   const [subject, setSubject] = useState("All");
@@ -271,14 +349,21 @@ export function RequirementsFeed() {
     if (hidePitched) list = list.filter((p) => p.myInterestStatus === null);
     const q = query.trim().toLowerCase();
     if (q) {
-      list = list.filter(
-        (p) =>
+      list = list.filter((p) => {
+        if (p.locked) {
+          return (
+            p.subject.toLowerCase().includes(q) ||
+            p.classLevel.toLowerCase().includes(q)
+          );
+        }
+        return (
           p.subject.toLowerCase().includes(q) ||
           p.classLevel.toLowerCase().includes(q) ||
           p.area.toLowerCase().includes(q) ||
           p.city.toLowerCase().includes(q) ||
-          p.details.toLowerCase().includes(q),
-      );
+          p.details.toLowerCase().includes(q)
+        );
+      });
     }
     const sorted = [...list];
     if (sort === "top") {
@@ -304,18 +389,53 @@ export function RequirementsFeed() {
     setShown(16);
   }, [statusFilter, subject, modeFilter, query, hidePitched, sort]);
 
-  const page = visible.slice(0, shown);
-
   const left = unlimitedPitches
     ? Number.POSITIVE_INFINITY
-    : Math.max(0, (dailyLimit ?? 3) - usedToday);
+    : Math.max(0, (dailyLimit ?? 2) - usedToday);
   const atLimit = !unlimitedPitches && left <= 0;
+  const freeBoard = !premiumMentor && !unlimitedPitches;
+
+  const boardLocked = freeBoard && atLimit && statusFilter === "open";
+  const readablePosts = useMemo(() => {
+    if (!freeBoard) return visible.slice(0, shown);
+    const pitched = visible.filter((p) => p.myInterestStatus !== null);
+    if (boardLocked) return pitched;
+    if (visible.some((p) => p.locked)) {
+      return visible.filter((p) => !p.locked);
+    }
+    const preview = visible
+      .filter((p) => p.myInterestStatus === null)
+      .slice(0, FREE_BOARD_PREVIEW);
+    return [...pitched, ...preview];
+  }, [boardLocked, freeBoard, visible, shown]);
+  const lockedPosts = useMemo(() => {
+    if (!freeBoard) return [];
+    const unpitched = visible.filter((p) => p.myInterestStatus === null);
+    if (boardLocked) return unpitched.slice(0, FREE_BOARD_PREVIEW);
+    if (visible.some((p) => p.locked)) {
+      return visible.filter((p) => p.locked).slice(0, FREE_BOARD_PREVIEW);
+    }
+    return unpitched.slice(FREE_BOARD_PREVIEW, FREE_BOARD_PREVIEW * 2);
+  }, [boardLocked, freeBoard, visible]);
+  const page = readablePosts;
+  const filtersActive =
+    subject !== "All" || modeFilter !== "all" || hidePitched || query.trim();
+  const teaserPosts =
+    lockedPosts.length > 0
+      ? lockedPosts
+      : freeBoard &&
+          statusFilter === "open" &&
+          page.length > 0 &&
+          !filtersActive
+        ? OPEN_BOARD_TEASERS
+        : [];
+  const hiddenPreviewCount = freeBoard
+    ? Math.max(0, visible.length - readablePosts.length - lockedPosts.length)
+    : Math.max(0, visible.length - page.length);
   const newToday = posts.filter(
     (p) => p.status === "open" && isNewPost(p.postedAt),
   ).length;
   const totalResponses = posts.reduce((sum, p) => sum + p.interestCount, 0);
-  const filtersActive =
-    subject !== "All" || modeFilter !== "all" || hidePitched || query.trim();
 
   function clearFilters() {
     setSubject("All");
@@ -327,7 +447,7 @@ export function RequirementsFeed() {
   const quota = (
     <QuotaCard
       left={left}
-      limit={dailyLimit ?? 3}
+      limit={dailyLimit ?? 2}
       usedToday={usedToday}
       unlimited={unlimitedPitches}
       atLimit={atLimit}
@@ -341,15 +461,22 @@ export function RequirementsFeed() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-7">
         <div className="min-w-0">
           {/* small screens: quota + pulse above the feed */}
-          <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:hidden">
+          <div
+            className={cn(
+              "mb-4 grid gap-3 xl:hidden",
+              !freeBoard && "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]",
+            )}
+          >
             {quota}
-            <PulseCard
-              className="hidden sm:block"
-              open={openCount}
-              fresh={newToday}
-              mine={myPitchCount}
-              responses={totalResponses}
-            />
+            {freeBoard ? null : (
+              <PulseCard
+                className="hidden sm:block"
+                open={openCount}
+                fresh={newToday}
+                mine={myPitchCount}
+                responses={totalResponses}
+              />
+            )}
           </div>
 
           {/* toolbar */}
@@ -412,7 +539,7 @@ export function RequirementsFeed() {
                   active={subject === "All"}
                   onClick={() => setSubject("All")}
                   label="All"
-                  count={pool.length}
+                  count={freeBoard ? undefined : pool.length}
                 />
                 {subjectCounts.map(([s, count]) => (
                   <FilterChip
@@ -420,7 +547,7 @@ export function RequirementsFeed() {
                     active={subject === s}
                     onClick={() => setSubject(subject === s ? "All" : s)}
                     label={s}
-                    count={count}
+                    count={freeBoard ? undefined : count}
                     dot={subjectTone(s).dot}
                   />
                 ))}
@@ -471,8 +598,18 @@ export function RequirementsFeed() {
                 "Loading posts…"
               ) : (
                 <>
-                  {visible.length} {statusFilter}{" "}
-                  {visible.length === 1 ? "post" : "posts"}
+                  {freeBoard ? (
+                    statusFilter === "open" ? (
+                      "Open posts"
+                    ) : (
+                      "Closed posts"
+                    )
+                  ) : (
+                    <>
+                      {visible.length} {statusFilter}{" "}
+                      {visible.length === 1 ? "post" : "posts"}
+                    </>
+                  )}
                   {filtersActive ? (
                     <button
                       type="button"
@@ -488,6 +625,7 @@ export function RequirementsFeed() {
             <StatusToggle
               statusFilter={statusFilter}
               closedCount={closedCount}
+              hideCount={freeBoard}
               onChange={(next) => {
                 setStatusFilter(next);
                 setSubject("All");
@@ -539,26 +677,66 @@ export function RequirementsFeed() {
             </div>
           ) : (
             <>
-              <ul className="space-y-3">
-                {page.map((p) => (
-                  <PostCard
-                    key={p.id}
-                    post={p}
-                    quotaLeft={left}
-                    premium={premiumMentor}
-                    onRespond={() => setPitchFor(p)}
-                    onReveal={() => setRevealFor(p)}
-                  />
-                ))}
-              </ul>
-              {visible.length > page.length ? (
+              {page.length > 0 ? (
+                <ul className="space-y-3">
+                  {page.map((p) => (
+                    <PostCard
+                      key={p.id}
+                      post={p}
+                      quotaLeft={left}
+                      premium={premiumMentor}
+                      onRespond={() => setPitchFor(p)}
+                      onReveal={() => setRevealFor(p)}
+                    />
+                  ))}
+                </ul>
+              ) : null}
+
+              {teaserPosts.length > 0 ? (
+                <div className="relative mt-3 min-h-[220px]">
+                  <ul
+                    className="pointer-events-none space-y-3 select-none blur-[10px]"
+                    aria-hidden
+                  >
+                    {teaserPosts.map((p) => (
+                      <PostCard
+                        key={p.id}
+                        post={p}
+                        quotaLeft={0}
+                        premium={false}
+                        onRespond={() => {}}
+                        onReveal={() => {}}
+                      />
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutOpen(true)}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/25 px-4 text-center"
+                  >
+                    <UpgradeUnlockCta label="Unlock to view all" />
+                  </button>
+                </div>
+              ) : null}
+
+              {freeBoard && hiddenPreviewCount > 0 && teaserPosts.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="mt-3 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-white px-4 py-4 text-center shadow-[0_1px_2px_rgba(28,26,23,0.04)]"
+                >
+                  <UpgradeUnlockCta label="Unlock to view all" />
+                </button>
+              ) : null}
+
+              {!freeBoard && hiddenPreviewCount > 0 ? (
                 <Button
                   type="button"
                   variant="secondary"
                   className="mt-3 w-full"
                   onClick={() => setShown((n) => n + 16)}
                 >
-                  Show {Math.min(16, visible.length - page.length)} more
+                  Show {Math.min(16, hiddenPreviewCount)} more
                 </Button>
               ) : null}
             </>
@@ -567,12 +745,14 @@ export function RequirementsFeed() {
 
         <aside className="hidden space-y-4 xl:sticky xl:top-[5rem] xl:block xl:self-start">
           {quota}
-          <PulseCard
-            open={openCount}
-            fresh={newToday}
-            mine={myPitchCount}
-            responses={totalResponses}
-          />
+          {freeBoard ? null : (
+            <PulseCard
+              open={openCount}
+              fresh={newToday}
+              mine={myPitchCount}
+              responses={totalResponses}
+            />
+          )}
           <HowItWorksCard />
         </aside>
       </div>
@@ -587,6 +767,15 @@ export function RequirementsFeed() {
         onClose={() => setPitchFor(null)}
         onSent={() => {
           setPitchFor(null);
+          reload();
+        }}
+      />
+      <PremiumCheckoutDialog
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+        intent="board"
+        onSuccess={() => {
+          setCheckoutOpen(false);
           reload();
         }}
       />
@@ -723,7 +912,7 @@ function HowItWorksCard() {
   const steps = [
     { title: "Pitch a post", body: "A short note on why you fit." },
     { title: "Parent compares", body: "They see your pitch and profile." },
-    { title: "Free demo booked", body: "You get their number and confirm a time." },
+    { title: "Free demo booked", body: "Premium unlocks the parent’s name and WhatsApp." },
   ];
   return (
     <section className="rounded-2xl border border-hairline bg-cream/60 p-5">

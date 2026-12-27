@@ -8,15 +8,15 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Mentr FAQ — Fees, Learn Python, and How Demo Bookings Work",
   description:
-    "FAQ for Mentr: tutor verification, WhatsApp connect, zero fees, and free Learn Python at mentr.in/learnpython.",
+    "FAQ for Mentr: how parents search free, how tutors list free, Premium at ₹199/month, verification, and Learn Python.",
   keywords: [
     "Mentr FAQ",
     "Mentr app",
     "Learn Python free",
     "mentr.in/learnpython",
     "is Mentr free",
-    "is Mentr open source",
-    "contribute to Mentr",
+    "Mentr Premium ₹199",
+    "how tutors reply on Mentr",
     "how to find tutor online",
     "tutor verification",
     "UrbanPro alternative",
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/faq" },
   openGraph: {
-    title: "Mentr FAQ — free tutors and Learn Python",
+    title: "Mentr FAQ — parents search free, tutors list free",
     description:
-      "How Mentr stays free for parents and faculty — plus free Learn Python at mentr.in/learnpython.",
+      "Parents never pay. Tutors list free. Premium is ₹199/month when a tutor wants to see who asked and reply.",
     url: absoluteUrl("/faq"),
     type: "website",
   },

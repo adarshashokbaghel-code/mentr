@@ -1,14 +1,28 @@
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
+import { LEGAL_LAST_UPDATED_LABEL } from "@/lib/legal";
 import { SITE_BRAND } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Cookie policy — Mentr by Paprly",
+  title: "Cookie policy",
   description:
     "How Mentr uses cookies and similar technologies for sessions, analytics, and advertising on public pages.",
   alternates: { canonical: "/cookie-policy" },
+  openGraph: {
+    title: "Cookie policy — Mentr by Paprly",
+    description:
+      "How Mentr uses cookies and similar technologies for sessions, analytics, and advertising on public pages.",
+    url: "/cookie-policy",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Cookie policy — Mentr by Paprly",
+    description:
+      "How Mentr uses cookies and similar technologies for sessions, analytics, and advertising on public pages.",
+  },
 };
 
 const sections = [
@@ -16,7 +30,7 @@ const sections = [
     title: "What are cookies?",
     body: [
       "Cookies are small text files stored on your device when you visit a website. Similar technologies include local storage and pixels used by analytics or advertising partners.",
-      `${SITE_BRAND} uses these only where needed to run accounts, understand public-page traffic, and (on public pages) show ads.`,
+      `${SITE_BRAND} uses these only where needed to run accounts, understand public-page traffic, and — when advertising is enabled — show ads on public pages.`,
     ],
   },
   {
@@ -29,15 +43,15 @@ const sections = [
   {
     title: "Analytics",
     body: [
-      "On public adult/parent marketing and guide pages we use Google Analytics (gtag.js) to understand which guides and tools people use. Analytics may set cookies such as _ga.",
-      "We do not load Google Analytics on logged-in dashboards or private account areas.",
+      "We use Google Analytics (gtag.js) on public pages and on logged-in product pages, including dashboards and checkout. Analytics may set cookies such as _ga.",
+      "We do not load Google Analytics on admin surfaces.",
       "We use this data in aggregate to improve the site. We do not sell personal profile data from analytics to data brokers.",
     ],
   },
   {
     title: "Advertising cookies",
     body: [
-      "Public marketing, tool, and guide pages aimed at parents and tutors may show Google AdSense ads. Google and its partners may use cookies to serve and measure ads, including personalised ads where applicable.",
+      "When advertising is enabled, public marketing, tool, and guide pages aimed at parents and tutors may show Google AdSense ads. Google and its partners may then use cookies to serve and measure ads, including personalised ads where applicable. Ads are not loaded unless that product setting is on.",
       "We do not load AdSense on logged-in dashboards and private account areas.",
       "You can manage ad personalisation in Google’s Ad Settings (https://adssettings.google.com/). You can also block or delete cookies in your browser settings.",
     ],
@@ -46,6 +60,7 @@ const sections = [
     title: "Cookie notice",
     body: [
       "On first visit to public pages we may show a short cookie notice. Dismissing it stores your preference in local storage on your device so we do not repeat the same banner every page load.",
+      "That notice does not currently switch Google Analytics or Google AdSense on or off. Analytics and ads follow the path rules on this page and in the Privacy Policy.",
       "For a full description of personal data we collect (accounts, profiles, demo bookings), see our Privacy Policy.",
     ],
   },
@@ -72,7 +87,7 @@ export default function CookiePolicyPage() {
             Cookie policy
           </h1>
           <p className="mt-3 text-sm font-semibold text-muted">
-            Last updated: September 2026
+            Last updated: {LEGAL_LAST_UPDATED_LABEL}
           </p>
           <p className="mt-5 text-base leading-relaxed text-muted">
             This page explains cookies and similar technologies on mentr.in. It

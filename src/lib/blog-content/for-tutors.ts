@@ -944,7 +944,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
       {
         question: "How does Mentr make money if it is free for tutors?",
         answer:
-          "Mentr is free for both parents and tutors — no commission, no lead fees. The platform is supported by Paprly as part of its mission to make quality tutoring accessible. Tutors list free, parents search free, and connections happen directly.",
+          "Parents never pay. Tutors list free and can pitch 2 times a day. Premium at ₹199/month is optional, for seeing who asked and replying. Mentr takes no commission on tuition fees.",
       },
       {
         question: "Can I use Mentr alongside a paid lead platform?",
@@ -1109,12 +1109,12 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "Parents never pay to find tutors on Mentr. Free mentors keep a live profile, receive demo bookings, and can pitch three requirement-board posts per day. Premium is for mentors who want to grow faster — more pitches, proactive parent outreach, and stronger visibility in search and on the homepage.",
+            text: "Parents never pay. Tutors list free and can pitch 2 times a day. When a parent asks for you, Premium at ₹199/month lets you see who asked and reply.",
           },
           {
             type: "callout",
             title: "Compare plans",
-            text: "For the Free vs Premium comparison, current prices in INR and USD, and Razorpay checkout, open /mentrpricing.",
+            text: "For the Free vs Premium comparison and Razorpay checkout in rupees, open /mentrpricing.",
           },
         ],
       },
@@ -1124,17 +1124,17 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
           {
             type: "list",
             items: [
-              "Unlimited requirement-board pitches (Free cap is 3/day)",
-              "5 parent contact reveals per day (IST), shared by /parentslist and Reveal parent on the requirements board",
+              "See the parent who asked. Call or WhatsApp.",
+              "Unlimited requirement-board pitches (Free cap is 2/day)",
+              "Parent directory for outbound reach",
               "Premium badge next to Verified in search and on your public profile",
-              "Priority placement in the landing Featured mentors strip",
               "Featured placement on the landing page",
               "Human SPOC support for Premium mentors",
             ],
           },
           {
             type: "paragraph",
-            text: "Price is about $5 per month (≈ ₹449). Checkout is Razorpay; Mentr does not add GST on top of the displayed amount.",
+            text: "Price is ₹199 per month, ₹499 for 3 months, or ₹1,499 for 12 months. Checkout is Razorpay in rupees; Mentr does not add GST on top.",
           },
         ],
       },
@@ -1146,9 +1146,9 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
             ordered: true,
             items: [
               "Open /mentrpricing or the Premium card on your mentor dashboard",
-              "Choose 2, 3, or 4 months (volume discounts apply)",
+              "Choose 1, 3, or 12 months",
               "Pay with Razorpay and wait for verify to activate expiresAt",
-              "Open /parentslist and start revealing contacts (5/day)",
+              "Open a parent request, see who asked, and reply",
             ],
           },
         ],

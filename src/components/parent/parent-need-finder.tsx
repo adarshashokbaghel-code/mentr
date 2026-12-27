@@ -41,7 +41,7 @@ export function ParentNeedFinder({ className }: { className?: string }) {
           </ParentActionLink>
         </div>
 
-        <div className="mt-5 min-w-0 rounded-2xl border-2 border-ink/10 bg-white sm:mt-6">
+        <div className="mt-5 min-w-0 rounded-2xl border border-hairline/10 bg-white sm:mt-6">
           {!loading && isTeacher ? (
             <div className="px-4 py-8 text-center sm:px-6 sm:py-10">
               <p className="text-sm font-semibold text-ink">
@@ -53,13 +53,13 @@ export function ParentNeedFinder({ className }: { className?: string }) {
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Link
                   href="/board"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border-2 border-ink/10 bg-cream px-4 text-sm font-bold text-ink hover:border-ink/25"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-hairline/10 bg-cream px-4 text-sm font-bold text-ink hover:border-ink/25"
                 >
                   Open the board
                 </Link>
                 <Link
                   href="/parent/signup"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-coral px-4 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-coral px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] hover:bg-coral-dark"
                 >
                   Parent signup
                 </Link>

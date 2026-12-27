@@ -13,16 +13,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Mentr — Free Tutor Platform",
+  title: "About Mentr — Tutor and mentor platform by Paprly",
   description:
-    "Mentr connects parents and verified tutors worldwide — free, zero commission. Find a tutor or list as faculty at ₹0.",
+    "Mentr is a proprietary Paprly product. Parents search and book free. Tutors list free. Premium is ₹199/month when a tutor wants to see who asked and reply.",
   keywords: [
     "about Mentr",
-    "free tutor platform",
+    "tutor platform India",
     "verified tutors India",
     "Mentr app",
   ],
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Mentr — Tutor and mentor platform by Paprly",
+    description:
+      "Parents search and book free. Tutors list free. Premium is ₹199/month when a tutor wants to see who asked and reply.",
+    url: "/about",
+    type: "website",
+  },
 };
 
 const values = [
@@ -34,7 +41,7 @@ const values = [
   {
     icon: ShieldCheck,
     title: "Privacy before contact",
-    body: "A demo shares your number with the tutor you chose, so they can confirm the time. On the requirements board, your name stays hidden until you accept a pitch.",
+    body: "A demo request goes to the tutor you chose. A Free tutor sees that a request arrived. Name and phone show only while that tutor has Premium. On the requirements board, your name stays hidden until you accept a pitch.",
   },
   {
     icon: Globe,
@@ -59,25 +66,26 @@ export default function AboutPage() {
               About {SITE_NAME}
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Parents find teachers. Faculty get found. Free.
+              Parents find teachers. Faculty get found.
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted">
               Finding a good tutor usually means paying a platform — parents
               pay to unlock contacts, tutors pay for leads that never reply.
-              Mentr removes that toll booth. We verify tutors, let parents
-              search locally or online worldwide, and connect the two sides
-              directly on WhatsApp. Our platform fee is ₹0, forever.
+              Mentr is a proprietary Paprly product that verifies tutors, lets
+              parents search locally or online, and keeps parent search free.
+              Tutors list free. Premium at ₹199/month is how a tutor sees who
+              asked and replies.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Who it is for: parents, guardians, adult students, and tutors
-              (18+). Optional children&apos;s learning products are
-              parent-enrolled and supervised. Based in Bengaluru, Karnataka,
+              (18+). Learn Python is free and should be used with a parent
+              nearby when a child is learning. Based in Bengaluru, Karnataka,
               India.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Post a requirement and tutors pitch you, or search the directory
-              and book a demo yourself. Numbers stay private until you accept
-              — then you arrange everything directly.
+              and book a demo yourself. A Free tutor sees that a request
+              arrived. Name and phone show only while that tutor has Premium.
             </p>
           </div>
         </section>
@@ -109,7 +117,7 @@ export default function AboutPage() {
               </li>
               <li className="flex gap-2">
                 <span className="font-bold text-coral">→</span>
-                Connect on WhatsApp only after both sides accept — privacy by default
+                Parent booking is free. Tutor replies follow the Free and Premium rules in the Privacy policy
               </li>
             </ul>
           </div>
@@ -129,9 +137,10 @@ export default function AboutPage() {
               experience, and fit before hiring.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Booking a demo shares your number with that tutor so they can
-              confirm the time. On the requirements board, your name stays
-              hidden until you accept a pitch. Listing and contact stay free.
+              A demo request goes to the tutor you chose, with the class and
+              time. Track the reply on your parent dashboard. On the
+              requirements board, your name stays hidden until you accept a
+              pitch. Parents never pay. Tutors can list free.
             </p>
           </div>
         </section>
@@ -142,12 +151,11 @@ export default function AboutPage() {
               How Mentr stays free
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Core marketplace features — search, profiles, demo bookings, and
-              the requirements flow — are free for parents and faculty. Public
-              marketing and guide pages aimed at parents and tutors may show
-              Google AdSense ads; logged-in dashboards do not. Optional profile
-              boosts may be offered later for visibility, but contact itself
-              stays free.
+              Parents search, post, and book demos for free. Tutors can list
+              free and keep 100% of tuition fees. Optional tutor Premium is
+              ₹199/month when a tutor wants to see who asked and reply. When
+              advertising is switched on, public marketing and guide pages may
+              show Google AdSense ads; logged-in dashboards do not.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Beyond the marketplace, Mentr publishes free{" "}
@@ -169,11 +177,11 @@ export default function AboutPage() {
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <h2 className="text-2xl font-bold text-ink">Who we are</h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              {SITE_NAME} is a free tutor and mentor finder based in
-              Bengaluru. The codebase is MIT open source — developers can
-              contribute on our{" "}
+              {SITE_NAME} is a proprietary tutor and mentor platform by Paprly,
+              based in Bengaluru. Parents never pay. Tutors list free, with an
+              optional Premium plan. Read the current product overview on the{" "}
               <Link href="/open-source" className="font-semibold text-coral hover:underline">
-                open source page
+                product page
               </Link>
               .
             </p>

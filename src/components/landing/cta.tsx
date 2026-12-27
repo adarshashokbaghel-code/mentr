@@ -83,7 +83,7 @@ export function CTA() {
             </p>
             <ul className="mt-5 space-y-2 text-sm text-white/85">
               <li className="flex gap-2">
-                <span className="text-butter">→</span> Free to list · contact always free
+                <span className="text-butter">→</span> Free to list · Premium to see who asked
               </li>
               <li className="flex gap-2">
                 <span className="text-butter">→</span> Parents find you in search or via board pitches

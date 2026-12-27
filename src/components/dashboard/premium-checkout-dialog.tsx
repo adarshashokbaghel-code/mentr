@@ -17,6 +17,7 @@ import {
   type PremiumCouponQuote,
   type PremiumCurrency,
   type PremiumPlanOption,
+  type PremiumPlanMonths,
   type PremiumMentorState,
 } from "@/lib/api";
 import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
@@ -120,12 +121,14 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (premium: PremiumMentorState) => void;
+  intent?: "default" | "parent-list" | "board";
 };
 
 export function PremiumCheckoutDialog({
   open,
   onOpenChange,
   onSuccess,
+  intent = "default",
 }: Props) {
   const { user, setUser } = useAuth();
   const [plans, setPlans] = useState<PremiumPlanOption[]>([]);
@@ -134,7 +137,7 @@ export function PremiumCheckoutDialog({
   const [paymentsEnabled, setPaymentsEnabled] = useState(true);
   const [billing, setBilling] = useState<PremiumBillingContext | null>(null);
   const [currency, setCurrency] = useState<PremiumCurrency>("INR");
-  const [months, setMonths] = useState<2 | 3 | 4>(2);
+  const [months, setMonths] = useState<PremiumPlanMonths>(1);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [paying, setPaying] = useState(false);
   const [razorpayOpen, setRazorpayOpen] = useState(false);
@@ -158,7 +161,7 @@ export function PremiumCheckoutDialog({
       setUsdToInr(cat.usdToInr);
       setPaymentsEnabled(cat.paymentsEnabled);
       setBilling(cat.billing ?? null);
-      setCurrency(cat.billing?.currency ?? "INR");
+      setCurrency("INR");
       const def = cat.plans.find((p) => p.isDefault) || cat.plans[0];
       if (def) setMonths(def.months);
     } catch (e) {
@@ -269,8 +272,8 @@ export function PremiumCheckoutDialog({
     [plans, months],
   );
 
-  const isUsd = currency === "USD";
-  const canSwitchCurrency = (billing?.availableCurrencies.length ?? 0) > 1;
+  const isUsd = false;
+  const canSwitchCurrency = false;
   const localEstimate = (usd: number) =>
     isUsd && billing?.local
       ? formatLocal(usd * billing.local.usdRate, billing.local.currency)
@@ -308,7 +311,7 @@ export function PremiumCheckoutDialog({
       const order = await premiumMentorApi.createOrder(selected.months, {
         acceptedLegal: true,
         legalVersion: LEGAL_DOCS_VERSION,
-        currency,
+        currency: "INR",
         source: window.location.pathname,
         couponCode: activeCoupon?.code ?? null,
       });
@@ -476,12 +479,18 @@ export function PremiumCheckoutDialog({
         <div className="border-b border-hairline px-4 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
           <DialogHeader className="gap-1 text-left sm:gap-1.5">
             <DialogTitle className="text-lg font-bold tracking-tight text-ink sm:text-xl">
-              Premium Mentor
+              {intent === "parent-list"
+                ? "Premium parent list"
+                : intent === "board"
+                  ? "Premium requirements board"
+                  : "Premium Mentor"}
             </DialogTitle>
             <DialogDescription className="text-[13px] leading-relaxed text-muted sm:text-[15px]">
-              Pick how long you want Premium. Pay once
-              {isUsd ? " in US dollars" : " in rupees"}. Activates right after
-              payment.
+              {intent === "parent-list"
+                ? "Premium opens the complete parent list: names, contact details, and each parent’s requirement. ₹199 for 1 month. Pay in rupees. Activates right after payment. Does not auto-renew."
+                : intent === "board"
+                  ? "Premium opens every parent post on the board, with unlimited pitches. ₹199 for 1 month. Pay in rupees. Activates right after payment. Does not auto-renew."
+                  : "See the parent who asked, then call or WhatsApp. ₹199 for 1 month. Pay in rupees. Activates right after payment. Does not auto-renew."}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -525,7 +534,7 @@ export function PremiumCheckoutDialog({
                           active ? "text-white/70" : "text-muted",
                         )}
                       >
-                        months
+                        {p.months === 1 ? "month" : "months"}
                       </span>
                       {p.discountPercent > 0 ? (
                         <span
@@ -591,12 +600,11 @@ export function PremiumCheckoutDialog({
                     <div className="flex items-start justify-between gap-3 py-3">
                       <div>
                         <p className="font-medium text-ink">
-                          ${usdPerMonth} × {selected.months} months
+                          ₹199 × {selected.months}{" "}
+                          {selected.months === 1 ? "month" : "months"}
                         </p>
                         <p className="mt-0.5 text-xs text-muted">
-                          {isUsd
-                            ? "Charged in US dollars — price stays fixed"
-                            : `Listed in USD, charged in INR (≈ ₹${usdToInr} per $1)`}
+                          Charged in rupees. Parents never pay.
                         </p>
                       </div>
                       <p className="shrink-0 font-medium tabular-nums text-ink">
@@ -676,7 +684,6 @@ export function PremiumCheckoutDialog({
                             </>
                           ) : (
                             <>
-                              About ${selected.payUsdApprox} ·{" "}
                               {formatInr(selected.perMonthInr)}/month effective
                             </>
                           )}
@@ -835,19 +842,15 @@ export function PremiumCheckoutDialog({
               <ul className="mt-2 space-y-1.5 text-sm text-muted">
                 <li className="flex gap-2">
                   <span className="text-ink">·</span>
+                  See the parent’s name, phone, and WhatsApp, then accept and reply
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-ink">·</span>
                   Unlimited pitches on the requirements board
                 </li>
                 <li className="flex gap-2">
                   <span className="text-ink">·</span>
-                  5 parent contact unlocks every day, shared by the directory and Reveal parent on the pitch board
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-ink">·</span>
-                  Dedicated support person (SPOC)
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-ink">·</span>
-                  Featured placement on the Mentr homepage
+                  Parent directory, badge, featured listing, and SPOC
                 </li>
               </ul>
             </div>

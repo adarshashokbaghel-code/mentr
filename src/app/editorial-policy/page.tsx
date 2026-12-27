@@ -1,5 +1,6 @@
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
+import { LEGAL_LAST_UPDATED_LABEL } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +10,19 @@ export const metadata: Metadata = {
   description:
     "How Mentr researches, writes, and updates tutor guides, blog articles, and city listings. Our standards for accuracy, originality, and corrections.",
   alternates: { canonical: "/editorial-policy" },
+  openGraph: {
+    title: "Editorial policy — how Mentr creates guides & listings",
+    description:
+      "How Mentr researches, writes, and updates tutor guides, blog articles, and city listings.",
+    url: "/editorial-policy",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Editorial policy — how Mentr creates guides & listings",
+    description:
+      "How Mentr researches, writes, and updates tutor guides, blog articles, and city listings.",
+  },
 };
 
 const sections = [
@@ -36,7 +50,7 @@ const sections = [
   {
     title: "Advertising & independence",
     body: [
-      "Mentr is free for parents and tutors. Public marketing and guide pages aimed at parents and tutors may show Google AdSense ads. We do not show AdSense on logged-in dashboards. Advertising does not influence which tutors appear in search results, who receives demo bookings, or the order of editorial recommendations.",
+      "Parents never pay Mentr. Tutors list free, with optional Premium at ₹199/month. Public marketing and guide pages aimed at parents and tutors may show Google AdSense ads. We do not show AdSense on logged-in dashboards. Advertising does not influence which tutors appear in search results, who receives demo bookings, or the order of editorial recommendations.",
       "Sponsored content or paid partnerships, if ever introduced, will be clearly labelled. Today, all guides are editorial.",
     ],
   },
@@ -62,7 +76,7 @@ export default function EditorialPolicyPage() {
               Editorial policy
             </h1>
             <p className="mt-3 text-sm font-semibold text-muted">
-              Last updated: September 2026
+              Last updated: {LEGAL_LAST_UPDATED_LABEL}
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted">
               {SITE_NAME} publishes free guides to help parents, students, and

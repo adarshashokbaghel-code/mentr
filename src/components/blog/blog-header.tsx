@@ -38,7 +38,7 @@ export function BlogHeader({ pillar = "all" }: Props) {
   const bg = PILLAR_HEADER_BG[pillar] ?? "bg-cream-band";
 
   return (
-    <div className={cn("w-full border-b-2 border-ink", bg)}>
+    <div className={cn("w-full border-b border-hairline", bg)}>
       <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {pillar !== "all" && (
           <Link

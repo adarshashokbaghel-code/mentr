@@ -56,7 +56,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
   const profileHref = `/teachers/${teacher.id}`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink/10 bg-white">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline/10 bg-white">
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-band">
         <Link href={profileHref} className="absolute inset-0 block">
           <MentorPhoto
@@ -138,7 +138,7 @@ function PremiumBrowseCard({ teacher }: { teacher: Teacher }) {
           />
           <Link
             href={profileHref}
-            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border-2 border-ink/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
+            className="inline-flex h-9 w-full items-center justify-center whitespace-nowrap rounded-lg border border-hairline/10 bg-cream px-2 text-[11px] font-bold text-ink hover:border-ink/25"
           >
             Profile
           </Link>
@@ -275,7 +275,7 @@ export function PremiumMentorsBrowse({
         ) : mentors.length > 0 ? (
           <PremiumCarousel mentors={mentors} />
         ) : (
-          <div className="mt-6 rounded-2xl border-2 border-ink/10 bg-cream px-4 py-10 text-center text-sm text-muted sm:px-5 sm:py-12">
+          <div className="mt-6 rounded-2xl border border-hairline/10 bg-cream px-4 py-10 text-center text-sm text-muted sm:px-5 sm:py-12">
             Premium mentors will appear here soon.{" "}
             <Link
               href="/premiummentors"
@@ -290,7 +290,7 @@ export function PremiumMentorsBrowse({
           <div className="mt-6 flex justify-center">
             <Link
               href="/premiummentors"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] hover:bg-coral-dark"
             >
               See full Premium directory
               <ArrowRight className="h-4 w-4" />

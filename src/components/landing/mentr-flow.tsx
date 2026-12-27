@@ -13,8 +13,8 @@ import { useState } from "react";
 
 type Role = "parents" | "mentors";
 
-const hardShadow = "shadow-[4px_4px_0_0_#1c1a17]";
-const hardShadowSm = "shadow-[3px_3px_0_0_#1c1a17]";
+const hardShadow = "shadow-[0_10px_28px_rgba(26,35,28,0.07)]";
+const hardShadowSm = "shadow-[0_8px_24px_rgba(26,35,28,0.06)]";
 
 const tabs: {
   id: Role;
@@ -59,7 +59,7 @@ const content: Record<
     headline: "Search a tutor or post your need.",
     accent: "Demos, pitches, WhatsApp — free.",
     description:
-      "Two free paths: search verified tutors by subject and book a demo, or post your requirement on the board and let tutors pitch you. A demo shares your number with that tutor so they can confirm the time. On the board, your name stays hidden until you accept a pitch.",
+      "Two free paths: search verified tutors by subject and book a demo, or post your requirement on the board and let tutors pitch you. A demo request goes to the tutor with the time you picked. Track the reply on your parent dashboard. On the board, your name stays hidden until you accept a pitch.",
     steps: [
       {
         title: "Search or post your requirement",
@@ -97,7 +97,7 @@ const content: Record<
     headline: "Get found by parents.",
     accent: "Search listings & board pitches.",
     description:
-      "List free with subjects, slots and credentials. Parents book a demo from your profile, or you pitch open posts on the board. You confirm the demos that fit. Every rupee stays yours.",
+      "List free with subjects, slots and credentials. Parents book a demo from your profile, or you pitch open posts on the board. On Free the request stays locked until Premium shows who asked. Every rupee stays yours.",
     steps: [
       {
         title: "Create your free listing",
@@ -109,17 +109,17 @@ const content: Record<
       },
       {
         title: "Confirm the ones that fit",
-        desc: "A demo already includes the subject, class, and time. A pitch includes your message.",
+        desc: "A demo already includes the subject, class, and time. Premium shows the parent so you can reply.",
       },
       {
         title: "Continue directly",
-        desc: "Confirm the demo, or the parent accepts your pitch. You keep 100% of fees.",
+        desc: "Premium lets you accept the demo or reply after a parent accepts your pitch. You keep 100% of fees.",
       },
     ],
     deltas: [
       { label: "Cost to list", other: "₹5,000+/yr", champs: "₹0" },
       { label: "Commission on fees", other: "15–30%", champs: "0%" },
-      { label: "Who sees your number", other: "Everyone", champs: "Accepted only" },
+      { label: "See who asked", other: "Pay per lead", champs: "Premium" },
     ],
     cta: "Create free listing",
     ctaHref: "/faculty/signup",
@@ -182,7 +182,7 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
                 type="button"
                 onClick={() => setRole(tab.id)}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-xl border-2 bg-white px-3.5 py-3.5 text-left transition-all duration-150",
+                  "relative flex items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left transition-all duration-150",
                   isActive
                     ? cn("border-ink", hardShadowSm)
                     : "border-ink/20 hover:border-ink/40",
@@ -218,7 +218,7 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
         {/* Split flow card */}
         <div
           className={cn(
-            "mt-8 overflow-hidden rounded-2xl border-2 border-ink bg-white lg:grid lg:grid-cols-2",
+            "mt-8 overflow-hidden rounded-2xl border border-hairline bg-white lg:grid lg:grid-cols-2",
             hardShadow,
           )}
         >
@@ -255,8 +255,8 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
                     )}
                     <span
                       className={cn(
-                        "z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-white text-xs font-bold text-ink",
-                        "shadow-[2px_2px_0_0_#1c1a17]",
+                        "z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hairline bg-white text-xs font-bold text-ink",
+                        "shadow-[0_4px_12px_rgba(26,35,28,0.06)]",
                       )}
                     >
                       {i + 1}
@@ -276,7 +276,7 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
               <Link
                 href={c.ctaHref}
                 className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-lg border-2 border-ink bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
+                  "inline-flex h-11 items-center gap-1.5 rounded-lg border border-hairline bg-coral px-5 text-sm font-bold text-white transition hover:bg-coral-dark",
                   hardShadowSm,
                 )}
               >
@@ -286,7 +286,7 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
               <Link
                 href={c.secondaryHref}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-lg border-2 border-ink bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
+                  "inline-flex h-11 items-center rounded-lg border border-hairline bg-white px-5 text-sm font-bold text-ink transition hover:bg-cream",
                   hardShadowSm,
                 )}
               >
@@ -296,11 +296,11 @@ export function MentrFlow({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Right — product mock + deltas */}
-          <div className="flex flex-col border-t-2 border-ink bg-white lg:border-l-2 lg:border-t-0">
+          <div className="flex flex-col border-t border-hairline bg-white lg:border-l lg:border-t-0">
             <div className="flex flex-1 items-center bg-cream-band/60 p-6 sm:p-8">
               {role === "parents" ? <ParentMock /> : <MentorMock />}
             </div>
-            <div className="border-t-2 border-ink">
+            <div className="border-t border-hairline">
               {c.deltas.map((row, i) => (
                 <div
                   key={row.label}
@@ -344,11 +344,11 @@ function MockShell({
   return (
     <div
       className={cn(
-        "w-full overflow-hidden rounded-xl border-2 border-ink bg-white",
+        "w-full overflow-hidden rounded-xl border border-hairline bg-white",
         hardShadowSm,
       )}
     >
-      <div className="flex items-center gap-2 border-b-2 border-ink bg-cream px-4 py-2.5">
+      <div className="flex items-center gap-2 border-b border-hairline bg-cream px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full border border-ink/40 bg-coral" />
         <span className="h-2.5 w-2.5 rounded-full border border-ink/40 bg-butter-deep" />
         <span className="h-2.5 w-2.5 rounded-full border border-ink/40 bg-sage" />
@@ -365,7 +365,7 @@ function ParentMock() {
   return (
     <MockShell url="mentr.in / teachers / profile">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-ink bg-lavender text-sm font-bold text-ink">
+        <span className="flex h-10 w-10 items-center justify-center rounded-md border border-hairline bg-lavender text-sm font-bold text-ink">
           VT
         </span>
         <div className="min-w-0 flex-1">
@@ -382,7 +382,7 @@ function ParentMock() {
         </span>
       </div>
 
-      <div className="mt-3.5 rounded-lg border-2 border-ink/15 bg-cream p-3">
+      <div className="mt-3.5 rounded-lg border border-hairline/15 bg-cream p-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
           Demo · Class 10 Maths
         </p>
@@ -392,8 +392,8 @@ function ParentMock() {
         <div className="mt-2.5 flex justify-end">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md border-2 border-ink bg-coral px-3 py-1.5 text-[11px] font-bold text-white",
-              "shadow-[2px_2px_0_0_#1c1a17]",
+              "inline-flex items-center gap-1.5 rounded-md border border-hairline bg-coral px-3 py-1.5 text-[11px] font-bold text-white",
+              "shadow-[0_4px_12px_rgba(26,35,28,0.06)]",
             )}
           >
             <Send className="h-3 w-3" />
@@ -403,8 +403,8 @@ function ParentMock() {
       </div>
 
       <div className="mt-3 space-y-2">
-        <div className="flex items-center gap-2.5 rounded-lg border-2 border-ink/15 bg-butter/60 px-3 py-2.5">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-white">
+        <div className="flex items-center gap-2.5 rounded-lg border border-hairline/15 bg-butter/60 px-3 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hairline bg-white">
             <Check className="h-3.5 w-3.5 text-ink" />
           </span>
           <p className="text-xs font-bold text-ink">
@@ -414,8 +414,8 @@ function ParentMock() {
             </span>
           </p>
         </div>
-        <div className="flex items-center gap-2.5 rounded-lg border-2 border-ink bg-sage-wash px-3 py-2.5">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-sage">
+        <div className="flex items-center gap-2.5 rounded-lg border border-hairline bg-sage-wash px-3 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hairline bg-sage">
             <MessageCircle className="h-3.5 w-3.5 text-white" />
           </span>
           <p className="text-xs font-bold text-ink">
@@ -437,9 +437,9 @@ function MentorMock() {
         </span>
       </div>
 
-      <div className="mt-3 rounded-lg border-2 border-ink/15 bg-cream p-3">
+      <div className="mt-3 rounded-lg border border-hairline/15 bg-cream p-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md border-2 border-ink bg-sky text-xs font-bold text-ink">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-sky text-xs font-bold text-ink">
             RK
           </span>
           <div className="min-w-0 flex-1">
@@ -455,14 +455,14 @@ function MentorMock() {
         <div className="mt-3 flex items-center gap-2">
           <span
             className={cn(
-              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border-2 border-ink bg-sage px-3 py-2 text-[11px] font-bold text-white",
-              "shadow-[2px_2px_0_0_#1c1a17]",
+              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-hairline bg-sage px-3 py-2 text-[11px] font-bold text-white",
+              "shadow-[0_4px_12px_rgba(26,35,28,0.06)]",
             )}
           >
             <Check className="h-3.5 w-3.5" />
             Confirm
           </span>
-          <span className="inline-flex flex-1 items-center justify-center rounded-md border-2 border-ink/30 bg-white px-3 py-2 text-[11px] font-bold text-muted">
+          <span className="inline-flex flex-1 items-center justify-center rounded-md border border-hairline/30 bg-white px-3 py-2 text-[11px] font-bold text-muted">
             Decline
           </span>
         </div>
@@ -471,8 +471,8 @@ function MentorMock() {
         </p>
       </div>
 
-      <div className="mt-3 flex items-center gap-2.5 rounded-lg border-2 border-ink bg-sage-wash px-3 py-2.5">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-sage">
+      <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-hairline bg-sage-wash px-3 py-2.5">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hairline bg-sage">
           <Check className="h-3.5 w-3.5 text-white" />
         </span>
         <p className="text-xs font-bold text-ink">

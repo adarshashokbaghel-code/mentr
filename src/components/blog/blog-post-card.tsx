@@ -32,7 +32,7 @@ export function BlogPostCard({ post }: Props) {
       <Link
         href={`/blog/${post.slug}`}
         className={cn(
-          "flex h-full min-h-[120px] flex-col rounded-2xl border-2 border-ink bg-white p-4 transition duration-200 active:scale-[0.99] sm:min-h-0 sm:p-5 lg:p-6 touch-manipulation",
+          "flex h-full min-h-[120px] flex-col rounded-2xl border border-hairline bg-white p-4 transition duration-200 active:scale-[0.99] sm:min-h-0 sm:p-5 lg:p-6 touch-manipulation",
           hardShadowSm,
           "hover:-translate-y-1",
         )}
@@ -62,7 +62,7 @@ export function BlogPostCard({ post }: Props) {
           {post.description}
         </p>
 
-        <div className="mt-4 flex items-center justify-between border-t-2 border-ink/10 pt-4 text-xs text-muted">
+        <div className="mt-4 flex items-center justify-between border-t border-hairline/10 pt-4 text-xs text-muted">
           <span className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
             {content.readTimeMinutes} min read

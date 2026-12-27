@@ -9,9 +9,9 @@ const CANONICAL_PATH = "/pricing";
 const CANONICAL = absoluteUrl(CANONICAL_PATH);
 
 export const metadata: Metadata = {
-  title: "Mentr Pricing — Free Forever & Premium for Mentors",
+  title: "Mentr Pricing — Parents never pay. Tutors from ₹199/month",
   description:
-    "Mentr pricing: ₹0 for parents and free mentors. Optional Premium is about $5/month (₹449) — unlimited pitches, 5 shared parent-contact reveals a day, the parent directory, and featured listing. Full guide to what is included and how to upgrade.",
+    "Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month to see who asked and to call or WhatsApp.",
   keywords: [
     "Mentr pricing",
     "Mentr Premium price",
@@ -19,24 +19,21 @@ export const metadata: Metadata = {
     "premium tutor plan India",
     "Mentr Premium",
     "Free vs Premium Mentr",
-    "unlimited pitches tutors",
-    "parent directory Mentr",
-    "reveal parent contact",
-    "featured mentor listing",
+    "₹199 Premium Mentr",
   ],
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: "Mentr Pricing — Free Forever & Premium for Mentors",
+    title: "Mentr Pricing — Parents never pay. Tutors from ₹199/month",
     description:
-      "Parents and free mentors pay nothing. Premium is about $5/month for unlimited pitches, shared parent reveals, and the full mentor playbook.",
+      "Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month to see parent requests and reply.",
     url: CANONICAL,
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mentr Pricing — Free Forever & Premium for Mentors",
+    title: "Mentr Pricing — Parents never pay. Tutors from ₹199/month",
     description:
-      "₹0 for parents and free mentors. Optional Premium at about $5/month, with the full feature guide.",
+      "₹0 for parents. Tutors list free. Premium ₹199/month to see who asked and reply.",
   },
   robots: { index: true, follow: true },
 };
@@ -45,42 +42,42 @@ const FAQS = [
   {
     question: "Is Mentr free?",
     answer:
-      "Yes for parents and for mentors on the Free plan. Search, listing, demos, and pitches stay free, with a fair-use cap of 3 pitches a day on Free. Premium is optional and mentor-side only.",
+      "Parents never pay. Tutors list free and can pitch 2 times a day. Premium is ₹199/month when a tutor wants to see who asked and reply.",
   },
   {
     question: "What is Mentr Premium?",
     answer:
-      "Mentr Premium is an optional mentor plan at about $5/month (≈ ₹449). Premium adds unlimited board pitches, 5 parent-contact reveals per day shared by the parent directory and Reveal parent on the requirements board, featured landing placement, Premium badges in search, and priority support (SPOC).",
+      "Premium is ₹199/month for tutors. It shows the parent who asked, including name and phone, so the tutor can accept and reply. Unlimited pitches stay included.",
   },
   {
     question: "Do parents pay for Premium?",
     answer:
-      "No. Parents never pay to search tutors or book a demo. Premium is mentor-side only.",
+      "No. Parents never pay to search tutors or book a demo.",
   },
   {
-    question: "How many parent contacts can I reveal?",
+    question: "What can a free tutor see?",
     answer:
-      "Five new parent contacts per day (IST midnight reset). Reveal parent on the requirements board and a reveal in the parent directory count toward the same 5. They are not separate limits. Each unlock stays visible for 2 hours, then locks again.",
+      "Free tutors can list, browse the board, and pitch 2 times a day. A parent can still send a request, but on Free it stays locked until Premium.",
   },
   {
     question: "How do I upgrade?",
     answer:
-      "Open /mentrpricing or the Premium card on your dashboard, pick 2, 3, or 4 months, pay with Razorpay, and Premium activates after payment is verified. This guide lives at /pricing.",
+      "Open /mentrpricing or the Premium card on your dashboard, pick 1, 3, or 12 months, pay ₹199, ₹499, or ₹1,499 with Razorpay. Premium activates after payment is verified.",
   },
 ];
 
 const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "Mentr pricing — Premium for mentors, the full playbook",
+  headline: "Mentr pricing — parents never pay, tutors from ₹199/month",
   description:
-    "Mentr pricing: free for parents and free mentors. Optional Premium at about $5/month (₹449), with unlimited pitches and where each feature lives.",
+    "Parents never pay. Tutors list free. Premium is ₹199/month to see who asked and reply.",
   author: { "@type": "Organization", name: SITE_BRAND },
   publisher: { "@type": "Organization", name: SITE_BRAND, url: SITE_URL },
   mainEntityOfPage: CANONICAL,
   url: CANONICAL,
   datePublished: "2026-09-23",
-  dateModified: "2026-10-08",
+  dateModified: "2026-12-27",
 };
 
 export default function PricingPage() {

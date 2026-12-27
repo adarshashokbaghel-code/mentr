@@ -126,7 +126,7 @@ export function citySubjectGuide(
       ? `Filter for Online, student's home, or tutor's home. ${meta.localNote}`
       : `Most ${cityName} listings emphasise online ${subject.toLowerCase()} sessions that fit your time zone. Where home visits exist, profiles show the mode clearly so you can choose before connecting.`,
     verification:
-      "Verified tutors on Mentr complete identity and credential checks. Look for the Verified badge, a clear bio, subjects/classes taught, and open slots. Book a demo with a time. The tutor sees your number and confirms the slot.",
+      "Verified tutors on Mentr complete identity and credential checks. Look for the Verified badge, a clear bio, subjects/classes taught, and open slots. Book a demo with a time. A Premium tutor can see your number and confirm. A Free tutor sees that a request arrived, without your name or phone.",
     subjectFocus: focus,
     sections: [
       {

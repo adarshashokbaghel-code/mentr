@@ -182,7 +182,7 @@ function FilterSelect<T extends string>({
   return (
     <label
       className={cn(
-        "relative inline-flex h-10 shrink-0 items-center rounded-lg border-2 text-[13px] font-bold transition",
+        "relative inline-flex h-10 shrink-0 items-center rounded-lg border text-[13px] font-bold transition",
         active
           ? "border-ink bg-ink text-white"
           : "border-ink/10 bg-cream text-ink hover:border-ink/25",
@@ -219,7 +219,7 @@ function PreviewRow({ teacher }: { teacher: Teacher }) {
   return (
     <Link
       href={`/teachers/${teacher.id}`}
-      className="flex items-center justify-between gap-3 rounded-xl border-2 border-ink/10 bg-white p-3 transition hover:border-ink/30 hover:shadow-[2px_2px_0_0_#1c1a17]"
+      className="flex items-center justify-between gap-3 rounded-xl border border-hairline/10 bg-white p-3 transition hover:border-ink/30 hover:shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
     >
       <div className="flex min-w-0 items-center gap-3">
         <MentorPhoto
@@ -269,7 +269,7 @@ function MentorCard({
   const languages = (teacher.languages || []).slice(0, 3);
 
   return (
-    <article className="overflow-hidden rounded-2xl border-2 border-ink/10 bg-white transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_32px_rgba(28,26,23,0.08)]">
+    <article className="overflow-hidden rounded-2xl border border-hairline/10 bg-white transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_32px_rgba(28,26,23,0.08)]">
       <div className="flex flex-col sm:flex-row">
         <Link
           href={profileHref}
@@ -393,11 +393,11 @@ function MentorCard({
                 subjects: teacher.subjects,
               }}
               label="Book free demo"
-              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] transition hover:bg-coral-dark sm:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-coral px-5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] transition hover:bg-coral-dark sm:w-auto"
             />
             <Link
               href={profileHref}
-              className="inline-flex h-11 items-center justify-center rounded-lg border-2 border-ink/10 bg-cream px-4 text-sm font-bold text-ink transition hover:border-ink/25 hover:bg-cream-band"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-hairline/10 bg-cream px-4 text-sm font-bold text-ink transition hover:border-ink/25 hover:bg-cream-band"
             >
               View profile
             </Link>
@@ -410,7 +410,7 @@ function MentorCard({
 
 function CardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-ink/10 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-hairline/10 bg-white">
       <div className="flex flex-col sm:flex-row">
         <div className="aspect-[16/10] w-full animate-pulse bg-cream-band sm:aspect-auto sm:h-[220px] sm:w-[168px]" />
         <div className="flex-1 space-y-3 p-5">
@@ -602,7 +602,7 @@ export function PremiumMentorsLanding({
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Subject, tutor name or area"
-                      className="h-12 w-full rounded-lg border-2 border-ink/10 bg-white pl-10 pr-10 text-[15px] font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/30 focus:ring-2 focus:ring-coral/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:appearance-none"
+                      className="h-12 w-full rounded-lg border border-hairline/10 bg-white pl-10 pr-10 text-[15px] font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/30 focus:ring-2 focus:ring-coral/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:appearance-none"
                     />
                     {query ? (
                       <button
@@ -622,7 +622,7 @@ export function PremiumMentorsLanding({
                     type="button"
                     size="lg"
                     onClick={scrollToGrid}
-                    className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[3px_3px_0_0_#1c1a17] sm:w-auto sm:px-8"
+                    className="h-13 w-full max-w-full gap-2 px-5 text-base shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto sm:px-8"
                   >
                     <Search className="h-4 w-4 shrink-0" />
                     Browse tutors
@@ -632,7 +632,7 @@ export function PremiumMentorsLanding({
                     label="Tell us what you need"
                     size="lg"
                     variant="secondary"
-                    className="h-13 w-full max-w-full border-2 border-ink px-5 shadow-[3px_3px_0_0_#1c1a17] sm:w-auto sm:px-8"
+                    className="h-13 w-full max-w-full border border-hairline px-5 shadow-[0_8px_24px_rgba(26,35,28,0.06)] sm:w-auto sm:px-8"
                   />
                 </div>
 
@@ -642,14 +642,14 @@ export function PremiumMentorsLanding({
                       ? [0, 1, 2, 3].map((i) => (
                           <span
                             key={i}
-                            className="h-8 w-8 rounded-full border-2 border-cream bg-cream-band"
+                            className="h-8 w-8 rounded-full border border-cream bg-cream-band"
                           />
                         ))
                       : previewFaces.map((t) => (
                           <span
                             key={t.id}
                             title={displayName(t.name)}
-                            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-cream bg-lavender text-[10px] font-bold text-ink"
+                            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-cream bg-lavender text-[10px] font-bold text-ink"
                           >
                             {t.imageUrl ? (
                               <MentorPhoto
@@ -690,10 +690,10 @@ export function PremiumMentorsLanding({
                   <BrowserFrame
                     url="mentr.in / premiummentors"
                     headerClassName="bg-white"
-                    className="border-2 border-ink shadow-none"
+                    className="border border-hairline shadow-none"
                   >
                     <div className="bg-white">
-                      <div className="flex items-center justify-between border-b-2 border-ink/10 bg-cream px-4 py-2.5">
+                      <div className="flex items-center justify-between border-b border-hairline/10 bg-cream px-4 py-2.5">
                         <LpLiveDot label="Premium listed" />
                         <span className="text-[10px] font-bold text-muted">
                           {loading && mentors.length === 0
@@ -779,9 +779,9 @@ export function PremiumMentorsLanding({
                   onClick={() => setSubject(name)}
                   aria-pressed={subject === name}
                   className={cn(
-                    "shrink-0 rounded-lg border-2 px-3 py-1.5 text-xs font-bold transition sm:text-sm",
+                    "shrink-0 rounded-lg border px-3 py-1.5 text-xs font-bold transition sm:text-sm",
                     subject === name
-                      ? "border-ink bg-ink text-white shadow-[2px_2px_0_0_#1c1a17]"
+                      ? "border-ink bg-ink text-white shadow-[0_4px_12px_rgba(26,35,28,0.06)]"
                       : "border-transparent bg-white text-muted hover:bg-cream-band hover:text-ink",
                   )}
                 >
@@ -869,7 +869,7 @@ export function PremiumMentorsLanding({
                 ))}
               </div>
             ) : count === 0 ? (
-              <div className="rounded-2xl border-2 border-ink/10 bg-white px-6 py-12 text-center">
+              <div className="rounded-2xl border border-hairline/10 bg-white px-6 py-12 text-center">
                 <p className="font-bold text-ink">
                   No Premium tutors match these filters.
                 </p>
@@ -881,13 +881,13 @@ export function PremiumMentorsLanding({
                   <button
                     type="button"
                     onClick={clearAll}
-                    className="h-11 rounded-lg border-2 border-ink/10 bg-cream px-4 text-sm font-bold text-ink hover:border-ink/25"
+                    className="h-11 rounded-lg border border-hairline/10 bg-cream px-4 text-sm font-bold text-ink hover:border-ink/25"
                   >
                     Clear filters
                   </button>
                   <Link
                     href="/search"
-                    className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-coral px-4 text-sm font-bold text-white shadow-[3px_3px_0_0_#1c1a17] hover:bg-coral-dark"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-coral px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(26,35,28,0.06)] hover:bg-coral-dark"
                   >
                     See all tutors
                     <ArrowRight className="h-4 w-4" />
@@ -957,7 +957,7 @@ export function PremiumMentorsLanding({
               <PostRequirementButton
                 label="Post a tuition requirement"
                 size="lg"
-                className="h-12 shadow-[3px_3px_0_0_#1c1a17]"
+                className="h-12 shadow-[0_8px_24px_rgba(26,35,28,0.06)]"
               />
               <Link
                 href="/search"
@@ -988,7 +988,7 @@ export function PremiumMentorsLanding({
                 .
               </p>
             </div>
-            <div className="divide-y divide-hairline rounded-2xl border-2 border-ink/10 bg-cream/40">
+            <div className="divide-y divide-hairline rounded-2xl border border-hairline/10 bg-cream/40">
               {FAQS.map((item) => (
                 <details key={item.q} className="group">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[15px] font-bold text-ink sm:px-5 [&::-webkit-details-marker]:hidden">

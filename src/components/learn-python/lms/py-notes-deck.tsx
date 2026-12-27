@@ -223,7 +223,7 @@ function CheckBlock({ block, slug }: { block: QuickCheck; slug: string }) {
   }
 
   return (
-    <div className="no-swipe border-2 border-ink bg-[#fbfaf7]">
+    <div className="no-swipe border border-hairline bg-[#fbfaf7]">
       <p className="flex items-center gap-2 border-b border-ink/15 px-4 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink">
         <Zap className="h-3.5 w-3.5 fill-[#f6b73c] text-[#e0a83a]" /> Quick check
         <span className="ml-auto font-normal normal-case tracking-normal text-muted">+{PY_XP.quickCheck} XP if right first time</span>
@@ -335,8 +335,8 @@ function Flow({ title, steps }: Extract<NoteBlock, { type: "flow" }>) {
             <span
               className={cn(
                 "flex min-h-[42px] w-full items-center justify-center px-5 py-2 text-center text-[13.5px] font-semibold text-ink",
-                s.kind === "terminal" && "rounded-full border-2 border-ink bg-white",
-                s.kind === "process" && "border-2 border-ink bg-white",
+                s.kind === "terminal" && "rounded-full border border-hairline bg-white",
+                s.kind === "process" && "border border-hairline bg-white",
                 s.kind === "io" && "bg-ink text-white [clip-path:polygon(9%_0,100%_0,91%_100%,0_100%)]",
                 s.kind === "decision" &&
                   "min-h-[64px] bg-[#f6c95b] [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)]",

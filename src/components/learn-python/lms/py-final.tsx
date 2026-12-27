@@ -369,14 +369,14 @@ function Workspace({ project }: { project: PyProject }) {
         <button
           type="button"
           onClick={() => setMobilePane("brief")}
-          className={cn("flex-1 py-2.5 text-[13px] font-bold", mobilePane === "brief" ? "border-b-2 border-ink text-ink" : "text-muted")}
+          className={cn("flex-1 py-2.5 text-[13px] font-bold", mobilePane === "brief" ? "border-b border-hairline text-ink" : "text-muted")}
         >
           Brief
         </button>
         <button
           type="button"
           onClick={() => setMobilePane("code")}
-          className={cn("flex-1 py-2.5 text-[13px] font-bold", mobilePane === "code" ? "border-b-2 border-ink text-ink" : "text-muted")}
+          className={cn("flex-1 py-2.5 text-[13px] font-bold", mobilePane === "code" ? "border-b border-hairline text-ink" : "text-muted")}
         >
           Code
         </button>

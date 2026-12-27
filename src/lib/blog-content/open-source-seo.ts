@@ -4,100 +4,81 @@ export const OPEN_SOURCE_SEO_ARTICLES: Record<string, ArticleContent> = {
   "contribute-to-mentr-open-source": {
     slug: "contribute-to-mentr-open-source",
     publishedAt: "2026-09-20",
-    updatedAt: "2026-09-20",
-    readTimeMinutes: 9,
+    updatedAt: "2026-12-27",
+    readTimeMinutes: 7,
     author: "Mentr Editorial Team",
     intro:
-      "Looking for a real open-source project to contribute to — not a toy TODO app? Mentr is a production MIT-licensed tutor-parent marketplace (Next.js, Express, MongoDB) used by parents and tutors worldwide. This guide explains how developers can fork, ship pull requests, find good first issues, and why edtech that stays free needs contributors.",
+      "Mentr is a proprietary tutor and mentor platform by Paprly. Parents search, post a requirement, and book a demo for free. Tutors list free, pitch 2 times a day on Free, and can buy Premium at ₹199/month to see who asked and reply. This guide explains the product for families and tutors — not a contributor handbook.",
     sections: [
       {
-        heading: "Why contribute to an open-source tutoring platform?",
+        heading: "What Mentr is",
         blocks: [
           {
             type: "paragraph",
-            text: "Most edtech products hide fees until you are locked in. Mentr publishes the opposite promise in public code: ₹0 platform fee for parents and faculty, WhatsApp unlock only after mutual acceptance, and no commission on sessions. When you contribute, you improve a product people actually use — search, auth, connections, notifications, SEO landings — while keeping education infrastructure free.",
+            text: "Mentr connects parents and adult students with verified tutors and mentors nearby or online. It is a connector, not a tuition agency. Session fees stay between the parent and the tutor. Mentr takes no commission.",
           },
           {
             type: "list",
             items: [
-              "Stack: Next.js App Router, React, TypeScript, Express 5, MongoDB, Tailwind CSS",
-              "License: MIT — fork, audit, deploy for your community",
-              "Repo: github.com/adarshashokbaghel-code/mentr",
-              "Contributor guide: CONTRIBUTING.md in the repository root",
-              "Product surface: mentr.in/open-source (live GitHub stats and roadmap)",
+              "Parents: search, post, and book demos at ₹0",
+              "Tutors: list free, keep 100% of tuition",
+              "Free inbound: the request arrives locked until Premium",
+              "Premium: ₹199 for 1 month, ₹499 for 3 months, or ₹1,499 for 12 months",
             ],
-          },
-          {
-            type: "callout",
-            title: "Good for newcomers",
-            text: "Issues labeled good first issue and help wanted are scoped for first-time contributors. Keep PRs focused — one fix or feature per pull request — and run npm run lint plus npm run build before you open the PR.",
           },
         ],
       },
       {
-        heading: "How to contribute in five steps",
+        heading: "How a family starts",
         blocks: [
           {
             type: "list",
             ordered: true,
             items: [
-              "Fork github.com/adarshashokbaghel-code/mentr and create a branch from main",
-              "npm install, copy .env.example, run npm run dev (Next.js + Express together)",
-              "Pick a focused change — bug fix, docs, accessibility, SEO page, or UI polish",
-              "Run npm run lint and npm run build",
-              "Open a pull request describing what changed and why; link related issues",
+              "Create a parent account with email OTP",
+              "Search verified tutors, or post a requirement",
+              "Book a demo with the tutor you chose",
+              "Track the request on the parent dashboard",
             ],
-          },
-          {
-            type: "paragraph",
-            text: "Useful starter areas: loading and error states, search card UX, FAQ and blog SEO pages, accessibility (skip links, focus), CONTRIBUTING and CI docs, and small Express API hardening. Avoid dumping secrets into PRs — never commit .env files.",
           },
         ],
       },
       {
-        heading: "What open-source developers get from Mentr",
+        heading: "How a tutor starts",
         blocks: [
           {
             type: "paragraph",
-            text: "You practise a full-stack product under a real brand (Mentr by Paprly), with public review and merge history. Schools and parents can audit that there is no hidden paywall engine — your contributions reinforce that trust. If you want an open-source edtech portfolio piece, merged PRs on Mentr are concrete proof.",
+            text: "Faculty sign up, complete a profile, and go live after verification. On Free, demo requests can land, but the parent stays hidden and the tutor cannot accept or reply until Premium. Premium is prepaid in rupees through Razorpay and does not auto-renew.",
           },
           {
             type: "callout",
             title: "Built by Paprly",
-            text: "Mentr is a Paprly product. The mission is simple: keep things that should be free, free — search, connect, and WhatsApp after mutual accept, with no commission engine.",
+            text: "Mentr is a Paprly product. Support: hello@mentr.in. Product overview: mentr.in/open-source. Pricing: mentr.in/pricing.",
           },
         ],
       },
     ],
     faqs: [
       {
-        question: "Where is the Mentr open source repository?",
+        question: "Do parents pay Mentr?",
         answer:
-          "https://github.com/adarshashokbaghel-code/mentr — MIT licensed. Product overview and live contributor stats: https://mentr.in/open-source",
+          "No. Parents never pay to search, post, or book a demo. They pay the tutor directly for sessions.",
       },
       {
-        question: "Do I need paid tools to contribute?",
+        question: "What is tutor Premium?",
         answer:
-          "No. Local setup uses free tooling (Node, npm, MongoDB). Optional GITHUB_TOKEN only raises API rate limits for the open-source page stats — not required to contribute.",
+          "Premium is ₹199/month. It shows the parent who asked — name, phone, WhatsApp — so the tutor can accept and reply. Packs: ₹499 for 3 months, ₹1,499 for 12 months.",
       },
       {
-        question: "Who reviews pull requests?",
+        question: "Is Mentr a tuition agency?",
         answer:
-          "Maintainers on the Mentr / Paprly team review PRs. Keep changes small, responsive to feedback, and linked to issues when possible.",
-      },
-      {
-        question: "Is Mentr a good first open source project?",
-        answer:
-          "Yes if you know TypeScript or React basics. Start with docs, UI polish, or good first issue labels before large features.",
+          "No. Mentr does not employ tutors or take a cut of fees. Timing, fees, and location stay between parent and tutor.",
       },
     ],
     relatedLinks: [
-      { label: "Mentr open source page", href: "/open-source" },
+      { label: "Mentr product overview", href: "/open-source" },
+      { label: "Pricing", href: "/pricing" },
       { label: "FAQ", href: "/faq" },
-      {
-        label: "Why Mentr is free and open source",
-        href: "/blog/mentr-free-open-source-guide-students-parents",
-      },
       { label: "Browse tutors free", href: "/search" },
     ],
   },
