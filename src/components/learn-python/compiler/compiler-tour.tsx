@@ -134,11 +134,8 @@ function TourFile({
     <div
       data-tour={tour}
       className={cn(
-        "mx-1.5 flex items-center gap-2 rounded-md py-1.5 pr-2 transition",
-        selected &&
-          (light
-            ? "bg-[#3d84c6]/12 text-ink shadow-[inset_3px_0_0_0_#3d84c6]"
-            : "bg-[#7eb6ea]/15 text-white shadow-[inset_3px_0_0_0_#7eb6ea]"),
+        "flex items-center gap-2 rounded-none py-1.5 pr-2 transition",
+        selected && (light ? "bg-[#e7f1fb] text-ink" : "bg-white/10 text-white"),
       )}
       style={{ paddingLeft: 12 + depth * 16 }}
     >
@@ -166,7 +163,7 @@ function TourFolder({
   return (
     <div
       data-tour={tour}
-      className="mx-1.5 flex items-center gap-2 rounded-md py-1.5 pr-2"
+      className="flex items-center gap-2 rounded-none py-1.5 pr-2"
       style={{ paddingLeft: 12 + depth * 16 }}
     >
       <ChevronRight

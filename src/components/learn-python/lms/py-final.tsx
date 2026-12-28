@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeView, PyEditor } from "@/components/learn-python/lms/py-lms-ui";
+import { AnswerLines, CodeView, PyEditor } from "@/components/learn-python/lms/py-lms-ui";
 import { usePyLms } from "@/components/learn-python/lms/py-lms-provider";
 import { PY_CERT_RULES } from "@/lib/python-lms/certificate";
 import { PY_FINAL_PATH, PY_PROFILE_PATH, pyProjectHref } from "@/lib/python-lms";
@@ -9,7 +9,7 @@ import { projectStatus, type ProjectStatus } from "@/lib/python-lms/project-prog
 import { PY_PROJECTS, getPyProject, type PyProject } from "@/lib/python-lms/projects";
 import { PY_XP } from "@/lib/python-lms/rules";
 import { COMPILER_TIMEOUT_MS } from "@/lib/python/config";
-import { getPythonEngine, supportsInteractiveInput, type OutputChunk, type RunResult } from "@/lib/python/engine";
+import { getPythonEngine, type OutputChunk, type RunResult } from "@/lib/python/engine";
 import { preloadPython, runPython } from "@/lib/python-runner";
 import { trackPythonRun } from "@/lib/python-compiler-track";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ import {
   Square,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const STATUS: Record<ProjectStatus, { label: string; className: string }> = {
   "not-started": { label: "Not started", className: "border-hairline text-muted" },
@@ -234,7 +234,7 @@ function Workspace({ project }: { project: PyProject }) {
   const { userId, projects, completeProject, viewProjectSolution, recordProjectHint } = usePyLms();
   const p = projects[project.id];
   const [code, setCode] = useState(() => readProjectDraft(userId, project.id) ?? project.starter);
-  const interactive = useSyncExternalStore(noopSubscribe, supportsInteractiveInput, () => false);
+  const [stdin, setStdin] = useState("");
   const [chunks, setChunks] = useState<OutputChunk[]>([]);
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -255,14 +255,6 @@ function Workspace({ project }: { project: PyProject }) {
 
   useEffect(() => {
     void preloadPython();
-  }, []);
-
-  useEffect(() => {
-    if (supportsInteractiveInput()) return;
-    const key = "mentr-py-final-iso";
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
-    window.location.reload();
   }, []);
 
   useEffect(() => {
@@ -311,10 +303,9 @@ function Workspace({ project }: { project: PyProject }) {
     }
     setRunning(true);
     const r = await getPythonEngine().run(code, {
-      stdin: "",
-      interactive: true,
+      stdin,
+      interactive: false,
       timeoutMs: COMPILER_TIMEOUT_MS,
-      onInputRequest: () => setAwaitingInput(true),
       onOutput: (c) => setChunks((list) => mergeChunk(list, c)),
     });
     setAwaitingInput(false);
@@ -333,11 +324,6 @@ function Workspace({ project }: { project: PyProject }) {
       durationMs: r.durationMs,
       chars: code.length,
     });
-  }
-
-  function submitInput(line: string | null) {
-    setAwaitingInput(false);
-    getPythonEngine().provideInput(line);
   }
 
   function nextHint() {
@@ -543,6 +529,7 @@ function Workspace({ project }: { project: PyProject }) {
           <div className="min-h-0 flex-1 overflow-auto">
             <PyEditor value={code} onChange={setCode} onRun={() => void runFree()} minLines={22} markLine={markLine} />
           </div>
+          <AnswerLines value={stdin} onChange={setStdin} />
 
           <div className={cn("shrink-0 overflow-hidden transition-[max-height] duration-300 ease-out", consoleOpen ? "max-h-[min(46dvh,18rem)]" : "max-h-0")}>
             <div className="flex h-[min(46dvh,18rem)] flex-col border-t border-white/10 bg-[#0b100d] text-[#e8ece9]">
@@ -559,7 +546,7 @@ function Workspace({ project }: { project: PyProject }) {
                 </button>
               </div>
               <div ref={consoleRef} className="min-h-0 flex-1 overflow-auto px-3 py-2 font-mono text-[16px] leading-[1.65] sm:text-[13.5px]">
-                <ProjectConsole chunks={chunks} result={runResult} running={running} interactive={interactive} awaitingInput={awaitingInput} onSubmitInput={submitInput} />
+                <ProjectConsole chunks={chunks} result={runResult} running={running} />
               </div>
             </div>
           </div>
@@ -610,93 +597,38 @@ function Workspace({ project }: { project: PyProject }) {
   );
 }
 
-const noopSubscribe = () => () => undefined;
-
 function mergeChunk(list: OutputChunk[], chunk: OutputChunk): OutputChunk[] {
   const last = list[list.length - 1];
   if (last && last.stream === chunk.stream) return [...list.slice(0, -1), { ...last, text: last.text + chunk.text }];
   return [...list, chunk];
 }
 
-function ConsoleInput({ onSubmit }: { onSubmit: (line: string | null) => void }) {
-  const [value, setValue] = useState("");
-  const ref = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-  }, []);
-
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "d" && e.ctrlKey && !value) {
-      e.preventDefault();
-      onSubmit(null);
-    }
-  }
-
-  return (
-    <form
-      className="inline"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit(value);
-      }}
-    >
-      <input
-        ref={ref}
-        data-py-stdin
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={onKeyDown}
-        enterKeyHint="send"
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        aria-label="Type your input and press Enter"
-        style={{ width: `${Math.max(value.length + 2, 3)}ch` }}
-        className="inline max-w-full border-b border-[#5ee0a0]/50 bg-transparent p-0 font-mono text-[16px] text-[#5ee0a0] caret-[#5ee0a0] outline-none focus:border-[#5ee0a0] sm:text-[13.5px]"
-      />
-    </form>
-  );
-}
-
 function ProjectConsole({
   chunks,
   result,
   running,
-  interactive,
-  awaitingInput,
-  onSubmitInput,
 }: {
   chunks: OutputChunk[];
   result: RunResult | null;
   running: boolean;
-  interactive: boolean;
-  awaitingInput: boolean;
-  onSubmitInput: (line: string | null) => void;
 }) {
-  if (!chunks.length && !result && !awaitingInput) {
+  if (!chunks.length && !result) {
     return (
       <p className="text-white/30">
-        {running
-          ? ""
-          : interactive
-            ? "Press Run. When the program asks for input(), type the answer on this line and press Enter."
-            : "Press Run to see your program's output here."}
+        {running ? "" : "Press Run. Put input() answers in the Input box, one per line."}
       </p>
     );
   }
   const e = result?.error;
   return (
     <>
-      {(chunks.length > 0 || awaitingInput) && (
+      {chunks.length > 0 && (
         <pre className="whitespace-pre-wrap break-words">
           {chunks.map((c, i) => (
             <span key={i} className={c.stream === "stderr" ? "text-[#ff9b8a]" : c.stream === "stdin" ? "text-[#5ee0a0]" : "text-[#e8ece9]"}>
               {c.text}
             </span>
           ))}
-          {awaitingInput && <ConsoleInput onSubmit={onSubmitInput} />}
         </pre>
       )}
       {result?.ok && !chunks.length && <p className="text-white/40">(no output)</p>}

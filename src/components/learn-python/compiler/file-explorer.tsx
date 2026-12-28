@@ -4,7 +4,7 @@ import { FacultyAuthForm } from "@/components/auth/faculty-auth-form";
 import { workspacePath, type PythonFileEntry } from "@/components/learn-python/compiler/use-python-files";
 import type { UserRole } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { ChevronRight, FileCode, Folder, FolderOpen, FolderPlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ChevronRight, FileCode, Folder, FolderOpen, FolderPlus, Loader2, PanelLeftClose, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 type TreeNode = { name: string; path: string; kind: "file" | "folder"; children: TreeNode[] };
@@ -66,6 +66,7 @@ export function PythonExplorer({
   className,
   folderRequest = 0,
   localHint = false,
+  onCollapse,
 }: {
   light: boolean;
   email: string;
@@ -82,6 +83,7 @@ export function PythonExplorer({
   /** Bump to open the new-folder field. */
   folderRequest?: number;
   localHint?: boolean;
+  onCollapse?: () => void;
 }) {
   const tree = useMemo(() => buildTree(entries), [entries]);
   const folders = useMemo(
@@ -189,8 +191,8 @@ export function PythonExplorer({
   return (
     <aside
       className={cn(
-        "min-h-0 shrink-0 flex-col overflow-hidden border-r backdrop-blur-xl",
-        light ? "border-white/50 bg-white/45 text-ink" : "border-white/10 bg-white/[0.04] text-white",
+        "min-h-0 shrink-0 flex-col overflow-hidden border-r",
+        light ? "border-hairline bg-white text-ink" : "border-white/10 bg-[#15202c] text-white",
         className,
       )}
     >
@@ -204,6 +206,13 @@ export function PythonExplorer({
         <IconButton label="New folder" light={light} onClick={() => begin("folder")}>
           <FolderPlus className="h-3.5 w-3.5" />
         </IconButton>
+        {onCollapse ? (
+          <span className="hidden lg:inline-flex">
+            <IconButton label="Collapse explorer" light={light} onClick={onCollapse}>
+              <PanelLeftClose className="h-3.5 w-3.5" />
+            </IconButton>
+          </span>
+        ) : null}
       </div>
       {draft && (
         <form
@@ -222,16 +231,16 @@ export function PythonExplorer({
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={cn(
-              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
+              "w-full rounded-none border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           />
           {draftError && <p className="mt-1 text-[11px] text-[#c2410c]">{draftError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
+            <button type="submit" className="rounded-none bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Create
             </button>
-            <button type="button" onClick={() => setDraft(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setDraft(null)} className={cn("rounded-none px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -251,16 +260,16 @@ export function PythonExplorer({
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             className={cn(
-              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
+              "w-full rounded-none border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           />
           {renameError && <p className="mt-1 text-[11px] text-[#c2410c]">{renameError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
+            <button type="submit" className="rounded-none bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Save
             </button>
-            <button type="button" onClick={() => setRenamePath(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setRenamePath(null)} className={cn("rounded-none px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -281,7 +290,7 @@ export function PythonExplorer({
             value={moveParent}
             onChange={(e) => setMoveParent(e.target.value)}
             className={cn(
-              "w-full rounded-md border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
+              "w-full rounded-none border px-2.5 py-1.5 font-mono text-[12.5px] outline-none",
               light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#1c2836] text-white",
             )}
           >
@@ -296,10 +305,10 @@ export function PythonExplorer({
           </select>
           {moveError && <p className="mt-1 text-[11px] text-[#c2410c]">{moveError}</p>}
           <div className="mt-1.5 flex gap-1.5">
-            <button type="submit" className="rounded-md bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
+            <button type="submit" className="rounded-none bg-[#3d84c6] px-3 py-1.5 text-[12px] font-semibold text-white">
               Move
             </button>
-            <button type="button" onClick={() => setMovePath(null)} className={cn("rounded-md px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
+            <button type="button" onClick={() => setMovePath(null)} className={cn("rounded-none px-3 py-1.5 text-[12px]", light ? "text-muted" : "text-white/55")}>
               Cancel
             </button>
           </div>
@@ -332,7 +341,12 @@ export function PythonExplorer({
               }}
               onSelectFolder={(path) => {
                 setSelectedPath(path);
-                reveal(path);
+                setClosed((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(path)) next.delete(path);
+                  else next.add(path);
+                  return next;
+                });
               }}
               onCreateIn={(path, kind) => begin(kind, path)}
               onAskRename={beginRename}
@@ -357,7 +371,7 @@ export function PythonExplorer({
       {pendingDelete && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="py-delete-title">
           <button type="button" className="absolute inset-0 bg-[#101820]/55" aria-label="Cancel delete" onClick={() => setPendingDelete(null)} />
-          <div className={cn("relative z-10 w-full max-w-sm rounded-xl border p-5 shadow-xl", light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#15202c] text-white")}>
+          <div className={cn("relative z-10 w-full max-w-sm rounded-none border p-5 shadow-xl", light ? "border-hairline bg-white text-ink" : "border-white/15 bg-[#15202c] text-white")}>
             <h2 id="py-delete-title" className="text-[18px] font-extrabold leading-tight">
               Delete {pendingDelete.name}?
             </h2>
@@ -367,7 +381,7 @@ export function PythonExplorer({
                 : "This file is removed from your account."}
             </p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setPendingDelete(null)} className={cn("rounded-md px-4 py-2 text-[13.5px] font-semibold", light ? "text-muted" : "text-white/70")}>
+              <button type="button" onClick={() => setPendingDelete(null)} className={cn("rounded-none px-4 py-2 text-[13.5px] font-semibold", light ? "text-muted" : "text-white/70")}>
                 Cancel
               </button>
               <button
@@ -376,7 +390,7 @@ export function PythonExplorer({
                   onRemove(pendingDelete.path);
                   setPendingDelete(null);
                 }}
-                className="rounded-md bg-[#c2410c] px-4 py-2 text-[13.5px] font-semibold text-white"
+                className="rounded-none bg-[#c2410c] px-4 py-2 text-[13.5px] font-semibold text-white"
               >
                 Delete
               </button>
@@ -423,19 +437,19 @@ function TreeRow({
     <div>
       <div
         className={cn(
-          "group mx-1 flex items-center gap-1 rounded-md pr-1.5",
+          "group flex items-center gap-1 rounded-none pr-1.5",
           selected
             ? light
-              ? "bg-[#3d84c6]/12 shadow-[inset_3px_0_0_0_#3d84c6]"
-              : "bg-[#7eb6ea]/15 shadow-[inset_3px_0_0_0_#7eb6ea]"
+              ? "bg-[#e7f1fb]"
+              : "bg-white/10"
             : light
-              ? "hover:bg-white/60"
+              ? "hover:bg-[#f4f7fb]"
               : "hover:bg-white/5",
         )}
         style={{ paddingLeft: 8 + depth * 12 }}
       >
         {node.kind === "folder" ? (
-          <button type="button" aria-label={open ? "Collapse folder" : "Expand folder"} onClick={() => onToggle(node.path)} className="rounded-sm p-0.5">
+          <button type="button" aria-label={open ? "Collapse folder" : "Expand folder"} onClick={() => onToggle(node.path)} className="rounded-none p-0.5">
             <ChevronRight className={cn("h-3.5 w-3.5 transition", open && "rotate-90", light ? "text-muted" : "text-white/50")} />
           </button>
         ) : (
@@ -543,7 +557,7 @@ function IconButton({ label, light, onClick, children }: { label: string; light:
       title={label}
       onClick={onClick}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded-md transition",
+        "flex h-7 w-7 items-center justify-center rounded-none transition",
         light ? "text-muted hover:bg-white hover:text-ink" : "text-white/55 hover:bg-white/10 hover:text-white",
       )}
     >
