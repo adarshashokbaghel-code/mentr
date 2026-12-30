@@ -12,6 +12,7 @@ const HIDDEN_PREFIXES = [
   "/parent/profiling",
   "/learn",
   "/openpythoncompiler",
+  "/c/",
   "/admin",
   "/loop/solve",
   "/loop/aptitude/solve",

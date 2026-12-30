@@ -84,7 +84,7 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
               "Open the page on your phone — can you reach Run without zooming?",
               "Import numpy or another package you need for school — does it load or fail silently?",
               "Read the privacy line — does it say code is executed on a server? If yes, treat it like uploading homework.",
-              "Check whether sign-up is required before the second Run — many “free” tools are freemium.",
+              "Check whether core features sit behind a paywall — many “free” tools are freemium.",
             ],
           },
           {
@@ -110,7 +110,7 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
           },
           {
             type: "cta",
-            title: "Run Python now — free, no account",
+            title: "Run Python now — free, in your browser",
             text: "Opens the browser IDE. First visit downloads Python once; later visits reuse cache.",
             label: "Open the free Python compiler",
             href: COMPILER,
@@ -158,9 +158,9 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
     ],
     faqs: [
       {
-        question: "Is there a completely free Python compiler with no sign-up?",
+        question: "Is there a completely free Python compiler?",
         answer:
-          "Yes. Mentr’s Python compiler requires no account. Open the page, write code, press Run. Optional share links publish a snapshot you choose — they are not automatic.",
+          "Yes. Mentr’s Python compiler is free. Open the page, write code, press Run, and log in with a free account to keep going. Optional share links publish a snapshot you choose — they are not automatic.",
       },
       {
         question: "What is the difference between a Python compiler and an online Python IDE?",
@@ -378,7 +378,7 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
         blocks: [
           {
             type: "paragraph",
-            text: "GitHub is right for portfolios. Colab is right for notebooks and GPUs. For Class 8–12 homework and lab viva prep, a one-click share into a browser IDE wins on friction: no account required for the viewer to Run.",
+            text: "GitHub is right for portfolios. Colab is right for notebooks and GPUs. For Class 8–12 homework and lab viva prep, a one-click share into a browser IDE wins on friction: the viewer can Run it straight away.",
           },
           {
             type: "callout",
@@ -562,7 +562,7 @@ export const COMPILER_SEO_NOV2026: Record<string, ArticleContent> = {
             caption: "Student checklist (India)",
             headers: ["Check", "Why it matters"],
             rows: [
-              ["Free, no sign-up to Run", "Labs and borrowed phones"],
+              ["Free, quick to start", "Labs and borrowed phones"],
               ["CPython version shown", "Matches textbook examples"],
               ["Mobile tabs", "Homework on the commute"],
               ["Folders + imports", "Projects beyond one file"],

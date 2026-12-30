@@ -348,7 +348,7 @@ export default async function BlogPostPage({ params }: Props) {
               slug={post.slug}
               text={
                 compilerForHref(post.ctaHref)
-                  ? "Follow along in Mentr's free online compiler: it runs in your browser, on phone or desktop, with no sign-up."
+                  ? "Follow along in Mentr's free online compiler: it runs in your browser, on phone or desktop, with nothing to install."
                   : post.pillar === "for-tutors"
                   ? "Ready to grow your tutoring practice? List your profile on Mentr for free — no lead fees, no commission."
                   : post.pillar === "for-students"

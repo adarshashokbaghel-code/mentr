@@ -116,7 +116,7 @@ export function AdminPythonCompiler({ adminKey }: { adminKey: string }) {
             value={formatCount(open?.runs ?? 0)}
             accent="sage"
             delta={{ current: week.openRuns, previous: week.previousOpenRuns }}
-            sub="Public, no sign-in"
+            sub="Public compiler"
           />
         </div>
       </AdminSection>

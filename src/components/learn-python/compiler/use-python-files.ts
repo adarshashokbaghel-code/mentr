@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_TEMPLATE } from "@/components/learn-python/compiler/templates";
 import { ApiError, pythonFilesApi, type PythonWorkspaceEntry } from "@/lib/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -78,6 +79,77 @@ function writeLocal(entries: PythonFileEntry[], activePath: string) {
   }
 }
 
+type WorkspaceFiles = { entries: PythonFileEntry[]; activePath: string };
+
+// Same caps as server/services/python-workspace.ts.
+const MAX_ENTRIES = 80;
+const MAX_FILE_CHARS = 80_000;
+const MAX_TOTAL_CHARS = 400_000;
+const MAX_DEPTH = 6;
+
+function freePath(taken: Set<string>, path: string) {
+  const parent = parentOf(path);
+  const name = baseName(path);
+  const dot = name.lastIndexOf(".");
+  const stem = (dot > 0 ? name.slice(0, dot) : name).slice(0, 36);
+  const ext = dot > 0 ? name.slice(dot) : "";
+  for (let n = 2; ; n += 1) {
+    const next = `${parent ? `${parent}/` : ""}${stem}_${n}${ext}`;
+    if (!taken.has(next)) return next;
+  }
+}
+
+/**
+ * Adds the files written before login to the account's saved files.
+ * Saved work is never overwritten. Returns null when the result would not fit.
+ */
+function mergeGuestFiles(saved: PythonFileEntry[], guest: WorkspaceFiles): WorkspaceFiles | null {
+  const savedByPath = new Map(saved.map((entry) => [entry.path, entry]));
+  const guestFiles = guest.entries.filter((entry) => entry.kind === "file");
+  const replaceable = (entry: PythonFileEntry) =>
+    entry.kind === "file" && (!entry.content.trim() || entry.content.trim() === DEFAULT_TEMPLATE.code.trim());
+
+  const clashes = guest.entries.some((entry) => {
+    const existing = savedByPath.get(entry.path);
+    if (!existing) return false;
+    if (existing.kind !== entry.kind) return true;
+    return entry.kind === "file" && existing.content !== entry.content && !replaceable(existing);
+  });
+
+  let incoming = guest.entries;
+  let activePath = guest.activePath;
+  if (clashes) {
+    const taken = new Set(saved.map((entry) => entry.path.split("/")[0]));
+    if (guest.entries.length === 1 && guestFiles.length === 1) {
+      activePath = freePath(taken, guestFiles[0].path);
+      incoming = [{ ...guestFiles[0], path: activePath }];
+    } else {
+      // Keep a multi-file project together so its imports still resolve.
+      const folder = taken.has("my_code") ? freePath(taken, "my_code") : "my_code";
+      incoming = [
+        { path: folder, kind: "folder", content: "" },
+        ...guest.entries.map((entry) => ({ ...entry, path: `${folder}/${entry.path}` })),
+      ];
+      activePath = `${folder}/${guest.activePath}`;
+    }
+  }
+
+  const merged = new Map(savedByPath);
+  for (const entry of incoming) merged.set(entry.path, entry);
+  const entries = [...merged.values()];
+  const total = entries.reduce((sum, entry) => sum + entry.content.length, 0);
+  const fits =
+    entries.length <= MAX_ENTRIES &&
+    total <= MAX_TOTAL_CHARS &&
+    incoming.every(
+      (entry) =>
+        entry.content.length <= MAX_FILE_CHARS &&
+        entry.path.split("/").length <= MAX_DEPTH &&
+        entry.path.split("/").every((part) => NAME.test(part)),
+    );
+  return fits ? { entries, activePath } : null;
+}
+
 export function usePythonFiles(mode: PythonFilesMode) {
   const enabled = mode !== "off";
   const [entries, setEntries] = useState<PythonFileEntry[]>([]);
@@ -92,6 +164,14 @@ export function usePythonFiles(mode: PythonFilesMode) {
   const pending = useRef<{ entries: PythonFileEntry[]; active: string } | null>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const [loadedMode, setLoadedMode] = useState<PythonFilesMode | null>(null);
+  const carried = useRef<WorkspaceFiles | null>(null);
+  const keptLocal = useRef(false);
+  const [isKeptLocal, setIsKeptLocal] = useState(false);
+  const latest = useRef<WorkspaceFiles>({ entries: [], activePath: "" });
+  useEffect(() => {
+    latest.current = { entries, activePath };
+  }, [entries, activePath]);
 
   const flush = useCallback(() => {
     const payload = pending.current;
@@ -99,7 +179,7 @@ export function usePythonFiles(mode: PythonFilesMode) {
     pending.current = null;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
 
-    if (modeRef.current === "local") {
+    if (modeRef.current === "local" || keptLocal.current) {
       writeLocal(payload.entries, payload.active);
       setSaving(false);
       setError(null);
@@ -129,7 +209,7 @@ export function usePythonFiles(mode: PythonFilesMode) {
     (nextEntries: PythonFileEntry[], nextActive: string) => {
       pending.current = { entries: nextEntries, active: nextActive };
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
-      if (modeRef.current === "local") {
+      if (modeRef.current === "local" || keptLocal.current) {
         writeLocal(nextEntries, nextActive);
         return;
       }
@@ -156,6 +236,8 @@ export function usePythonFiles(mode: PythonFilesMode) {
     }
     const gen = ++generation.current;
     setReady(false);
+    keptLocal.current = false;
+    setIsKeptLocal(false);
 
     if (mode === "local") {
       const local = readLocal();
@@ -165,15 +247,48 @@ export function usePythonFiles(mode: PythonFilesMode) {
       setActivePath(local.activePath);
       setShowSetup(local.entries.length === 0);
       setError(null);
+      setLoadedMode("local");
       setReady(true);
       return;
     }
+
+    const stayLocal = (guest: WorkspaceFiles) => {
+      keptLocal.current = true;
+      setIsKeptLocal(true);
+      writeLocal(guest.entries, guest.activePath);
+      setEntries(guest.entries);
+      setActivePath(guest.activePath);
+      setShowSetup(false);
+      setError(null);
+      setLoadedMode("cloud");
+      setReady(true);
+    };
 
     void pythonFilesApi
       .get()
       .then((data) => {
         if (generation.current !== gen) return;
         setEmail(data.email);
+        const guest = carried.current;
+        if (guest) {
+          carried.current = null;
+          pending.current = null;
+          const merged = mergeGuestFiles(data.entries, guest);
+          if (!merged) {
+            stayLocal(guest);
+            return;
+          }
+          setEntries(merged.entries);
+          setActivePath(merged.activePath);
+          setShowSetup(false);
+          setError(null);
+          setLoadedMode("cloud");
+          setReady(true);
+          pending.current = { entries: merged.entries, active: merged.activePath };
+          flush();
+          return;
+        }
+        setLoadedMode("cloud");
         if (pending.current) {
           setReady(true);
           return;
@@ -186,10 +301,31 @@ export function usePythonFiles(mode: PythonFilesMode) {
       })
       .catch((err: unknown) => {
         if (generation.current !== gen) return;
+        if (carried.current) {
+          stayLocal(carried.current);
+          carried.current = null;
+          pending.current = null;
+          return;
+        }
+        setLoadedMode("cloud");
         setError(err instanceof ApiError ? err.message : "Could not open your files.");
         setReady(true);
       });
-  }, [mode]);
+  }, [mode, flush]);
+
+  /** Call just before login so the code on screen moves into the account. */
+  const carryOver = useCallback((code: string) => {
+    const { entries: current, activePath: active } = latest.current;
+    const hasActive = current.some((entry) => entry.kind === "file" && entry.path === active);
+    const taken = new Set(current.map((entry) => entry.path));
+    const path = hasActive ? active : taken.has("main.py") ? freePath(taken, "main.py") : "main.py";
+    const next = hasActive
+      ? current.map((entry) => (entry.path === path ? { ...entry, content: code } : entry))
+      : [...current, { path, kind: "file" as const, content: code }];
+    carried.current = { entries: next, activePath: path };
+    pending.current = null;
+    writeLocal(next, path);
+  }, []);
 
   const commit = useCallback(
     (nextEntries: PythonFileEntry[], nextActive: string) => {
@@ -401,8 +537,10 @@ export function usePythonFiles(mode: PythonFilesMode) {
 
   return {
     enabled,
-    mode,
-    ready,
+    mode: isKeptLocal ? ("local" as const) : mode,
+    // False from the first render after a mode switch, before the load effect runs.
+    ready: ready && loadedMode === mode,
+    carryOver,
     email,
     entries,
     activePath,

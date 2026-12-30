@@ -2,6 +2,8 @@
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { CompilerIdeMenu } from "@/components/learn-python/compiler/compiler-ide-menu";
+import { CompilerLoginDialog } from "@/components/learn-python/compiler/compiler-login-dialog";
+import { refundGuestRun, takeGuestRun } from "@/components/learn-python/compiler/guest-runs";
 import { CompilerPromo } from "@/components/learn-python/compiler/compiler-promo";
 import { ExecutionView } from "@/components/learn-python/compiler/execution-view";
 import { CompilerTour } from "@/components/learn-python/compiler/compiler-tour";
@@ -207,7 +209,12 @@ export function PyCompiler({
 } = {}) {
   const { user, loading: authLoading } = useAuth();
   const cloudFiles = user?.role === "parent" || user?.role === "faculty";
-  const filesMode = cloudFiles ? "cloud" : "local";
+  // Logging in on a share link leaves the shared code on this device.
+  const [keepLocal, setKeepLocal] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [deferredRun, setDeferredRun] = useState<"run" | "viz" | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const filesMode = cloudFiles && !keepLocal ? "cloud" : "local";
   const files = usePythonFiles(filesMode);
   const [filesOpen, setFilesOpen] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
@@ -304,11 +311,12 @@ export function PyCompiler({
 
   const seededMain = useRef(false);
   useEffect(() => {
-    if (!files.ready || files.entries.length > 0 || seededMain.current || initialShare) return;
+    // Seeding before the session is known would hide the account's saved files.
+    if (authLoading || !files.ready || files.entries.length > 0 || seededMain.current || initialShare) return;
     seededMain.current = true;
     skipActiveLoad.current = true;
     files.ensureFile("main.py", code || 'print("Hello, world!")\n');
-  }, [files.ready, files.entries.length, files.ensureFile, code, initialShare]);
+  }, [authLoading, files.ready, files.entries.length, files.ensureFile, code, initialShare]);
 
   function openFolderUi() {
     setFilesOpen(true);
@@ -570,8 +578,28 @@ export function PyCompiler({
     if (el) el.scrollTop = el.scrollHeight;
   }, [chunks, result]);
 
+  /** Returns whether the action may go ahead, and whether it used a guest run. */
+  function allowRun(kind: "run" | "viz"): { ok: boolean; guest: boolean } {
+    if (surface !== "open" || user) return { ok: true, guest: false };
+    if (authLoading) {
+      setDeferredRun(kind);
+      return { ok: false, guest: false };
+    }
+    if (takeGuestRun()) return { ok: true, guest: true };
+    load(code, stdin);
+    setLoginOpen(true);
+    return { ok: false, guest: false };
+  }
+
+  function closeLogin() {
+    setLoginOpen(false);
+    if (window.matchMedia("(min-width: 1024px)").matches) setFocusRequest((n) => n + 1);
+  }
+
   async function run() {
-    if (running) return;
+    if (running || loginOpen) return;
+    const access = allowRun("run");
+    if (!access.ok) return;
     vizGen.current += 1;
     setView("output");
     setTracing(false);
@@ -591,6 +619,7 @@ export function PyCompiler({
       filename: linked?.filename,
       onOutput: (c) => setChunks((list) => mergeChunk(list, c)),
     });
+    if (access.guest && r.status === "load-failed") refundGuestRun();
     setAwaitingInput(false);
     setResult(r);
     setMarkLine(r.error?.line);
@@ -661,6 +690,9 @@ export function PyCompiler({
   }
 
   async function visualize() {
+    if (loginOpen) return;
+    const access = code.trim() ? allowRun("viz") : { ok: true, guest: false };
+    if (!access.ok) return;
     const gen = ++vizGen.current;
     setView("viz");
     setTab("output");
@@ -682,6 +714,7 @@ export function PyCompiler({
       filename: linked?.filename,
       onOutput: (chunk) => setVizChunks((list) => mergeChunk(list, chunk)),
     });
+    if (access.guest && !result.ok && getPythonEngine().getSnapshot().phase === "error") refundGuestRun();
     setAwaitingInput(false);
     if (gen !== vizGen.current) return;
     setTracing(false);
@@ -695,6 +728,21 @@ export function PyCompiler({
     setTraceCode(code);
     setTraceStdin(stdin);
   }
+
+  const latestRun = useRef({ run, viz: visualize });
+  useEffect(() => {
+    latestRun.current = { run, viz: visualize };
+  });
+
+  useEffect(() => {
+    if (!deferredRun || authLoading || !files.ready) return;
+    // Wait a tick so the account's saved file reaches the editor first.
+    const t = window.setTimeout(() => {
+      setDeferredRun(null);
+      void latestRun.current[deferredRun]();
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [deferredRun, authLoading, files.ready]);
 
   const onSplitDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -1011,6 +1059,7 @@ export function PyCompiler({
               onChange={onCodeChange}
               onRun={run}
               readOnly={locked}
+              focusRequest={focusRequest}
               label={`Python code (${files.activePath || "main.py"})`}
               markLine={view === "viz" ? undefined : markLine}
               activeLine={activeLine}
@@ -1196,6 +1245,22 @@ export function PyCompiler({
             } else {
               setFolderRequest((n) => n + 1);
             }
+          }}
+        />
+      )}
+      {loginOpen && (
+        <CompilerLoginDialog
+          light={light}
+          onClose={closeLogin}
+          onBeforeSignIn={(account) => {
+            if (account.role !== "parent" && account.role !== "faculty") return;
+            if (initialShare) setKeepLocal(true);
+            else files.carryOver(code);
+          }}
+          onSignedIn={() => {
+            setTab("code");
+            closeLogin();
+            flash("You’re logged in");
           }}
         />
       )}

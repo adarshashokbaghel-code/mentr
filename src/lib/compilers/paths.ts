@@ -16,7 +16,7 @@ export const COMPILER_LINKS: { id: CompilerId; label: string; href: string; desc
     id: "python",
     label: "Free Python compiler",
     href: COMPILER_PATHS.python,
-    description: "Run Python 3.14 online — browser IDE, no sign-up",
+    description: "Run Python 3.14 online — browser IDE, nothing to install",
   },
 ];
 

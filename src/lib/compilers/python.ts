@@ -13,7 +13,7 @@ export const PYTHON_COMPILER: CompilerDef = {
   seo: {
     title: "Free Python Compiler Online — Run Python 3.14 in Browser | Mentr",
     description:
-      "Free Python compiler online: write and run real Python 3.14 in your browser. input(), folders & imports, share links, numpy — no sign-up, no install, works on phone and laptop.",
+      "Free Python compiler online: write and run real Python 3.14 in your browser. input(), folders & imports, share links, numpy — no install, works on phone and laptop.",
     primaryKeyword: "free python compiler",
     secondaryKeywords: [
       "python compiler",
@@ -34,7 +34,6 @@ export const PYTHON_COMPILER: CompilerDef = {
       "python compiler for mobile",
       "python compiler for android",
       "run python code in browser",
-      "python compiler no sign up",
       "online python compiler for students",
       "online python compiler for students india",
       "python playground online",
@@ -72,7 +71,7 @@ export const PYTHON_COMPILER: CompilerDef = {
       ["Python 3.14.2", "real CPython, not a lookalike"],
       ["0 servers", "run your code; it stays on your device"],
       ["≈ 6.3 MB", "one-time download, then cached"],
-      ["₹0", "free, no sign-up, no install"],
+      ["₹0", "free, nothing to install"],
     ],
     features: [
       { title: "Monaco editor", text: "Find, multi-cursor, brackets and Python highlighting — Ctrl/⌘ + Enter to run. Feels like a real IDE, not a textarea." },
@@ -140,7 +139,7 @@ export const PYTHON_COMPILER: CompilerDef = {
       "matplotlib / seaborn figures render as images in Output (like Colab). Interactive Plotly widgets are not supported yet.",
       "Only packages built for Pyodide can be imported; pip install isn't available. No CUDA / large neural-net training in the browser.",
       "Default runs stop after 15 seconds; Power mode allows up to 2 minutes for data and ML scripts.",
-      "Code and uploaded data stay in this browser unless you Share or Export zip.",
+      "Once you log in, code and uploaded data are saved to your Mentr account.",
     ],
     learnCta: {
       title: "New to Python? Learn it free, then practise here",
@@ -154,11 +153,11 @@ export const PYTHON_COMPILER: CompilerDef = {
     {
       question: "Where can I find a free Python compiler online?",
       answer:
-        "Mentr’s free Python compiler at mentr.in/openpythoncompiler runs real Python 3.14 in your browser with no sign-up. You can also use friendly URLs such as mentr.in/free-python-compiler or mentr.in/online-compiler/python-programming — they all open the same IDE.",
+        "Mentr’s free Python compiler at mentr.in/openpythoncompiler runs real Python 3.14 in your browser with nothing to install. You can also use friendly URLs such as mentr.in/free-python-compiler or mentr.in/online-compiler/python-programming — they all open the same IDE.",
     },
     {
       question: "Is this online Python compiler free?",
-      answer: "Yes. It is completely free, with no sign-up and nothing to install. Because your code runs on your own device, there is no server cost per run.",
+      answer: "Yes. It is free, with nothing to install. You can try it straight away, then log in with a free Mentr account to keep running code. Because your code runs on your own device, there is no server cost per run.",
     },
     {
       question: "Which Python version does it use?",
@@ -170,7 +169,7 @@ export const PYTHON_COMPILER: CompilerDef = {
     },
     {
       question: "Is my code sent to a server?",
-      answer: "No. The page downloads the Python runtime once and your program runs entirely inside your browser. Your code is saved only in this browser's local storage. Packages such as numpy are downloaded from a CDN the first time you import them; the download doesn't include your code.",
+      answer: "Your code never runs on a server. The page downloads the Python runtime once and your program runs entirely inside your browser. When you are logged in, your files are saved to your Mentr account so you can open them later. Packages such as numpy are downloaded from a CDN the first time you import them; the download doesn't include your code.",
     },
     {
       question: "Can I use it on my phone?",
@@ -193,7 +192,7 @@ export const PYTHON_COMPILER: CompilerDef = {
     },
     {
       question: "Will my code be saved?",
-      answer: "Yes, in this browser. It autosaves as you type and is still there when you come back. To keep a copy or move it to another device, use Download to save main.py.",
+      answer: "Yes. It autosaves as you type, and once you log in your files are saved to your account. To keep a copy or move it to another device, use Download to save main.py.",
     },
     {
       question: "How does a Python compiler run inside a browser?",

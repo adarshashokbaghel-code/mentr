@@ -13,6 +13,7 @@ import { PARENT_ACQUISITION_SEP2026 } from "./parent-acquisition-sep2026";
 import { GEO_KEYWORD_NOV2026 } from "./geo-keyword-nov2026";
 import { LOOP_SEO_ARTICLES } from "./loop-seo";
 import { LOOP_SEO_DEC2026 } from "./loop-seo-dec2026";
+import { RESTORED_GUIDES } from "./restored-guides";
 
 const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...FOR_STUDENTS_ARTICLES,
@@ -29,6 +30,7 @@ const ALL_ARTICLES: Record<string, ArticleContent> = {
   ...GEO_KEYWORD_NOV2026,
   ...LOOP_SEO_ARTICLES,
   ...LOOP_SEO_DEC2026,
+  ...RESTORED_GUIDES,
 };
 
 export function getArticleContent(slug: string): ArticleContent {

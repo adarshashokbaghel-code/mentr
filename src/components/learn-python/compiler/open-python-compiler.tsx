@@ -46,7 +46,7 @@ function OpenPythonCompilerInner() {
   );
 }
 
-/** Public, no sign-in: the program is saved on this device only. */
+/** Public compiler. Guests can try it before logging in; their files move to the account on login. */
 export function OpenPythonCompiler() {
   return (
     <Suspense
