@@ -340,7 +340,7 @@ export function PremiumCheckoutDialog({
         amount: order.amountMinor ?? order.amountPaise,
         currency: order.currency,
         name: "Mentr",
-        description: `Premium Mentor — ${order.months} months`,
+        description: `Premium Mentor — ${order.months} ${order.months === 1 ? "month" : "months"}`,
         order_id: order.orderId,
         prefill: {
           name: order.prefill.name,

@@ -35,7 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type View = "requests" | "upcoming" | "past";
 
@@ -98,6 +98,13 @@ export function TutorDemos({
   }, []);
 
   useEffect(reload, [reload]);
+
+  // Contact details are withheld until Premium, so refetch once it activates.
+  const wasPremium = useRef(premiumActive);
+  useEffect(() => {
+    if (premiumActive && !wasPremium.current) reload();
+    wasPremium.current = premiumActive;
+  }, [premiumActive, reload]);
 
   useEffect(() => {
     if (loading || typeof window === "undefined") return;
