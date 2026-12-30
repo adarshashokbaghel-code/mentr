@@ -833,7 +833,7 @@ emitFigures(py, id)    # savefig → post({ type: "figure", mime: "image/png", d
           <section className="border border-[#243044] bg-[#15202c] px-6 py-8 text-white sm:px-8">
             <h2 className="text-[24px] font-extrabold leading-tight sm:text-[28px]">Try it yourself</h2>
             <p className="mt-2 max-w-[56ch] text-[15px] leading-relaxed text-white/70">
-              Free, no sign-up. Open it on your phone and on your laptop. It&apos;s the same compiler.
+              Free to use. Open it on your phone and on your laptop. It&apos;s the same compiler.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href={COMPILER} className="inline-flex items-center gap-2 bg-[#3d84c6] px-5 py-3 text-[15px] font-bold transition hover:bg-[#2f6fad]">

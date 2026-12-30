@@ -17,7 +17,7 @@ export function MarketplaceArticleCta({ post }: { post: BlogPost }) {
           Run {compiler.language} {compiler.runtime.version} free in your browser
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">
-          No sign-up, nothing to install, works on your phone. Your code runs on your own device.
+          Free, nothing to install, works on your phone. Your code runs on your own device.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <TrackedLink href={compiler.path} slug={post.slug} kind="blog" content="compiler-open">

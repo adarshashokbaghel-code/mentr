@@ -16,6 +16,8 @@ type Props = {
   activeLine?: number;
   theme?: "dark" | "light";
   readOnly?: boolean;
+  /** Bump to put the cursor back in the editor. */
+  focusRequest?: number;
   className?: string;
 };
 
@@ -28,6 +30,7 @@ export function MonacoPyEditor({
   activeLine,
   theme = "light",
   readOnly = false,
+  focusRequest = 0,
   className,
 }: Props) {
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
@@ -90,6 +93,12 @@ export function MonacoPyEditor({
   useEffect(() => {
     editorRef.current?.updateOptions({ readOnly });
   }, [readOnly]);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    const frame = requestAnimationFrame(() => editorRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
 
   return (
     <div

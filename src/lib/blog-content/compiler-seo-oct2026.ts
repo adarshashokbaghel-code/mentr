@@ -103,7 +103,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
           {
             type: "cta",
             title: "Try it now",
-            text: "Free, no sign-up, and it works on your phone.",
+            text: "Free, nothing to install, and it works on your phone.",
             label: "Open the Python compiler",
             href: COMPILER,
           },
@@ -126,7 +126,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
       },
       {
         question: "Is it free to run Python online on Mentr?",
-        answer: "Yes. The compiler is free with no sign-up. Because your code runs on your own device, there is no per-run server cost.",
+        answer: "Yes. The compiler is free. You can try it straight away, then log in with a free account to keep going. Because your code runs on your own device, there is no per-run server cost.",
       },
       {
         question: "Which Python version runs?",
@@ -215,7 +215,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
           {
             type: "cta",
             title: "Run the guessing game",
-            text: "Real input() in your browser, free and with no sign-up.",
+            text: "Real input() in your browser, free and with nothing to install.",
             label: "Open the compiler",
             href: COMPILER,
           },
@@ -361,7 +361,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
             type: "list",
             ordered: true,
             items: [
-              "No sign-up. You should be able to type and run within seconds.",
+              "Quick start. You should be able to type and run within seconds.",
               "input() that works interactively, not only through a pre-filled box.",
               "Readable errors: the line number, and ideally a hint for common mistakes.",
               "Works on a phone, with a layout designed for it rather than a shrunken desktop.",
@@ -381,7 +381,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
             caption: "Mentr online Python compiler",
             headers: ["Checklist item", "Mentr"],
             rows: [
-              ["No sign-up", "Yes"],
+              ["Quick start", "Yes; a free account keeps your files"],
               ["Interactive input()", "Yes on modern browsers; Input box fallback on older ones"],
               ["Readable errors", "Trimmed traceback, clickable line, plain-English hints"],
               ["Phone layout", "Code / Input / Output tabs, bottom Run bar"],
@@ -398,7 +398,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
           {
             type: "cta",
             title: "See for yourself",
-            text: "Runs in your browser in seconds. Free, no account.",
+            text: "Runs in your browser in seconds. Free, nothing to install.",
             label: "Try Mentr's Python compiler",
             href: COMPILER,
           },
@@ -408,7 +408,7 @@ export const COMPILER_SEO_OCT2026: Record<string, ArticleContent> = {
     faqs: [
       {
         question: "What is the best free online Python compiler for beginners?",
-        answer: "One that needs no sign-up, supports interactive input(), explains errors clearly and works on a phone. A browser-based compiler such as Mentr's ticks those boxes; a notebook like Colab is better for data science.",
+        answer: "One that is quick to start, supports interactive input(), explains errors clearly and works on a phone. A browser-based compiler such as Mentr's ticks those boxes; a notebook like Colab is better for data science.",
       },
       {
         question: "Is a browser-based Python compiler as good as installed Python?",

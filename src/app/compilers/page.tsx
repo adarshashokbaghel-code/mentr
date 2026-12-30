@@ -9,7 +9,7 @@ import Link from "next/link";
 
 const TITLE = "Free Online Compilers That Run in Your Browser | Mentr";
 const DESCRIPTION =
-  "Free online compilers by Mentr. Write and run code in your browser on phone or desktop. No sign-up, nothing to install, and your code stays on your device.";
+  "Free online compilers by Mentr. Write and run code in your browser on phone or desktop. Nothing to install, and your code runs on your device.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -47,7 +47,7 @@ export default function CompilersHubPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-coral">Free tools</p>
           <h1 className="mt-2 text-[34px] font-extrabold leading-[1.1] tracking-tight sm:text-[44px]">Online compilers that run in your browser</h1>
           <p className="mt-4 max-w-[680px] text-[17px] leading-relaxed text-muted">
-            Each compiler downloads its language once and then runs your code on your own device. No server, no sign-up, and it works on a
+            Each compiler downloads its language once and then runs your code on your own device. No server runs your code, and it works on a
             phone as well as a laptop.
           </p>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">

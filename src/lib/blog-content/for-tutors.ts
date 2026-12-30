@@ -961,7 +961,7 @@ export const FOR_TUTORS_ARTICLES: Record<string, ArticleContent> = {
       { label: "Get tutoring students for free", href: "/blog/get-tutoring-students-free" },
       { label: "Best free tutor platforms in India", href: "/blog/best-free-tutor-platforms-india" },
       { label: "How tutoring platforms make money", href: "/blog/how-tutoring-platforms-make-money" },
-      { label: "How Mentr compares", href: "/comparison" },
+      { label: "Mentr vs UrbanPro", href: "/blog/mentr-vs-urbanpro" },
     ],
   },
 

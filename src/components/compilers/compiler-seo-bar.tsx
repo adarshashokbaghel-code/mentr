@@ -10,7 +10,7 @@ export function CompilerSeoBar({ def }: { def: CompilerDef }) {
     >
       <span className="font-bold text-white">Free Python compiler</span>
       <span className="text-white/50"> · </span>
-      Run {def.runtime.version} in your browser — no sign-up, no server run.
+      Run {def.runtime.version} in your browser — nothing to install, no server run.
       <span className="hidden sm:inline">
         {" "}
         <Link href="#templates" className="font-semibold text-[#7eb6ea] underline-offset-2 hover:underline">

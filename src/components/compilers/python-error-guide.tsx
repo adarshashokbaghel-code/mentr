@@ -74,7 +74,7 @@ export function PythonErrorGuideArticle({
           </pre>
         </div>
         <p className="mt-4 text-[15px] leading-relaxed text-muted">
-          Open either version in the free Python compiler — it runs in your browser with no sign-up.
+          Open either version in the free Python compiler — it runs in your browser with nothing to install.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={brokenHref} className="inline-flex items-center gap-2 border border-ink px-4 py-2.5 text-[14px] font-bold transition hover:bg-white">
