@@ -1,0 +1,10 @@
+node_modules/
+renders/*.mp4
+renders/*.png
+renders/qa-frames/
+public/recordings/*.webm
+public/recordings/*.mp4
+public/screenshots/*.png
+.auth.json
+.qa-session.json
+.venv/
