@@ -1,5 +1,14 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
+/video-production
+/video
+/public/pyodide
+/public/models
+/public/ort
+/public/ncert
+/public/models/**/*.onnx
+/public/ort/*.wasm
+/public/ort/*.mjs
+    
 # dependencies
 /node_modules
 /.pnp

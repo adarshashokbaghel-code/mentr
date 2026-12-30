@@ -8,9 +8,9 @@ export const W = 1280, H = 720, HEAD = 48, LEFT = 400, BAR = 44;
 export const COLLAB_R = 1078;
 export const PANEL_X = COLLAB_R - 360, PANEL_Y = 48;
 export const PT = {
-  collab: [1020, 26],
-  create: [PANEL_X + 200, PANEL_Y + 222],
-  copy: [PANEL_X + 360 - 16 - 44, PANEL_Y + 70],
+  collab: [1062, 32],
+  create: [PANEL_X + 262, PANEL_Y + 228],
+  copy: [PANEL_X + 360 - 16 - 14, PANEL_Y + 80],
   run: [W - 12 - 84 - 8 - 34, HEAD + 22],
 };
 
@@ -64,7 +64,7 @@ function Io({ th, title, children, pass, span }: { th: Theme; title: string; chi
   );
 }
 
-export function Dock({ th, h, py, result = false, judging = false, t = 0, reveal = 1 }: { th: Theme; h: number; py: boolean; result?: boolean; judging?: boolean; t?: number; reveal?: number }) {
+export function Dock({ th, h, py, result = false, judging = false, t = 0, reveal = 1, compact = false }: { th: Theme; h: number; py: boolean; result?: boolean; judging?: boolean; t?: number; reveal?: number; compact?: boolean }) {
   const g = th.dark ? "#34d399" : "#059669";
   const tab = (l: string, on: boolean) => (
     <div style={{ position: "relative", padding: "0 12px", height: 36, ...row(0), fontSize: 12, color: on ? th.type : th.quiet }}>
@@ -110,11 +110,11 @@ export function Dock({ th, h, py, result = false, judging = false, t = 0, reveal
             ))}
           </div>
           <div style={{ padding: 12, ...(result ? st(2) : {}) }}>
-            <div style={{ fontFamily: MONO, fontSize: 11, color: th.faint, marginBottom: 10 }}>{py ? "count_subarrays_sum" : "countSubarraysSum"}(arr, k)</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {!compact && <div style={{ fontFamily: MONO, fontSize: 11, color: th.faint, marginBottom: 10 }}>{py ? "count_subarrays_sum" : "countSubarraysSum"}(arr, k)</div>}
+            <div style={{ display: "grid", gridTemplateColumns: compact && result ? "1.3fr 0.8fr 1.6fr" : "1fr 1fr", gap: 10 }}>
               <Io th={th} title="Input"><div><span style={{ color: th.faint }}>arr</span> = [1,1,1]</div><div><span style={{ color: th.faint }}>k</span> = 2</div></Io>
               <Io th={th} title="Expected">2</Io>
-              {result && <Io th={th} title="Output (return value)" pass span><span style={{ color: g }}>2</span></Io>}
+              {result && <Io th={th} title="Output (return value)" pass span={!compact}><span style={{ color: g }}>2</span></Io>}
             </div>
           </div>
         </>
