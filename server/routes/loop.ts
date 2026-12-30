@@ -3,6 +3,7 @@ import { AuthenticatedRequest, optionalAuth, requireAuth } from "../middleware/a
 import { ensureDb } from "../middleware/ensure-db";
 import { User } from "../models/User";
 import { getLoopProgress, recordLoopAttempt, touchLoopVisit } from "../services/loop";
+import { createCollab, endCollab, leaveCollab, syncCollab } from "../services/loop-collab";
 import { getLoopLeaderboard, getLoopProfile } from "../services/loop-profile";
 import { serializeUser } from "./auth";
 import {
@@ -205,5 +206,25 @@ router.get("/profile", async (req: AuthenticatedRequest, res) => {
     fail(res, err, "Failed to load Loop profile");
   }
 });
+
+function collabRoute(
+  path: string,
+  fallback: string,
+  handler: (userId: string, id: unknown, body: Record<string, unknown>) => Promise<unknown>,
+) {
+  router.post(path, async (req: AuthenticatedRequest, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      res.json(await handler(req.auth!.sub, req.params.id, (req.body ?? {}) as Record<string, unknown>));
+    } catch (err) {
+      fail(res, err, fallback);
+    }
+  });
+}
+
+collabRoute("/collab", "Failed to start collaboration", (userId, _id, body) => createCollab(userId, body));
+collabRoute("/collab/:id/sync", "Failed to sync collaboration", syncCollab);
+collabRoute("/collab/:id/leave", "Failed to leave collaboration", leaveCollab);
+collabRoute("/collab/:id/end", "Failed to end collaboration", (userId, id) => endCollab(userId, id));
 
 export default router;

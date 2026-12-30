@@ -1,10 +1,12 @@
 "use client";
 
+import { bindCollabEditor, type CollabBinding } from "@/components/developer-pro/solve/collab/collab-binding";
+import type { CollabSession } from "@/lib/developer-pro/collab-session";
 import { useLoopTheme } from "@/lib/developer-pro/theme-store";
 import { cn } from "@/lib/utils";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import type { editor as MonacoEditor } from "monaco-editor";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 type MonacoApi = Parameters<OnMount>[1];
 export type SolveLang = "javascript" | "python";
@@ -15,18 +17,25 @@ type Props = {
   onChange: (v: string) => void;
   onRun?: () => void;
   className?: string;
+  /** When set, the shared document drives the editor and `value`/`onChange` are ignored. */
+  collab?: CollabSession | null;
+  bindingRef?: RefObject<CollabBinding | null>;
 };
 
-export function MonacoSolveEditor({ language, value, onChange, onRun, className }: Props) {
+export function MonacoSolveEditor({ language, value, onChange, onRun, className, collab = null, bindingRef }: Props) {
   const { isDark } = useLoopTheme();
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<MonacoApi | null>(null);
   const runRef = useRef(onRun);
   runRef.current = onRun;
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [epoch, setEpoch] = useState(0);
 
   const onMount: OnMount = (ed, monaco) => {
     editorRef.current = ed;
     monacoRef.current = monaco;
+    setMounted(true);
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
     ed.updateOptions({
       fontSize: 13.5,
@@ -70,8 +79,28 @@ export function MonacoSolveEditor({ language, value, onChange, onRun, className 
     });
   }, [language]);
 
+  useEffect(() => {
+    if (!collab) return;
+    collab.setResetHandler(() => setEpoch((n) => n + 1));
+    return () => collab.setResetHandler(null);
+  }, [collab]);
+
+  useEffect(() => {
+    const ed = editorRef.current;
+    const monaco = monacoRef.current;
+    const host = hostRef.current;
+    if (!collab || !mounted || !ed || !monaco || !host || !ed.getModel()) return;
+    const binding = bindCollabEditor(ed, monaco, host, collab, language);
+    if (bindingRef) bindingRef.current = binding;
+    return () => {
+      binding.destroy();
+      if (bindingRef) bindingRef.current = null;
+    };
+  }, [collab, language, mounted, epoch, bindingRef]);
+
   return (
     <div
+      ref={hostRef}
       data-lenis-prevent
       className={cn(
         "relative h-full min-h-[160px] w-full overflow-hidden overscroll-contain",
@@ -82,8 +111,9 @@ export function MonacoSolveEditor({ language, value, onChange, onRun, className 
       <Editor
         language={language}
         theme={isDark ? "vs-dark" : "vs"}
-        value={value}
-        onChange={(next) => onChange(next ?? "")}
+        defaultValue={value}
+        value={collab ? undefined : value}
+        onChange={collab ? undefined : (next) => onChange(next ?? "")}
         onMount={onMount}
         loading={
           <div

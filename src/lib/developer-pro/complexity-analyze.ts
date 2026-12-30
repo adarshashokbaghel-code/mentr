@@ -10,7 +10,7 @@
 
 import type { EditorialProblem } from "@/lib/developer-pro/editorials";
 import { analyzeComplexity as worstcaseAnalyze } from "worstcase";
-import { getPythonEngine } from "@/lib/python/engine";
+import { getPythonEngine, type PythonEngine } from "@/lib/python/engine";
 
 export type ComplexityReport = {
   /** Primary card — your submitted code (AST estimate). */
@@ -288,6 +288,7 @@ async function loadAsymptoteSource(): Promise<string> {
 export async function analyzePyComplexity(
   code: string,
   entryFn?: string,
+  runtime?: PythonEngine,
 ): Promise<{
   time: string;
   space: string;
@@ -299,7 +300,7 @@ export async function analyzePyComplexity(
 }> {
   try {
     const asymptote = await loadAsymptoteSource();
-    const engine = getPythonEngine();
+    const engine = runtime ?? getPythonEngine();
     await engine.preload();
 
     const wrapped = `
@@ -397,12 +398,13 @@ export async function analyzeSolutionComplexity(
   code: string,
   entryFn: string | undefined,
   problem: EditorialProblem,
+  runtime?: PythonEngine,
 ): Promise<ComplexityReport> {
   const ed = editorialComplexity(problem);
   const analyzed =
     lang === "javascript"
       ? analyzeJsComplexity(code)
-      : await analyzePyComplexity(code, entryFn);
+      : await analyzePyComplexity(code, entryFn, runtime);
 
   return {
     // Primary = what you wrote — never silently substitute editorial optimal

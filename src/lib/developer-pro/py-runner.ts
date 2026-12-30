@@ -10,6 +10,7 @@ import {
   type JudgeSummary,
   type SolveTestCase,
 } from "@/lib/developer-pro/js-runner";
+import { getIsolatedPythonEngine } from "@/lib/developer-pro/isolated-python";
 import { getPythonEngine } from "@/lib/python/engine";
 
 const RESULT_MARK = "__LOOP_RESULT__=";
@@ -95,7 +96,7 @@ export async function runPyCases(
   const timeoutMs = opts?.timeoutMs ?? 8000;
   const warmup = opts?.warmup ?? 0;
   const repeats = opts?.repeats ?? 1;
-  const engine = getPythonEngine();
+  const engine = opts?.isolated ? getIsolatedPythonEngine() : getPythonEngine();
   await engine.preload();
 
   const results: CaseRunResult[] = [];

@@ -116,6 +116,8 @@ const nextConfig: NextConfig = {
           },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+          // Lets the opaque-origin sandbox for shared Loop code load these public files.
+          { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
       {

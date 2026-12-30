@@ -62,7 +62,8 @@
     "react-easy-crop": "^6.2.3",
     "tailwind-merge": "^3.6.0",
     "uuid": "^14.0.0",
-    "worstcase": "^1.2.0"
+    "worstcase": "^1.2.0",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
