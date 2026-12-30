@@ -203,16 +203,6 @@ const nextConfig: NextConfig = {
     // (primary host). App-level redirects fighting Vercel cause ERR_TOO_MANY_REDIRECTS.
     return [
       {
-        source: "/playleetcode",
-        destination: "/learnpython",
-        permanent: true,
-      },
-      {
-        source: "/leetcode-arena",
-        destination: "/learnpython",
-        permanent: true,
-      },
-      {
         source: "/learn",
         destination: "/learnpython",
         permanent: true,
