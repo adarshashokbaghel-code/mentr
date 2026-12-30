@@ -33,6 +33,7 @@
   "exclude": [
     "node_modules",
     "video",
+    "video-production",
     "scripts/private",
     "scripts/seed-parent-profiles.ts"
   ]

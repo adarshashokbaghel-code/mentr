@@ -1,14 +1,5 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-/video-production
-/video
-/public/pyodide
-/public/models
-/public/ort
-/public/ncert
-/public/models/**/*.onnx
-/public/ort/*.wasm
-/public/ort/*.mjs
-    
+
 # dependencies
 /node_modules
 /.pnp
@@ -57,30 +48,16 @@ videos/**/voiceover.wav
 # Render masters stay on disk. The site plays public/learn/lessons/*.mp4.
 videos/**/*.mp4
 
-# Remotion project local deps / binaries / renders (not app code)
-/video/node_modules/
-/video/tools/
-/video/output/
-/video/.qa-token
-/video/.DS_Store
-
-# Loop launch film production (isolated from the app)
-/video-production/loop-launch-film/node_modules/
-/video-production/loop-launch-film/renders/*.mp4
-/video-production/loop-launch-film/renders/*.png
-/video-production/loop-launch-film/renders/qa-frames/
-/video-production/loop-launch-film/public/recordings/*.webm
-/video-production/loop-launch-film/public/recordings/*.mp4
-/video-production/loop-launch-film/.auth.json
-/video-production/loop-launch-film/.qa-session.json
+# Remotion video projects and renders stay local (not app code)
+/video/
+/video-production/
 
 # Pyodide runtime (copied from node_modules by scripts/copy-pyodide.mjs)
 /public/pyodide/
 
 # Background remover ONNX + ORT wasm (fetched by scripts/fetch-bg-models.mjs)
-/public/models/**/*.onnx
-/public/ort/*.wasm
-/public/ort/*.mjs
+/public/models/
+/public/ort/
 
 # Cached NCERT chapter PDFs (proxied downloads)
 .cache/
@@ -89,7 +66,7 @@ videos/**/*.mp4
 eng.traineddata
 
 # NCERT chapter PDFs are fetched/cached — do not commit binaries
-public/ncert/**/*.pdf
+/public/ncert/
 
 # Google MCP service-account keys (never commit)
 .google-mcp/*.json
@@ -97,6 +74,3 @@ public/ncert/**/*.pdf
 
 # Real contact data for local seeding — never commit
 /scripts/private/
-
-# Piper / TTS voice models (local Remotion tooling)
-/video/assets/voices/
