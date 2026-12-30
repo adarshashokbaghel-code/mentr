@@ -141,8 +141,16 @@ type PendingPackages = {
   resolve: (r: { ok: true } | { ok: false; error: string }) => void;
 };
 
+/** Minimal worker surface, so a runtime can also be hosted inside a sandbox. */
+export type EngineWorker = {
+  onmessage: ((e: MessageEvent) => void) | null;
+  onerror: ((e: ErrorEvent) => void) | null;
+  postMessage(msg: unknown): void;
+  terminate(): void;
+};
+
 export class PythonEngine {
-  private worker: Worker | null = null;
+  private worker: EngineWorker | null = null;
   private ready: Promise<void> | null = null;
   private active: Active | null = null;
   private tracing: PendingTrace | null = null;
@@ -150,6 +158,11 @@ export class PythonEngine {
   private nextId = 1;
   private state: RuntimeState = INITIAL;
   private listeners = new Set<() => void>();
+
+  constructor(
+    private readonly createWorker: () => EngineWorker = () =>
+      new Worker(WORKER_URL, { type: "module", name: "mentr-python" }),
+  ) {}
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -175,7 +188,7 @@ export class PythonEngine {
   preload(): Promise<void> {
     if (this.ready) return this.ready;
     this.set({ phase: "loading", progress: 0, detail: "Downloading Python", error: null });
-    const worker = new Worker(WORKER_URL, { type: "module", name: "mentr-python" });
+    const worker = this.createWorker();
     this.worker = worker;
     this.ready = new Promise<void>((resolve, reject) => {
       worker.onmessage = (e: MessageEvent<FromWorker>) => this.onMessage(e.data, resolve, reject);

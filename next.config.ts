@@ -116,6 +116,8 @@ const nextConfig: NextConfig = {
           },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+          // Lets the opaque-origin sandbox for shared Loop code load these public files.
+          { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
       {
@@ -202,16 +204,6 @@ const nextConfig: NextConfig = {
     // Do NOT redirect www ↔ apex here. Vercel Domains already owns that
     // (primary host). App-level redirects fighting Vercel cause ERR_TOO_MANY_REDIRECTS.
     return [
-      {
-        source: "/playleetcode",
-        destination: "/learnpython",
-        permanent: true,
-      },
-      {
-        source: "/leetcode-arena",
-        destination: "/learnpython",
-        permanent: true,
-      },
       {
         source: "/learn",
         destination: "/learnpython",

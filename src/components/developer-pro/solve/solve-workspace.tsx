@@ -3,6 +3,9 @@
 import { useAuth } from "@/components/auth/auth-provider";
 import { LoopLogo } from "@/components/developer-pro/devpro-mark";
 import { LoopAvatar } from "@/components/developer-pro/profile/loop-avatar";
+import type { CollabBinding } from "@/components/developer-pro/solve/collab/collab-binding";
+import { CollabControls, CollabOverlays, CollabStrip } from "@/components/developer-pro/solve/collab/collab-controls";
+import { useCollab } from "@/components/developer-pro/solve/collab/use-collab";
 import {
   MonacoSolveEditor,
   type SolveLang,
@@ -32,6 +35,8 @@ import {
   type JudgeSummary,
 } from "@/lib/developer-pro/js-runner";
 import { runPyCases } from "@/lib/developer-pro/py-runner";
+import type { SharedRun } from "@/lib/developer-pro/collab-session";
+import { getIsolatedPythonEngine } from "@/lib/developer-pro/isolated-python";
 import { recordLoopAttempt } from "@/lib/developer-pro/loop-client";
 import { DEVELOPER_PRO_PATH, sheetProblemPath } from "@/lib/developer-pro";
 import { getPythonEngine } from "@/lib/python/engine";
@@ -96,9 +101,16 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
   const visibleCases = useMemo(() => problem.testCases.filter((c) => !c.hidden), [problem.testCases]);
   const runCases = useMemo(() => selectRunCases(problem.testCases), [problem.testCases]);
   const submitCases = useMemo(() => selectSubmitCases(problem.testCases), [problem.testCases]);
-  const [lang, setLang] = useState<SolveLang>("javascript");
-  const [jsCode, setJsCode] = useState(problem.starterCode);
-  const [pyCode, setPyCode] = useState(problem.starterCodePy);
+  const nameGate = useLoopNameGate("Save and continue");
+  const [soloLang, setLang] = useState<SolveLang>("javascript");
+  const [soloJs, setJsCode] = useState(problem.starterCode);
+  const [soloPy, setPyCode] = useState(problem.starterCodePy);
+  const [sharedRun, setSharedRun] = useState<SharedRun | null>(null);
+  // Code that came from a shared session keeps running in the sandbox, even after leaving it.
+  const [isolated, setIsolated] = useState(false);
+  const bindingRef = useRef<CollabBinding | null>(null);
+  const runningRef = useRef(false);
+  const submitOpenRef = useRef(false);
   const [leftTab, setLeftTab] = useState<LeftTab>("problem");
   const [bottomTab, setBottomTab] = useState<DockTab>("tests");
   const [activeCaseId, setActiveCaseId] = useState(visibleCases[0]?.id ?? "");
@@ -134,7 +146,64 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
     return () => mq.removeEventListener("change", sync);
   }, []);
   const shellRef = useRef<HTMLDivElement>(null);
-  const pyRt = usePythonRuntime();
+
+  useEffect(() => {
+    submitOpenRef.current = submitOpen;
+  }, [submitOpen]);
+
+  const collab = useCollab({
+    slug: problem.slug,
+    userId: user?.id,
+    onJoin: () => setMobilePane("code"),
+    onExit: (shared) => {
+      setLang(shared.lang);
+      setJsCode(shared.javascript);
+      setPyCode(shared.python);
+      setIsolated(true);
+      setSharedRun(null);
+    },
+    onRun: (run) => {
+      // Never replace results the user is producing or reading.
+      if (runningRef.current || submitOpenRef.current) return;
+      setSharedRun(run);
+      setResults(run.summary.results);
+      setLastSummary(run.summary);
+      setSubmitMode(run.mode === "submit");
+      setBottomTab("result");
+      const focus = run.summary.results.find((r) => r.status !== "pass") ?? run.summary.results[0];
+      if (focus) setActiveCaseId(focus.id);
+    },
+  });
+  const session = collab.session;
+  const shared = collab.snapshot;
+  const lang = shared?.lang ?? soloLang;
+  const jsCode = shared?.javascript ?? soloJs;
+  const pyCode = shared?.python ?? soloPy;
+  const sandboxed = isolated || Boolean(session);
+  const pyEngine = sandboxed && typeof window !== "undefined" ? getIsolatedPythonEngine() : undefined;
+  const pyRt = usePythonRuntime(pyEngine);
+
+  // Results belong to the language they ran in, including when someone else switches it.
+  const [shownLang, setShownLang] = useState(lang);
+  if (shownLang !== lang) {
+    setShownLang(lang);
+    if (session) {
+      setResults(null);
+      setSharedRun(null);
+    }
+  }
+
+  const changeLang = (next: SolveLang) => {
+    if (session) session.setLang(next);
+    else setLang(next);
+    setResults(null);
+    setSharedRun(null);
+  };
+  const replaceCode = (target: SolveLang, next: string) => {
+    if (session) session.replaceCode(target, next);
+    else if (target === "javascript") setJsCode(next);
+    else setPyCode(next);
+  };
 
   const code = lang === "javascript" ? jsCode : pyCode;
   const setCode = lang === "javascript" ? setJsCode : setPyCode;
@@ -148,11 +217,15 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
   }, [results]);
 
   useEffect(() => {
-    if (lang === "python") void getPythonEngine().preload().catch(() => undefined);
-  }, [lang]);
+    if (lang === "python") void (pyEngine ?? getPythonEngine()).preload().catch(() => undefined);
+  }, [lang, pyEngine]);
 
   const judge = useCallback(
     async (mode: "run" | "submit") => {
+      if (runningRef.current) return;
+      runningRef.current = true;
+      session?.setRunning(true);
+      setSharedRun(null);
       setRunning(true);
       setSubmitMode(mode === "submit");
       setBottomTab("result");
@@ -161,14 +234,15 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
         const cases = mode === "submit" ? submitCases : runCases;
         const judgeOpts =
           mode === "submit"
-            ? { warmup: SUBMIT_WARMUP, repeats: SUBMIT_REPEATS, timeoutMs: lang === "javascript" ? 12000 : 20000 }
-            : { warmup: RUN_WARMUP, repeats: RUN_REPEATS, timeoutMs: lang === "javascript" ? 2000 : 8000 };
+            ? { warmup: SUBMIT_WARMUP, repeats: SUBMIT_REPEATS, timeoutMs: lang === "javascript" ? 12000 : 20000, isolated: sandboxed }
+            : { warmup: RUN_WARMUP, repeats: RUN_REPEATS, timeoutMs: lang === "javascript" ? 2000 : 8000, isolated: sandboxed };
         const summary =
           lang === "javascript"
             ? await runJsCases(jsCode, problem.entryFn, cases, judgeOpts)
             : await runPyCases(pyCode, problem.entryFnPy, cases, judgeOpts);
         setResults(summary.results);
         setLastSummary(summary);
+        session?.shareRun(mode, lang, summary);
         const firstFail = summary.results.find((r) => r.status !== "pass");
         if (firstFail) setActiveCaseId(firstFail.id);
         else if (summary.results[0]) setActiveCaseId(summary.results[0].id);
@@ -188,7 +262,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
           setComplexityLoading(true);
           const src = lang === "javascript" ? jsCode : pyCode;
           const entry = lang === "javascript" ? problem.entryFn : problem.entryFnPy;
-          void analyzeSolutionComplexity(lang, src, entry, problem)
+          void analyzeSolutionComplexity(lang, src, entry, problem, pyEngine)
             .then((report) => setComplexity(report))
             .catch((err) =>
               setComplexity({
@@ -223,6 +297,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
         };
         setResults(failSummary.results);
         setLastSummary(failSummary);
+        session?.shareRun(mode, lang, failSummary);
         if (mode === "submit") {
           setSubmitOpen(true);
           void recordLoopAttempt({
@@ -237,6 +312,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
           }).catch(() => undefined);
         }
       } finally {
+        runningRef.current = false;
         setRunning(false);
       }
     },
@@ -248,6 +324,9 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
       pyCode,
       runCases,
       submitCases,
+      session,
+      sandboxed,
+      pyEngine,
     ],
   );
 
@@ -345,6 +424,8 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {dialog}
+      {nameGate.dialog}
+      <CollabOverlays collab={collab} />
       <header className="flex min-h-11 shrink-0 items-center gap-2 border-b border-rule bg-loop-card px-2.5 pt-[env(safe-area-inset-top)] sm:min-h-12 sm:gap-3 sm:px-4">
         <Link
           href={sheetHref}
@@ -364,6 +445,15 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
             {problem.title}
           </p>
         </div>
+        <CollabControls
+          collab={collab}
+          guard={nameGate.guard}
+          getCode={() => ({ lang, javascript: jsCode, python: pyCode })}
+          onJump={(clientId) => {
+            setMobilePane("code");
+            return bindingRef.current?.reveal(clientId) ?? false;
+          }}
+        />
         <SolveTimer />
         <Link
           href="/loop/profile"
@@ -480,10 +570,8 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                 <SolutionPanel
                   problem={problem}
                   onUseInEditor={(nextLang, nextCode) => {
-                    setLang(nextLang);
-                    if (nextLang === "javascript") setJsCode(nextCode);
-                    else setPyCode(nextCode);
-                    setResults(null);
+                    changeLang(nextLang);
+                    replaceCode(nextLang, nextCode);
                     setMobilePane("code");
                   }}
                 />
@@ -542,8 +630,7 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
                 <select
                   value={lang}
                   onChange={(e) => {
-                    setLang(e.target.value as SolveLang);
-                    setResults(null);
+                    changeLang(e.target.value as SolveLang);
                   }}
                   className="h-8 appearance-none rounded-md border border-rule bg-field py-0 pl-2.5 pr-7 font-loop text-[12px] text-type outline-none hover:bg-field-2"
                 >
@@ -571,9 +658,9 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
               <button
                 type="button"
                 onClick={() => {
-                  if (lang === "javascript") setJsCode(problem.starterCode);
-                  else setPyCode(problem.starterCodePy);
+                  replaceCode(lang, lang === "javascript" ? problem.starterCode : problem.starterCodePy);
                   setResults(null);
+                  setSharedRun(null);
                 }}
                 className="inline-flex h-8 items-center gap-1.5 px-2 font-loop text-[12px] text-quiet transition hover:text-type"
               >
@@ -601,8 +688,12 @@ export function SolveWorkspace({ problem }: { problem: EditorialProblem }) {
             </div>
           </div>
 
+          <CollabStrip collab={collab} run={results ? sharedRun : null} />
+
           <div className="min-h-0 flex-1">
             <MonacoSolveEditor
+              collab={session}
+              bindingRef={bindingRef}
               language={lang}
               value={code}
               onChange={setCode}

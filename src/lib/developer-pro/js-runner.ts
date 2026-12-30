@@ -1,5 +1,7 @@
 /** In-browser JS judge for Loop solve — LeetCode-style function tests. */
 
+import { createSandboxWorker, type WorkerLike } from "@/lib/developer-pro/sandbox-worker";
+
 export type SolveTestCase = {
   id: string;
   label: string;
@@ -46,6 +48,8 @@ export type JudgeRunOpts = {
   warmup?: number;
   /** Timed repeats; median is reported. Submit should use ≥5. */
   repeats?: number;
+  /** Run in an isolated sandbox. Required for code other people may have written. */
+  isolated?: boolean;
 };
 
 function deepEqual(a: unknown, b: unknown): boolean {
@@ -147,7 +151,32 @@ function median(nums: number[]): number {
   return a.length % 2 ? a[mid]! : (a[mid - 1]! + a[mid]!) / 2;
 }
 
-function makeWorker(): Worker {
+/** The isolated worker is untrusted, so only well-formed fields come back out. */
+function sanitizeWorkerMsg(raw: unknown): WorkerMsg | null {
+  if (!raw || typeof raw !== "object") return null;
+  const m = raw as Record<string, unknown>;
+  const stdout = typeof m.stdout === "string" ? m.stdout.slice(0, 100_000) : "";
+  const fnMs = typeof m.fnMs === "number" && Number.isFinite(m.fnMs) ? m.fnMs : 0;
+  if (m.ok === true) {
+    let result: unknown = m.result;
+    try {
+      const json = JSON.stringify(result);
+      result = json === undefined ? undefined : JSON.parse(json);
+    } catch {
+      return { ok: false, error: "The returned value couldn't be read.", stdout };
+    }
+    return { ok: true, result, stdout, fnMs, samples: [] };
+  }
+  return {
+    ok: false,
+    error: typeof m.error === "string" ? m.error.slice(0, 5_000) : "Runtime error",
+    stdout,
+    missingFn: m.missingFn === true,
+    fnMs,
+  };
+}
+
+function makeWorker(isolated: boolean): WorkerLike {
   const src = `
 self.onmessage = (e) => {
   const { code, entryFn, args, warmup, repeats } = e.data;
@@ -206,6 +235,7 @@ self.onmessage = (e) => {
   }
 };
 `;
+  if (isolated) return createSandboxWorker(src, { sanitize: sanitizeWorkerMsg });
   const blob = new Blob([src], { type: "application/javascript" });
   return new Worker(URL.createObjectURL(blob));
 }
@@ -217,6 +247,7 @@ async function runOne(
   timeoutMs: number,
   warmup: number,
   repeats: number,
+  isolated: boolean,
 ): Promise<
   | { ok: true; result: unknown; stdout: string; ms: number; samples: number[] }
   | {
@@ -228,7 +259,7 @@ async function runOne(
       missingFn?: boolean;
     }
 > {
-  const worker = makeWorker();
+  const worker = makeWorker(isolated);
   try {
     const outcome = await new Promise<WorkerMsg & { timeout?: boolean }>((resolve) => {
       const timer = setTimeout(() => {
@@ -279,7 +310,7 @@ export async function runJsCases(
   const results: CaseRunResult[] = [];
 
   for (const c of cases) {
-    const run = await runOne(code, entryFn, c.args, timeoutMs, warmup, repeats);
+    const run = await runOne(code, entryFn, c.args, timeoutMs, warmup, repeats, Boolean(opts?.isolated));
     const inputSize = estimateArgsSize(c.args);
     if (!run.ok) {
       results.push({

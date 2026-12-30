@@ -10,8 +10,10 @@ export function LoopNameDialog({
   open,
   onSaved,
   onClose,
+  submitLabel = "Save and submit",
 }: {
   open: boolean;
+  submitLabel?: string;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -99,7 +101,7 @@ export function LoopNameDialog({
             disabled={busy}
             className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-cobalt-600 font-loop text-[14px] font-medium text-white transition hover:bg-cobalt-600/90 disabled:opacity-50"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save and submit"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : submitLabel}
           </button>
         </div>
       </form>
@@ -107,7 +109,7 @@ export function LoopNameDialog({
   );
 }
 
-export function useLoopNameGate() {
+export function useLoopNameGate(submitLabel?: string) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const pending = useRef<(() => void) | null>(null);
@@ -124,6 +126,7 @@ export function useLoopNameGate() {
   const dialog = open ? (
     <LoopNameDialog
       open
+      submitLabel={submitLabel}
       onClose={() => {
         pending.current = null;
         setOpen(false);
