@@ -25,6 +25,7 @@ import {
 import { deleteAdminUser } from "../services/admin-delete-user";
 import { ensureDb } from "../middleware/ensure-db";
 import { isProfileComplete } from "../lib/profile-complete";
+import { devPremiumPayment, isDevPremium } from "../lib/dev-premium";
 import {
   parseAcquisitionFromUrl,
   sanitizeMarketingKind,
@@ -54,6 +55,7 @@ export function serializeUser(user: IUser) {
       ? rawProfile.toObject()
       : { ...rawProfile }
     : null;
+  const devPremium = isDevPremium(user) ? devPremiumPayment() : null;
 
   return {
     id: user._id.toString(),
@@ -93,7 +95,7 @@ export function serializeUser(user: IUser) {
       : undefined,
     profileImageUrl: user.profileImageUrl,
     profileImagePath: user.profileImagePath,
-    premiumMentorStatus: user.premiumMentorStatus || "none",
+    premiumMentorStatus: devPremium ? "verified" : user.premiumMentorStatus || "none",
     premiumMentorPaymentSsUrl: user.premiumMentorPaymentSsUrl,
     premiumMentorSubmittedAt: user.premiumMentorSubmittedAt
       ? user.premiumMentorSubmittedAt.toISOString()
@@ -101,7 +103,17 @@ export function serializeUser(user: IUser) {
     premiumMentorVerifiedAt: user.premiumMentorVerifiedAt
       ? user.premiumMentorVerifiedAt.toISOString()
       : undefined,
-    mentrPremium: user.mentrPremium
+    mentrPremium: devPremium
+      ? {
+          type: "premium" as const,
+          planChosenAt: devPremium.createdAt.toISOString(),
+          firstRechargedAt: devPremium.createdAt.toISOString(),
+          lastPurchasedAt: devPremium.createdAt.toISOString(),
+          expiresAt: devPremium.periodEnd?.toISOString(),
+          currentPlanMonths: devPremium.months,
+          lastReceiptNumber: devPremium.receiptNumber,
+        }
+      : user.mentrPremium
       ? {
           type: user.mentrPremium.type || "free",
           planChosenAt: user.mentrPremium.planChosenAt

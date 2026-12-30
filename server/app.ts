@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { isDevPremiumEnabled } from "./lib/dev-premium";
 import { config } from "./config";
 import { clearAuthCookie } from "./middleware/auth";
 import authRoutes from "./routes/auth";
@@ -101,6 +102,14 @@ app.post(
 // 3mb so cropped profile images can POST as base64 JSON
 app.use(express.json({ limit: "12mb" }));
 app.use(cookieParser());
+
+// Inert unless the local server enables it (server/index.ts).
+app.use("/api", (req, res, next) => {
+  if (!isDevPremiumEnabled()) return next();
+  void import("./routes/dev-premium-sandbox")
+    .then((mod) => mod.default(req, res, next))
+    .catch(next);
+});
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "champs-api" });

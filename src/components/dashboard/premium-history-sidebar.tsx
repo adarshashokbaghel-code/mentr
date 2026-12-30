@@ -1,36 +1,19 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import type { PremiumPaymentRow } from "@/lib/api";
+import {
+  downloadReceiptPdf,
+  planLength,
+  RECEIPT_DISCLAIMER,
+  receiptDay,
+  receiptLines,
+  receiptMethod,
+  receiptTotal,
+} from "@/lib/premium-receipt";
 import { cn } from "@/lib/utils";
-import { Download, Receipt, X } from "lucide-react";
+import { Check, Download, Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-
-function formatInr(n: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(n);
-}
-
-function formatUsd(n: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(n);
-}
-
-function isUsdPayment(p: PremiumPaymentRow) {
-  return p.currency === "USD";
-}
-
-function formatPaid(p: PremiumPaymentRow) {
-  return isUsdPayment(p) ? formatUsd(p.amountCharged) : formatInr(p.amountInr);
-}
 
 function formatDate(iso: string | null) {
   if (!iso) return "—";
@@ -43,14 +26,7 @@ function formatDate(iso: string | null) {
   });
 }
 
-function formatDay(iso: string | null) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
+const label = "text-[10px] font-bold uppercase tracking-wide text-muted";
 
 function ReceiptCard({
   payment,
@@ -61,107 +37,75 @@ function ReceiptCard({
   mentorName: string;
   mentorEmail: string;
 }) {
+  const r = receiptLines(payment);
+  const details = [
+    ["Coverage", `${receiptDay(payment.periodStart)} – ${receiptDay(payment.periodEnd)}`],
+    ["Billing", "One-time, no auto-renewal"],
+    ["Payment ID", payment.razorpayPaymentId || "—"],
+    ["Order ID", payment.razorpayOrderId],
+  ];
   return (
-    <article className="overflow-hidden rounded-xl border border-hairline bg-white shadow-sm print:shadow-none">
-      <div className="flex items-start justify-between gap-3 border-b border-hairline bg-gradient-to-r from-ink to-[#1a3d32] px-4 py-4 text-white">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-butter">
-            Mentr · Premium
+    <article className="overflow-hidden rounded-lg border border-hairline bg-white">
+      <div className="bg-ink px-5 py-4 text-white">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-lg font-extrabold tracking-tight">
+            mentr<span className="text-[#e8c36a]">.</span>
           </p>
-          <h3 className="mt-1 text-base font-bold">Payment receipt</h3>
-          <p className="mt-0.5 font-mono text-[11px] text-white/70">
-            {payment.receiptNumber}
-          </p>
+          <span className="inline-flex items-center gap-1 rounded border border-[#e8c36a]/50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#e8c36a]">
+            <Check className="h-3 w-3" />
+            Paid
+          </span>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-butter text-ink">
-          <Receipt className="h-4 w-4" />
-        </span>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="text-sm font-semibold">Payment receipt</h3>
+          <p className="font-mono text-[11px] text-white/70">{payment.receiptNumber}</p>
+        </div>
       </div>
 
-      <div className="space-y-3 px-4 py-4 text-sm">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
-              Billed to
-            </p>
-            <p className="mt-0.5 font-semibold text-ink">{mentorName}</p>
+      <div className="px-5 py-4 text-sm">
+        <div className="flex justify-between gap-4">
+          <div className="min-w-0">
+            <p className={label}>Billed to</p>
+            <p className="mt-0.5 truncate font-semibold text-ink">{mentorName}</p>
             <p className="truncate text-xs text-muted">{mentorEmail}</p>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
-              Paid on
-            </p>
-            <p className="mt-0.5 font-semibold text-ink">
-              {formatDay(payment.paidAt)}
-            </p>
-            <p className="text-xs capitalize text-muted">
-              {payment.method || "Razorpay"}
-            </p>
+          <div className="shrink-0 text-right">
+            <p className={label}>Paid on</p>
+            <p className="mt-0.5 font-semibold text-ink">{receiptDay(payment.paidAt)}</p>
+            <p className="text-xs text-muted">{receiptMethod(payment.method)}</p>
           </div>
         </div>
 
-        <Separator className="bg-hairline" />
-
-        <div className="space-y-1.5">
-          <div className="flex justify-between gap-2">
-            <span className="text-muted">
-              Premium Mentor · {payment.months} months
-            </span>
-            <span className="font-medium text-ink">
-              {isUsdPayment(payment)
-                ? formatUsd(payment.listUsd)
-                : formatInr(payment.listInr)}
-            </span>
-          </div>
-          {payment.discountPercent > 0 ? (
-            <div className="flex justify-between gap-2 text-sage">
-              <span>Discount ({payment.discountPercent}%)</span>
-              <span>
-                −
-                {isUsdPayment(payment)
-                  ? formatUsd(Math.max(0, payment.listUsd - payment.amountCharged))
-                  : formatInr(payment.discountInr)}
-              </span>
+        <dl className="mt-4 space-y-2 border-t border-hairline pt-4">
+          {r.lines.map((l) => (
+            <div key={l.label} className={cn("flex justify-between gap-3", l.discount ? "text-[#22805a]" : "text-ink")}>
+              <dt className="min-w-0 break-words">
+                {l.label}
+                {l.detail ? <span className="block text-xs text-muted">{l.detail}</span> : null}
+              </dt>
+              <dd className="shrink-0 font-medium tabular-nums">{l.amount}</dd>
             </div>
-          ) : null}
-          <div className="flex justify-between gap-2 border-t border-dashed border-hairline pt-2">
-            <span className="font-bold text-ink">Amount paid</span>
-            <span className="text-base font-bold text-ink">
-              {formatPaid(payment)}
-            </span>
+          ))}
+          <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-hairline pt-3">
+            <dt className="font-bold text-ink">Amount paid</dt>
+            <dd className="text-lg font-bold tabular-nums text-ink">{r.total}</dd>
           </div>
-          <p className="text-[11px] text-muted">
-            {isUsdPayment(payment)
-              ? `Charged in USD${payment.billingCountry ? ` · ${payment.billingCountry}` : ""} · ≈ ${formatInr(payment.amountInr)} settled · No tax collected on this charge`
-              : `List $${payment.listUsd} USD · FX ≈ ₹${payment.usdToInr}/$ · No GST collected on this charge`}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-cream/80 px-3 py-2.5 text-xs text-muted">
-          <p>
-            <span className="font-semibold text-ink">Coverage: </span>
-            {formatDay(payment.periodStart)} → {formatDay(payment.periodEnd)}
-          </p>
-          <p className="mt-1 text-[11px] leading-snug">
-            Covers Premium Mentor plan access for this period (features as listed
-            at purchase).
-          </p>
-          <p className="mt-1 break-all">
-            <span className="font-semibold text-ink">Payment ID: </span>
-            {payment.razorpayPaymentId || "—"}
-          </p>
-          <p className="mt-0.5 break-all">
-            <span className="font-semibold text-ink">Order ID: </span>
-            {payment.razorpayOrderId}
-          </p>
-        </div>
-
-        <p className="text-[10px] leading-relaxed text-muted">
-          Payment confirmation only — not a GST tax invoice. Processed via
-          Razorpay on an individual merchant account. Subject to Mentr Terms of
-          service and Privacy policy (mentr.in/terms · mentr.in/privacy).
-          hello@mentr.in
+        </dl>
+        <p className="mt-1 text-[11px] text-muted">
+          {r.saved ? <span className="font-semibold text-[#22805a]">You saved {r.saved}. </span> : null}
+          {r.note}
         </p>
+
+        <dl className="mt-4 space-y-1.5 rounded-md bg-cream px-3 py-2.5 text-xs">
+          {details.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3">
+              <dt className="shrink-0 text-muted">{k}</dt>
+              <dd className="min-w-0 break-all text-right font-medium text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 text-[10px] leading-relaxed text-muted">{RECEIPT_DISCLAIMER}</p>
       </div>
     </article>
   );
@@ -180,35 +124,39 @@ export function PremiumHistorySidebar({
   mentorName: string;
   mentorEmail: string;
 }) {
-  const [selected, setSelected] = useState<PremiumPaymentRow | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const selected = payments.find((p) => p.id === selectedId) ?? payments[0];
 
   useEffect(() => {
-    if (!open) {
-      setSelected(null);
-      return;
-    }
+    if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (selected) setSelected(null);
-        else onClose();
-      }
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose, selected]);
-
-  useEffect(() => {
-    if (open && payments.length && !selected) {
-      setSelected(payments[0] || null);
-    }
-  }, [open, payments, selected]);
+  }, [open, onClose]);
 
   if (!open || typeof document === "undefined") return null;
+
+  async function download() {
+    if (!selected) return;
+    setSaving(true);
+    setError("");
+    try {
+      await downloadReceiptPdf(selected, { name: mentorName, email: mentorEmail });
+    } catch {
+      setError("Couldn't create the PDF. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return createPortal(
     <div className="fixed inset-0 z-[180] flex justify-end">
@@ -219,95 +167,77 @@ export function PremiumHistorySidebar({
         onClick={onClose}
       />
       <aside
-        className={cn(
-          "relative z-10 flex h-full w-full max-w-md flex-col bg-cream shadow-2xl",
-          "animate-in slide-in-from-right duration-200",
-        )}
+        className="relative z-10 flex h-full w-full max-w-md flex-col bg-cream shadow-2xl animate-in slide-in-from-right duration-200"
         role="dialog"
         aria-modal="true"
         aria-label="Premium payment history"
       >
-        <header className="flex items-center justify-between gap-3 border-b border-hairline bg-white px-4 py-3.5">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              Premium
-            </p>
-            <h2 className="text-base font-bold text-ink">Payment history</h2>
-          </div>
+        <header className="flex items-center justify-between gap-3 border-b border-hairline bg-white px-4 py-3">
+          <h2 className="text-base font-bold text-ink">Payments &amp; receipts</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-cream hover:text-ink"
+            autoFocus
+            className="flex h-9 w-9 items-center justify-center rounded-md text-muted transition hover:bg-cream hover:text-ink"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-          {payments.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-hairline bg-white px-4 py-10 text-center text-sm text-muted">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4" data-lenis-prevent>
+          {!selected ? (
+            <p className="rounded-lg border border-dashed border-hairline bg-white px-4 py-10 text-center text-sm text-muted">
               No successful payments yet.
             </p>
           ) : (
             <>
-              <ul className="space-y-2">
-                {payments.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(p)}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-xl border bg-white px-3 py-3 text-left transition",
-                        selected?.id === p.id
-                          ? "border-sage/50 ring-2 ring-sage/20"
-                          : "border-hairline hover:border-ink/20",
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-ink">
-                          {p.months} months · {formatPaid(p)}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {formatDate(p.paidAt)}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-md bg-sage-wash px-1.5 py-0.5 text-[10px] font-bold uppercase text-sage">
-                        Paid
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              {selected ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                      Receipt
-                    </p>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => window.print()}
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Print / save
-                    </Button>
-                  </div>
-                  <div className="print:fixed print:inset-0 print:z-[999] print:bg-white print:p-6">
-                    <ReceiptCard
-                      payment={selected}
-                      mentorName={mentorName}
-                      mentorEmail={mentorEmail}
-                    />
-                  </div>
-                </div>
+              {payments.length > 1 ? (
+                <ul className="shrink-0 divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-white">
+                  {payments.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        aria-pressed={selected.id === p.id}
+                        onClick={() => setSelectedId(p.id)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition",
+                          selected.id === p.id ? "bg-cream-band" : "hover:bg-cream",
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-ink">
+                            {planLength(p.months)} · {receiptTotal(p)}
+                          </span>
+                          <span className="block text-xs text-muted">{formatDate(p.paidAt)}</span>
+                        </span>
+                        {selected.id === p.id ? <Check className="h-4 w-4 shrink-0 text-ink" /> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
+              <div className="shrink-0">
+                <ReceiptCard payment={selected} mentorName={mentorName} mentorEmail={mentorEmail} />
+              </div>
             </>
           )}
         </div>
+
+        {selected ? (
+          <footer className="border-t border-hairline bg-white p-4">
+            {error ? <p className="mb-2 text-xs font-medium text-coral-dark">{error}</p> : null}
+            <button
+              type="button"
+              onClick={download}
+              disabled={saving}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink text-sm font-semibold text-white transition hover:bg-ink/85 disabled:opacity-60"
+            >
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              Download receipt (PDF)
+            </button>
+          </footer>
+        ) : null}
       </aside>
     </div>,
     document.body,

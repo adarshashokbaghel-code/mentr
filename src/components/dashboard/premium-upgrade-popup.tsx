@@ -1,6 +1,6 @@
 "use client";
 
-import { trackPremiumFunnel } from "@/lib/premium-funnel";
+import { trackPremiumFunnel, type PremiumFunnelSource } from "@/lib/premium-funnel";
 import { cn } from "@/lib/utils";
 import { Check, Crown, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -100,6 +100,8 @@ const COPY: Record<
 
 type PremiumUpgradePopupProps = {
   variant?: PremiumUpgradePopupVariant;
+  /** Set when the tutor opened the popup themselves: tracks that source and allows closing at once. */
+  openedFrom?: PremiumFunnelSource;
   onClose: () => void;
   onUpgrade: () => void;
 };
@@ -131,14 +133,16 @@ function CompareMark({
 
 export function PremiumUpgradePopup({
   variant = "dashboard",
+  openedFrom,
   onClose,
   onUpgrade,
 }: PremiumUpgradePopupProps) {
-  const [canClose, setCanClose] = useState(false);
+  const [canClose, setCanClose] = useState(Boolean(openedFrom));
   const [secondsLeft, setSecondsLeft] = useState(5);
   const copy = COPY[variant];
-  const source =
-    variant === "board" ? "board_upgrade_popup" : "dashboard_upgrade_popup";
+  const source: PremiumFunnelSource =
+    openedFrom ??
+    (variant === "board" ? "board_upgrade_popup" : "dashboard_upgrade_popup");
   const trackedShow = useRef(false);
 
   const tryClose = useCallback(() => {
@@ -154,6 +158,7 @@ export function PremiumUpgradePopup({
   }, [source]);
 
   useEffect(() => {
+    if (openedFrom) return;
     const startedAt = Date.now();
 
     const tick = window.setInterval(() => {
@@ -174,7 +179,7 @@ export function PremiumUpgradePopup({
       window.clearInterval(tick);
       window.clearTimeout(unlock);
     };
-  }, []);
+  }, [openedFrom]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;

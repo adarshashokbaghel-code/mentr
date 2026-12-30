@@ -686,6 +686,15 @@ async function applyPremiumPayment(opts: {
     );
   }
 
+  // Only the request that won the atomic claim gets here, so this goes out once.
+  const { sendPremiumWelcomeEmail } = await import("./premium-welcome-email");
+  await sendPremiumWelcomeEmail({
+    email: claimed.email,
+    name: claimed.profile?.name,
+    months: plan.months,
+    expiresAt: periodEnd,
+  });
+
   return {
     alreadyApplied: false as const,
     user: claimed,

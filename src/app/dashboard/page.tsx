@@ -4,7 +4,9 @@ import { DeleteAccountSection } from "@/components/account/delete-account-sectio
 import { Navbar } from "@/components/landing/navbar";
 import { Footer } from "@/components/landing/footer";
 import { WhoViewedCard } from "@/components/dashboard/widgets";
-import { MentorPhoto } from "@/components/ui/mentor-photo";
+import { DashboardHeader } from "@/components/dashboard/dashboard-header";
+import { FindParentsSection } from "@/components/dashboard/find-parents-section";
+import { PremiumPlanCard } from "@/components/dashboard/premium-plan-card";
 import { PremiumCheckoutDialog } from "@/components/dashboard/premium-checkout-dialog";
 import { TutorDemos } from "@/components/dashboard/tutor-demos";
 import { PitchesSection } from "@/components/requirements/pitches-section";
@@ -18,11 +20,11 @@ import {
   type AvailabilitySlot,
   type ProfileViewsResponse,
 } from "@/lib/api";
+import type { PremiumFunnelSource } from "@/lib/premium-funnel";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   CalendarDays,
-  Crown,
   Video,
   Loader2,
   Plus,
@@ -113,6 +115,10 @@ export default function DashboardPage() {
   );
   const [demoAttention, setDemoAttention] = useState(0);
   const [parentListCheckoutOpen, setParentListCheckoutOpen] = useState(false);
+  const [parentLookingOpen, setParentLookingOpen] = useState(false);
+  const [upgradeSource, setUpgradeSource] = useState<PremiumFunnelSource>(
+    "dashboard_upgrade_popup",
+  );
 
   useEffect(() => {
     setSlots(user?.profile?.availability ?? []);
@@ -396,9 +402,23 @@ export default function DashboardPage() {
         onUpgrade={() => {
           premiumUpgradeDismissed.current = true;
           setPremiumUpgradeOpen(false);
+          setUpgradeSource("dashboard_upgrade_popup");
           setUpgradeCheckoutOpen(true);
         }}
       />
+      ) : null}
+      {parentLookingOpen && !premiumActive && !premiumUpgradeOpen ? (
+        <PremiumUpgradePopup
+          variant="dashboard"
+          openedFrom="dashboard_parent_looking"
+          onClose={() => setParentLookingOpen(false)}
+          onUpgrade={() => {
+            premiumUpgradeDismissed.current = true;
+            setParentLookingOpen(false);
+            setUpgradeSource("dashboard_parent_looking");
+            setUpgradeCheckoutOpen(true);
+          }}
+        />
       ) : null}
       <PhotoNudgeDialog
         open={photoNudgeOpen && !premiumUpgradeOpen}
@@ -410,112 +430,44 @@ export default function DashboardPage() {
       />
       <main className="min-h-screen bg-cream pb-16">
         <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-          <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)] sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3">
-                <MentorPhoto
-                  name={name}
-                  imageUrl={photoUrl}
-                  size="lg"
-                  rounded="2xl"
-                  showInitials
-                />
-                <div className="min-w-0">
-                  <h1 className="truncate text-[24px] font-semibold tracking-tight text-ink sm:text-[28px]">
-                    {greeting}, {firstName}
-                  </h1>
-                  <p className="mt-1 truncate text-sm text-muted">
-                    {premiumActive ? "Premium · " : ""}
-                    {user.profile?.designation}
-                    {user.profile?.area ? ` · ${user.profile.area}` : ""}
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/board"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-coral px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(255,154,77,0.22)] transition hover:bg-coral-dark"
-              >
-                <Send className="h-3.5 w-3.5" />
-                View parent requirements
-              </Link>
-            </div>
-          </section>
-
-          <div className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
-            <div className="relative min-h-[108px] px-3 py-3 text-left sm:min-h-[118px] sm:px-4 sm:py-4">
-              <button
-                type="button"
-                onClick={() => setDashTab("demos")}
-                className="block w-full text-left"
-                aria-label={
-                  demoAttention > 0
-                    ? `Parent looking, ${demoAttention} demo booked`
-                    : "Parent looking"
-                }
-              >
-                <p className="text-[11px] font-semibold text-muted">Parent looking</p>
-                {demoAttention > 0 ? (
-                  <div className="mt-1 flex items-center gap-2">
-                    <p
-                      className={cn(
-                        "text-2xl font-semibold tabular-nums text-ink sm:text-[28px]",
-                        !premiumActive && "select-none blur-[7px]",
-                      )}
-                      aria-hidden={!premiumActive}
-                    >
-                      {demoAttention}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="relative flex h-2.5 w-2.5 shrink-0">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-80 motion-reduce:animate-none" />
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
-                      </span>
-                      <span className="text-[11px] font-bold leading-tight text-red-600">
-                        Demo booked
-                      </span>
-                    </span>
-                  </div>
-                ) : null}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setDashTab("schedule")}
-              className="min-h-[108px] border-l border-hairline px-3 py-3 text-left transition hover:bg-cream/70 sm:min-h-[118px] sm:px-4 sm:py-4"
-            >
-              <p className="text-[11px] font-semibold text-muted">Open hours</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]">
-                {openCount}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-snug text-muted">
-                {bookedCount ? `${bookedCount} booked` : "Parents can book"}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={openParentList}
-              className="min-h-[108px] border-l border-hairline px-3 py-3 text-left transition hover:bg-cream/70 sm:min-h-[118px] sm:px-4 sm:py-4"
-            >
-              <p className="text-[11px] font-semibold text-muted">Profile views</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-ink sm:text-[28px]">
-                {viewsLoading ? "—" : weekViews}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-snug text-muted">Last 7 days</p>
-            </button>
-          </div>
+          <DashboardHeader
+            name={name}
+            firstName={firstName}
+            greeting={greeting}
+            photoUrl={photoUrl}
+            designation={p?.designation}
+            place={[...new Set([p?.area, p?.city].filter(Boolean))].join(", ")}
+            subjects={[...new Set(p?.subjects ?? [])]}
+            premium={premiumActive}
+            expiresAt={premiumExp}
+            demoAttention={demoAttention}
+            openCount={openCount}
+            bookedCount={bookedCount}
+            weekViews={viewsLoading ? null : weekViews}
+            onParents={() =>
+              premiumActive ? setDashTab("demos") : setParentLookingOpen(true)
+            }
+            onHours={() => setDashTab("schedule")}
+            onViews={openParentList}
+          />
 
           {demoAttention > 0 ? (
             <button
               type="button"
               onClick={() => setDashTab("demos")}
-              className="mt-3 flex w-full items-center justify-between rounded-2xl bg-coral px-4 py-3 text-left text-white shadow-sm"
+              className={cn(
+                "mt-3 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left transition",
+                premiumActive
+                  ? "border border-[#e6d7b0] bg-[#fcf6e8] text-ink hover:bg-[#f8eed6]"
+                  : "bg-coral text-white shadow-sm hover:bg-coral-dark",
+              )}
             >
               <span className="text-sm font-bold">
                 {premiumActive
                   ? `${demoAttention} parent ${demoAttention === 1 ? "request is" : "requests are"} waiting`
                   : `${demoAttention} parent${demoAttention === 1 ? "" : "s"} requested a demo. Upgrade to see who and reply.`}
               </span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           ) : slots.length === 0 ? (
             <button
@@ -524,15 +476,20 @@ export default function DashboardPage() {
                 setDashTab("schedule");
                 openAddSlot();
               }}
-              className="mt-3 flex w-full items-center justify-between rounded-2xl bg-coral px-4 py-3 text-left text-white shadow-sm"
+              className={cn(
+                "mt-3 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left transition",
+                premiumActive
+                  ? "border border-[#e6d7b0] bg-[#fcf6e8] text-ink hover:bg-[#f8eed6]"
+                  : "bg-coral text-white shadow-sm hover:bg-coral-dark",
+              )}
             >
               <span>
                 <span className="block text-sm font-bold">Add hours so parents can book</span>
-                <span className="mt-0.5 block text-[12px] text-white/80">
+                <span className="mt-0.5 block text-[12px] opacity-80">
                   Open slots show on your listing.
                 </span>
               </span>
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 shrink-0" />
             </button>
           ) : null}
 
@@ -541,7 +498,7 @@ export default function DashboardPage() {
               <div
                 role="tablist"
                 aria-label="Dashboard sections"
-                className="flex gap-1 rounded-2xl border border-hairline bg-white p-1 shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
+                className="flex gap-1 rounded-xl border border-hairline bg-white p-1 shadow-[0_8px_24px_rgba(26,35,28,0.05)]"
               >
                 {(
                   [
@@ -574,7 +531,9 @@ export default function DashboardPage() {
                     className={cn(
                       "relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-[12px] font-bold leading-tight transition sm:gap-1.5 sm:px-3 sm:text-[13px]",
                       dashTab === tab.id
-                        ? "bg-coral text-white shadow-sm"
+                        ? premiumActive
+                          ? "bg-ink text-[#e8c36a] shadow-sm"
+                          : "bg-coral text-white shadow-sm"
                         : "text-muted hover:bg-cream hover:text-ink",
                     )}
                   >
@@ -585,7 +544,9 @@ export default function DashboardPage() {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums",
                           dashTab === tab.id
-                            ? "bg-white text-coral-dark"
+                            ? premiumActive
+                              ? "bg-[#e8c36a] text-ink"
+                              : "bg-white text-coral-dark"
                             : "bg-coral-wash text-coral-dark",
                         )}
                       >
@@ -607,7 +568,7 @@ export default function DashboardPage() {
                 </div>
 
                 {dashTab === "schedule" ? (
-                  <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)] sm:p-5">
+                  <section className="rounded-xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)] sm:p-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h2 className="text-lg font-semibold">Weekly slots</h2>
@@ -697,42 +658,7 @@ export default function DashboardPage() {
 
                 {dashTab === "grow" ? (
                   <>
-                    <section className="rounded-2xl border border-hairline bg-white p-4 shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
-                      <h2 className="text-base font-bold text-ink">
-                        Find parents yourself
-                      </h2>
-                      <p className="mt-1 text-sm leading-relaxed text-muted">
-                        {premiumActive
-                          ? "Pitch as many parent posts as you like, and open the parent directory."
-                          : "You can pitch 2 parent posts a day. If a parent accepts, their name stays hidden until Premium."}
-                      </p>
-                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                        <button
-                          type="button"
-                          onClick={openParentList}
-                          className="rounded-xl border border-hairline bg-cream px-3.5 py-3 text-left transition hover:border-ink/20"
-                        >
-                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink">
-                            <Crown className="h-3.5 w-3.5" />
-                            Parent directory
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-ink">
-                            Browse parents and reach out
-                          </p>
-                        </button>
-                        <Link
-                          href="/board"
-                          className="rounded-xl border border-hairline bg-cream px-3.5 py-3 text-left transition hover:border-ink/20"
-                        >
-                          <p className="text-[11px] font-bold uppercase tracking-wide text-ink">
-                            Requirements board
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-ink">
-                            Pitch open parent posts
-                          </p>
-                        </Link>
-                      </div>
-                    </section>
+                    <FindParentsSection premium={premiumActive} onDirectory={openParentList} />
                     <PitchesSection />
                   </>
                 ) : null}
@@ -741,7 +667,14 @@ export default function DashboardPage() {
 
             {/* --------------------------- right column --------------------------- */}
             <aside>
-              <section className="overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
+              <PremiumPlanCard
+                active={premiumActive}
+                onRenew={() => {
+                  setUpgradeSource("premium_card");
+                  setUpgradeCheckoutOpen(true);
+                }}
+              />
+              <section className="overflow-hidden rounded-xl border border-hairline bg-white shadow-[0_8px_24px_rgba(26,35,28,0.05)]">
               {strengthPct < 100 ? (
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
@@ -975,7 +908,7 @@ export default function DashboardPage() {
       />
       <PremiumCheckoutDialog
         open={upgradeCheckoutOpen}
-        source="dashboard_upgrade_popup"
+        source={upgradeSource}
         onOpenChange={setUpgradeCheckoutOpen}
         onSuccess={() => {
           setUpgradeCheckoutOpen(false);
