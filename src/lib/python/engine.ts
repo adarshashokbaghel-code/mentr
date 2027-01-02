@@ -81,7 +81,7 @@ const INITIAL: RuntimeState = { phase: "idle", progress: null, detail: null, sou
 const START_TIMEOUT_MS = 90_000;
 
 const HINTS: Record<string, string> = {
-  EOFError: "Your program called input() but there was nothing left to read. Type your input in the Input box, one value per line.",
+  EOFError: "Your program called input() but there was nothing left to read. Type the answer in the output when the program pauses, or put one value per line in the Input box if your browser shows it.",
   ModuleNotFoundError:
     "Python couldn't find that module. Another file in your account can be imported by its name, such as import notes from notes.py. The standard library and packages like numpy also work.",
   IndentationError: "Check the spaces at the start of the line. Lines in the same block must line up exactly.",

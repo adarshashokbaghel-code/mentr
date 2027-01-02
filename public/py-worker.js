@@ -363,15 +363,26 @@ async function run({ id, code, stdin, packages, maxOutput, inputBuffer, files, f
       },
     });
   } else {
+    // One read() returns one line, like a terminal. The older `stdin` callback let Python
+    // pull every remaining answer while filling its buffer, so later input() calls could
+    // see the wrong line and the output dumped every answer after the first prompt.
     const queue = stdin ? stdin.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n") : [];
+    const enc = new TextEncoder();
+    let pending = new Uint8Array(0);
     py.setStdin({
-      stdin: () => {
-        if (!queue.length) return null;
-        const line = queue.shift();
-        emit("stdin", `${line}\n`);
-        return `${line}\n`;
+      read: (buffer) => {
+        if (!pending.length) {
+          flush();
+          if (!queue.length) return 0;
+          const line = queue.shift();
+          emit("stdin", `${line}\n`);
+          pending = enc.encode(`${line}\n`);
+        }
+        const n = Math.min(pending.length, buffer.length);
+        buffer.set(pending.subarray(0, n));
+        pending = pending.subarray(n);
+        return n;
       },
-      autoEOF: false,
     });
   }
 
