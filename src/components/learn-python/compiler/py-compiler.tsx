@@ -36,7 +36,7 @@ import {
 } from "@/lib/python/config";
 import { trackPythonRun } from "@/lib/python-compiler-track";
 import type { TraceStep } from "@/lib/python/trace";
-import { getPythonEngine, type OutputChunk, type RunResult } from "@/lib/python/engine";
+import { getPythonEngine, supportsInteractiveInput, type OutputChunk, type RunResult } from "@/lib/python/engine";
 import { usePythonRuntime } from "@/lib/python/use-python-runtime";
 import { cn } from "@/lib/utils";
 import {
@@ -65,6 +65,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -86,6 +87,7 @@ export type CompilerDeepLink = {
 };
 
 const CompilerLightContext = createContext(false);
+const noopSubscribe = () => () => undefined;
 
 function useCompilerLight() {
   return useContext(CompilerLightContext);
@@ -192,7 +194,7 @@ function readSplit(): number {
   return saved >= 30 && saved <= 75 ? saved : DEFAULT_SPLIT;
 }
 
-/** Full-page compiler: code on the left, input and output on the right; tabs on small screens. */
+/** Full-page compiler: code on the left, output on the right; tabs on small screens. */
 export function PyCompiler({
   homeHref,
   homeLabel,
@@ -241,9 +243,11 @@ export function PyCompiler({
   const stdinRef = useRef(stdin);
   stdinRef.current = stdin;
   const rt = usePythonRuntime();
+  const interactive = useSyncExternalStore(noopSubscribe, supportsInteractiveInput, () => false);
   const [tabState, setTab] = useState<Tab>("code");
   const showMobileTree = files.enabled;
-  const tab = !showMobileTree && tabState === "files" ? "code" : tabState;
+  const tab =
+    (interactive && tabState === "input") || (!showMobileTree && tabState === "files") ? "code" : tabState;
   const [chunks, setChunks] = useState<OutputChunk[]>([]);
   const [result, setResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -304,7 +308,7 @@ export function PyCompiler({
   const gridRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const needsInput = USES_INPUT.test(code);
-  const inputMissing = needsInput && !stdin.trim();
+  const inputMissing = !interactive && needsInput && !stdin.trim();
 
   useEffect(() => {
     void getPythonEngine().preload().catch(() => undefined);
@@ -355,7 +359,7 @@ export function PyCompiler({
     load(template.code, template.stdin ?? "");
     skipActiveLoad.current = true;
     files.ensureFile(files.activePath || "main.py", template.code);
-    setInputOpen(Boolean(template.stdin) || /\binput\s*\(/.test(template.code));
+    if (!interactive) setInputOpen(Boolean(template.stdin) || /\binput\s*\(/.test(template.code));
     setTab("code");
     setView("output");
     setChunks([]);
@@ -577,7 +581,7 @@ export function PyCompiler({
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [chunks, result]);
+  }, [chunks, result, awaitingInput]);
 
   /** Returns whether the action may go ahead, and whether it used a guest run. */
   function allowRun(kind: "run" | "viz"): { ok: boolean; guest: boolean } {
@@ -611,8 +615,12 @@ export function PyCompiler({
     setTab("output");
     const linked = workspaceSnapshot(filesRef.current, files.activePath, code);
     const r = await getPythonEngine().run(code, {
-      stdin,
-      interactive: false,
+      stdin: interactive ? "" : stdin,
+      interactive,
+      onInputRequest: () => {
+        setAwaitingInput(true);
+        setTab("output");
+      },
       timeoutMs: powerMode ? COMPILER_POWER_TIMEOUT_MS : COMPILER_TIMEOUT_MS,
       maxOutput: powerMode ? COMPILER_POWER_MAX_OUTPUT_CHARS : MAX_OUTPUT_CHARS,
       packages: true,
@@ -709,10 +717,14 @@ export function PyCompiler({
     setVizChunks([]);
     setAwaitingInput(false);
     const linked = workspaceSnapshot(filesRef.current, files.activePath, code);
-    const result = await getPythonEngine().traceCode(code, stdin, {
-      interactive: false,
+    const result = await getPythonEngine().traceCode(code, interactive ? "" : stdin, {
+      interactive,
       files: linked?.files,
       filename: linked?.filename,
+      onInputRequest: () => {
+        setAwaitingInput(true);
+        setTab("output");
+      },
       onOutput: (chunk) => setVizChunks((list) => mergeChunk(list, chunk)),
     });
     if (access.guest && !result.ok && getPythonEngine().getSnapshot().phase === "error") refundGuestRun();
@@ -982,7 +994,7 @@ export function PyCompiler({
         className={cn(
           "grid shrink-0 border-b lg:hidden",
           light ? "border-hairline bg-white" : "border-white/10",
-          showMobileTree ? "grid-cols-4" : "grid-cols-3",
+          showMobileTree ? (interactive ? "grid-cols-3" : "grid-cols-4") : interactive ? "grid-cols-2" : "grid-cols-3",
         )}
         role="tablist"
         aria-label="Compiler views"
@@ -995,7 +1007,7 @@ export function PyCompiler({
             { id: "output", label: view === "viz" ? (tracing ? "Visualize…" : "Visualize") : awaitingInput ? "Output •" : running ? "Output…" : "Output" },
           ] as const
         )
-          .filter((t) => !(!showMobileTree && t.id === "files"))
+          .filter((t) => !(interactive && t.id === "input") && !(!showMobileTree && t.id === "files"))
           .map((t) => (
           <button
             key={t.id}
@@ -1023,7 +1035,7 @@ export function PyCompiler({
       </div>
 
       <div ref={gridRef} className="flex min-h-0 flex-1" style={{ ["--py-split" as string]: `${split}%` }}>
-        <div className={cn("min-h-0 w-full min-w-0 flex-row lg:flex lg:w-[var(--py-split)] lg:shrink-0", tab === "output" || tab === "input" ? "hidden" : "flex")}>
+        <div className={cn("min-h-0 w-full min-w-0 flex-row lg:flex lg:w-[var(--py-split)] lg:shrink-0", tab === "output" || (!interactive && tab === "input") ? "hidden" : "flex")}>
           {files.enabled && files.ready && (showTree || tab === "files") && (
             <PythonExplorer
               light={light}
@@ -1103,9 +1115,10 @@ export function PyCompiler({
         <div
           className={cn(
             "min-h-0 min-w-0 flex-1 flex-col lg:flex",
-            tab === "input" || tab === "output" ? "flex" : "hidden",
+            (!interactive && tab === "input") || tab === "output" ? "flex" : "hidden",
           )}
         >
+          {!interactive && (
           <section
             aria-label="Input"
             className={cn(
@@ -1149,6 +1162,7 @@ export function PyCompiler({
               />
             </div>
           </section>
+          )}
 
         <section
           aria-label={view === "viz" ? "Visualize" : "Output"}
@@ -1214,7 +1228,7 @@ export function PyCompiler({
                   light={light}
                   code={traceCode}
                   steps={trace}
-                  stale={code !== traceCode || stdin !== traceStdin}
+                  stale={code !== traceCode || (!interactive && stdin !== traceStdin)}
                   onLine={setVizLine}
                 />
               ) : null}
@@ -1237,7 +1251,7 @@ export function PyCompiler({
               chunks={chunks}
               result={result}
               running={running}
-              interactive={false}
+              interactive={interactive}
               awaitingInput={awaitingInput}
               onSubmitInput={submitInput}
               onGoToLine={(l) => {
@@ -1245,6 +1259,11 @@ export function PyCompiler({
                 setTab("code");
               }}
             />
+            {awaitingInput && (
+              <p className={cn("mt-2 font-sans text-[12.5px]", light ? "text-muted" : "text-white/50")}>
+                Type the answer and press Enter.
+              </p>
+            )}
           </div>
           )}
         </section>

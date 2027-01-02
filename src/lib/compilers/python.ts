@@ -97,7 +97,7 @@ export const PYTHON_COMPILER: CompilerDef = {
         kicker: "Phone & tablet",
         heading: "A Python compiler for mobile that actually fits the screen",
         paragraphs: [
-          "Most online compilers squeeze a desktop layout onto a phone. Here the same compiler switches to three tabs: Code, Input and Output. Pressing Run jumps to the output, and tapping an error line takes you back to the code.",
+          "Most online compilers squeeze a desktop layout onto a phone. Here the same compiler switches to tabs: Code, Output, and Files. Pressing Run jumps to the output, and tapping an error line takes you back to the code. Older browsers that need a prefilled Input box also show an Input tab.",
           "It runs in Chrome on Android and Safari on iPhone and iPad, with nothing to install. Text is 16 px on phones so the browser doesn't zoom in when you type.",
         ],
       },
@@ -173,7 +173,7 @@ export const PYTHON_COMPILER: CompilerDef = {
     },
     {
       question: "Can I use it on my phone?",
-      answer: "Yes. It works in Chrome on Android and Safari on iPhone and iPad. On small screens it switches to Code, Input and Output tabs with a Run button near your thumb. The first visit downloads about 6.3 MB; after that it loads from cache.",
+      answer: "Yes. It works in Chrome on Android and Safari on iPhone and iPad. On small screens it switches to Code, Output and Files tabs with a Run button near your thumb. Older browsers also show an Input tab. The first visit downloads about 6.3 MB; after that it loads from cache.",
     },
     {
       question: "Can I use numpy, pandas or other libraries?",

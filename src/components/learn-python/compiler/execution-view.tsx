@@ -268,7 +268,7 @@ function explainLine(source: string, event: string | undefined, state: TraceStep
     const value = lookup(assigned[1], state);
     return value !== undefined ? `${assigned[1]} now holds ${value}.` : `The value is stored in ${assigned[1]}.`;
   }
-  if (src.includes("input(")) return "input() reads the next line from the input box and the program continues with that text.";
+  if (src.includes("input(")) return "input() waits for a line — type it in the output, or from the Input box on older browsers — then the program continues with that text.";
   return "Python runs this line, then moves to the next one.";
 }
 

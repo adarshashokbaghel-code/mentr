@@ -727,7 +727,7 @@ emitFigures(py, id)    # savefig → post({ type: "figure", mime: "image/png", d
             <Table
               head={["", "Desktop (≥ 1024 px)", "Phone"]}
               rows={[
-                ["Layout", "Code left, input and output right", "Tabs: Code · Input · Output"],
+                ["Layout", "Code left, output right", "Tabs: Code · Files · Output"],
                 ["Resize", "Drag the divider (30–75%). Saved; double-click resets", "Full-width panes"],
                 ["Run", "Button in the header, or Ctrl/⌘ + Enter", "Big button in a bottom bar, inside the safe area"],
                 ["After Run", "Output streams in on the right", "Switches to the Output tab automatically"],
