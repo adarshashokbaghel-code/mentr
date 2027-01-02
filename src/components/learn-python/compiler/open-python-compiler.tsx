@@ -14,7 +14,7 @@ function CompilerFrame({
   return (
     <div
       id="compiler"
-      className="h-[calc(100dvh-2.75rem)] max-h-[calc(100dvh-2.75rem)] overflow-hidden sm:h-[calc(100dvh-2.5rem)] sm:max-h-[calc(100dvh-2.5rem)]"
+      className="h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] overflow-hidden sm:h-[calc(100dvh-2.5rem)] sm:max-h-[calc(100dvh-2.5rem)]"
     >
       {children}
     </div>

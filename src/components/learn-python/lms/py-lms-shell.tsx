@@ -155,7 +155,13 @@ export function PyLmsShell({ children }: { children: ReactNode }) {
           </Link>
         </header>
 
-        <main id="py-lms-main" className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <main
+          id="py-lms-main"
+          className={cn(
+            "relative min-h-0 flex-1 overflow-x-hidden overscroll-contain",
+            pathname === PY_COMPILER_PATH ? "overflow-hidden" : "overflow-y-auto",
+          )}
+        >
           {children}
         </main>
         <MobileNav pathname={pathname} lessonsOpen={drawerOpen} onOpenLessons={() => setDrawerOpen(true)} />

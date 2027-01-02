@@ -1,5 +1,5 @@
 const KEY = "mentr:pycompiler:guest-runs";
-const GUEST_RUNS = 2;
+const GUEST_RUNS = 5;
 
 /** Mirrors storage so the count still holds when localStorage is blocked. */
 let memory = 0;

@@ -6,5 +6,9 @@ export const metadata: Metadata = {
 };
 
 export default function LearnPythonCompilerPage() {
-  return <PyCompiler />;
+  return (
+    <div className="h-full min-h-0">
+      <PyCompiler />
+    </div>
+  );
 }
