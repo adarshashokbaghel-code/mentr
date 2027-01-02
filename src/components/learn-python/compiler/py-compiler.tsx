@@ -48,6 +48,7 @@ import {
   Play,
   FolderPlus,
   Moon,
+  MoreHorizontal,
   PanelLeft,
   Square,
   Sun,
@@ -191,7 +192,7 @@ function readSplit(): number {
   return saved >= 30 && saved <= 75 ? saved : DEFAULT_SPLIT;
 }
 
-/** Full-page compiler: code (and input) on the left, output on the right; tabs on small screens. */
+/** Full-page compiler: code on the left, input and output on the right; tabs on small screens. */
 export function PyCompiler({
   homeHref,
   homeLabel,
@@ -767,7 +768,7 @@ export function PyCompiler({
     <button
       type="button"
       onClick={() => getPythonEngine().stop()}
-      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#c2410c] px-4 text-[13px] font-semibold text-white transition hover:bg-[#a83a0b]"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#c2410c] px-3 text-[12.5px] font-semibold text-white transition hover:bg-[#a83a0b] sm:h-9 sm:px-4 sm:text-[13px]"
     >
       <Square className="h-3 w-3 fill-current" /> Stop
     </button>
@@ -776,7 +777,7 @@ export function PyCompiler({
       type="button"
       onClick={run}
       title="Run (Ctrl/⌘ + Enter)"
-      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3d84c6] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(61,132,198,0.35)] transition hover:bg-[#2f6fad]"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3d84c6] px-3 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_rgba(61,132,198,0.35)] transition hover:bg-[#2f6fad] sm:h-9 sm:px-4 sm:text-[13px]"
     >
       <Play className="h-3 w-3 fill-current" /> Run
     </button>
@@ -792,7 +793,7 @@ export function PyCompiler({
       disabled={tracing}
       title="Step through this program in the output pane"
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-md border px-3.5 text-[13px] font-medium transition disabled:opacity-60",
+        "inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-[12px] font-medium transition disabled:opacity-60 sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-[13px]",
         view === "viz"
           ? light
             ? "border-[#3d84c6]/40 bg-[#3d84c6]/10 text-[#2f6fad]"
@@ -809,26 +810,28 @@ export function PyCompiler({
   return (
     <CompilerLightContext.Provider value={light}>
     <div data-theme={theme} className={cn("py-compiler py-ide relative flex h-full min-h-0 flex-col", light ? "bg-[#e7eef6] text-ink" : "bg-[#101820] text-white")}>
-      <header className={cn("relative z-[100] flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-2.5 backdrop-blur-xl sm:px-5", light ? "border-white/60 bg-white/55" : "border-white/10 bg-white/5")}>
+      <header className={cn("relative z-[100] flex shrink-0 items-center gap-1.5 border-b px-2 py-1.5 backdrop-blur-xl sm:flex-wrap sm:gap-x-3 sm:gap-y-2 sm:px-5 sm:py-2.5", light ? "border-white/60 bg-white/55" : "border-white/10 bg-white/5")}>
         {homeHref ? (
           <a
             href={homeHref}
             aria-label={homeLabel}
             title={homeLabel}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white transition hover:bg-[#2f6fad]"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white transition hover:bg-[#2f6fad] sm:h-9 sm:w-9"
           >
-            <Terminal className="h-4 w-4" />
+            <Terminal className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </a>
         ) : (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white">
-            <Terminal className="h-4 w-4" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#3d84c6] text-white sm:h-9 sm:w-9">
+            <Terminal className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[16px] font-extrabold leading-tight">{homeHref ? "Online Python Compiler" : "Python compiler"}</h1>
-          <RuntimeLabel />
+          <h1 className="truncate text-[13px] font-extrabold leading-tight sm:text-[16px]">{homeHref ? "Online Python Compiler" : "Python compiler"}</h1>
+          <div className="hidden sm:block">
+            <RuntimeLabel />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:flex-wrap sm:gap-1.5">
           <CompilerIdeMenu
             light={light}
             onOpenFile={() => void onOpenFile()}
@@ -851,7 +854,7 @@ export function PyCompiler({
             onClick={togglePowerMode}
             title={powerMode ? "Power mode on (120s runs)" : "Power mode off — click for longer data/ML runs"}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition",
+              "hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition sm:inline-flex",
               powerMode
                 ? "bg-[#3d84c6] text-white"
                 : light
@@ -867,7 +870,7 @@ export function PyCompiler({
             onClick={onCreateFolder}
             disabled={locked}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition disabled:opacity-50",
+              "hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition disabled:opacity-50 sm:inline-flex",
               light
                 ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]"
                 : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
@@ -876,14 +879,16 @@ export function PyCompiler({
             <FolderPlus className="h-3.5 w-3.5 opacity-70" />
             <span className="hidden md:inline">Create folder</span>
           </button>
-          <ThemeToggle light={light} onToggle={toggleTheme} />
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle light={light} onToggle={toggleTheme} />
+          </span>
           <button
             type="button"
             onClick={() => setTourOpen(true)}
             aria-label="How it works"
             title="How it works"
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-md border text-[13px] font-semibold transition",
+              "hidden h-9 w-9 items-center justify-center rounded-md border text-[13px] font-semibold transition sm:flex",
               light
                 ? "border-black/[0.1] bg-white/50 text-[#4a5a6a] hover:bg-white/80 hover:text-ink"
                 : "border-white/12 bg-white/[0.04] text-white/60 hover:bg-white/10 hover:text-white",
@@ -891,6 +896,15 @@ export function PyCompiler({
           >
             ?
           </button>
+          <CompilerMoreMenu
+            light={light}
+            powerMode={powerMode}
+            locked={locked}
+            onPower={togglePowerMode}
+            onFolder={onCreateFolder}
+            onTheme={toggleTheme}
+            onTour={() => setTourOpen(true)}
+          />
           <span className="ml-1 hidden items-center gap-1.5 sm:flex">{vizBtn}{runBtn}</span>
         </div>
       </header>
@@ -990,7 +1004,7 @@ export function PyCompiler({
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              "relative py-2.5 text-[13px] font-bold transition",
+              "relative py-2 text-[12px] font-bold transition sm:py-2.5 sm:text-[13px]",
               tab === t.id
                 ? light
                   ? "text-ink"
@@ -1009,7 +1023,7 @@ export function PyCompiler({
       </div>
 
       <div ref={gridRef} className="flex min-h-0 flex-1" style={{ ["--py-split" as string]: `${split}%` }}>
-        <div className={cn("min-h-0 w-full min-w-0 flex-row lg:flex lg:w-[var(--py-split)] lg:shrink-0", tab === "output" ? "hidden" : "flex")}>
+        <div className={cn("min-h-0 w-full min-w-0 flex-row lg:flex lg:w-[var(--py-split)] lg:shrink-0", tab === "output" || tab === "input" ? "hidden" : "flex")}>
           {files.enabled && files.ready && (showTree || tab === "files") && (
             <PythonExplorer
               light={light}
@@ -1065,42 +1079,6 @@ export function PyCompiler({
               activeLine={activeLine}
             />
           </section>
-
-          <section className={cn("shrink-0 border-t lg:block", light ? "border-hairline bg-[#e7f1fb]" : "border-white/10", tab === "input" ? "flex min-h-0 flex-1 flex-col" : "hidden")}>
-            <button
-              type="button"
-              onClick={() => setInputOpen((o) => !o)}
-              className={cn(
-                "hidden w-full items-center gap-2 px-4 py-2 text-left font-mono text-[10.5px] uppercase tracking-[0.14em] transition lg:flex",
-                light ? "text-muted hover:text-ink" : "text-white/50 hover:text-white",
-              )}
-              aria-expanded={inputOpen}
-            >
-              <Keyboard className="h-3.5 w-3.5" /> Input (stdin)
-              {inputMissing && <span className="normal-case tracking-normal text-[#c2410c]">· your code uses input()</span>}
-              <ChevronDown className={cn("ml-auto h-3.5 w-3.5 transition", inputOpen && "rotate-180")} />
-            </button>
-            <div className={cn("min-h-0 flex-1 flex-col px-4 pb-3 pt-3 lg:pt-0", inputOpen ? "flex" : "flex lg:hidden")}>
-              <p className={cn("mb-2 text-[12.5px] leading-snug", light ? "text-muted" : "text-white/55")}>
-                Each line is one answer for <code className="text-[#c2410c]">input()</code>, in order.
-              </p>
-              <textarea
-                value={stdin}
-                onChange={(e) => setStdin(e.target.value)}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoCorrect="off"
-                aria-label="Program input, one line per input() call"
-                placeholder={"Aarav\n12"}
-                className={cn(
-                  "min-h-[96px] w-full flex-1 resize-none rounded-none border px-3 py-2 font-mono text-[16px] leading-[1.6] outline-none sm:text-[13px] lg:h-[110px] lg:flex-none",
-                  light
-                    ? "border-hairline bg-white text-ink placeholder:text-muted/50 focus:border-ink/30"
-                    : "border-white/15 bg-[#121a24] text-white placeholder:text-white/25 focus:border-white/40",
-                )}
-              />
-            </div>
-          </section>
           </div>
         </div>
 
@@ -1121,6 +1099,56 @@ export function PyCompiler({
             light ? "bg-hairline" : "bg-white/10",
           )}
         />
+
+        <div
+          className={cn(
+            "min-h-0 min-w-0 flex-1 flex-col lg:flex",
+            tab === "input" || tab === "output" ? "flex" : "hidden",
+          )}
+        >
+          <section
+            aria-label="Input"
+            className={cn(
+              "shrink-0 lg:block",
+              light ? "border-hairline bg-[#e7f1fb]" : "border-white/10 bg-[#121a24]",
+              tab === "input" ? "flex min-h-0 flex-1 flex-col" : "hidden",
+              "lg:border-b",
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => setInputOpen((o) => !o)}
+              className={cn(
+                "hidden h-9 w-full items-center gap-2 border-b px-4 text-left font-mono text-[10.5px] uppercase tracking-[0.14em] transition lg:flex",
+                light ? "border-hairline text-muted hover:text-ink" : "border-white/10 text-white/50 hover:text-white",
+              )}
+              aria-expanded={inputOpen}
+            >
+              <Keyboard className="h-3.5 w-3.5" /> Input (stdin)
+              {inputMissing && <span className="normal-case tracking-normal text-[#c2410c]">· your code uses input()</span>}
+              <ChevronDown className={cn("ml-auto h-3.5 w-3.5 transition", inputOpen && "rotate-180")} />
+            </button>
+            <div className={cn("min-h-0 flex-1 flex-col px-4 pb-3 pt-3", inputOpen ? "flex" : "flex lg:hidden")}>
+              <p className={cn("mb-2 text-[12.5px] leading-snug", light ? "text-muted" : "text-white/55")}>
+                Each line is one answer for <code className="text-[#c2410c]">input()</code>, in order.
+              </p>
+              <textarea
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                aria-label="Program input, one line per input() call"
+                placeholder={"Aarav\n12"}
+                className={cn(
+                  "min-h-[96px] w-full flex-1 resize-none rounded-none border px-3 py-2 font-mono text-[16px] leading-[1.6] outline-none sm:text-[13px] lg:h-[110px] lg:flex-none",
+                  light
+                    ? "border-hairline bg-white text-ink placeholder:text-muted/50 focus:border-ink/30"
+                    : "border-white/15 bg-[#121a24] text-white placeholder:text-white/25 focus:border-white/40",
+                )}
+              />
+            </div>
+          </section>
 
         <section
           aria-label={view === "viz" ? "Visualize" : "Output"}
@@ -1220,6 +1248,7 @@ export function PyCompiler({
           </div>
           )}
         </section>
+        </div>
       </div>
 
       {tourOpen && (
@@ -1265,9 +1294,9 @@ export function PyCompiler({
         />
       )}
       <CompilerPromo />
-      <div className={cn("shrink-0 border-t px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden", light ? "border-hairline bg-white" : "border-white/10 bg-[#1c2836]")}>
-        <div className="flex items-center gap-2">
-          <p className={cn("min-w-0 flex-1 truncate font-mono text-[11px]", light ? "text-muted" : "text-white/45")}>Runs on your device · free</p>
+      <div className={cn("shrink-0 border-t px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] sm:hidden", light ? "border-hairline bg-white" : "border-white/10 bg-[#1c2836]")}>
+        <div className="flex items-center gap-1.5">
+          <p className={cn("min-w-0 flex-1 truncate font-mono text-[10px]", light ? "text-muted" : "text-white/45")}>Runs on your device · free</p>
           {vizBtn}
           {runBtn}
         </div>
@@ -1288,6 +1317,90 @@ function PaneTitle({ children, className }: { children: ReactNode; className?: s
       )}
     >
       {children}
+    </div>
+  );
+}
+
+function CompilerMoreMenu({
+  light,
+  powerMode,
+  locked,
+  onPower,
+  onFolder,
+  onTheme,
+  onTour,
+}: {
+  light: boolean;
+  powerMode: boolean;
+  locked: boolean;
+  onPower: () => void;
+  onFolder: () => void;
+  onTheme: () => void;
+  onTour: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const item = cn(
+    "flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px] font-medium transition disabled:opacity-40",
+    light ? "hover:bg-[#e7f1fb]" : "hover:bg-white/8",
+  );
+
+  return (
+    <div ref={ref} className="relative sm:hidden">
+      <button
+        type="button"
+        aria-label="More compiler actions"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          "flex h-8 w-8 items-center justify-center rounded-md transition",
+          light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
+          open && (light ? "bg-black/[0.08]" : "bg-white/12 text-white"),
+        )}
+      >
+        <MoreHorizontal className="h-4 w-4" />
+      </button>
+      {open ? (
+        <div
+          className={cn(
+            "absolute right-0 top-[calc(100%+6px)] z-[120] min-w-[180px] overflow-hidden rounded-lg border py-1 shadow-lg",
+            light ? "border-hairline bg-white text-ink" : "border-white/10 bg-[#15202c] text-white",
+          )}
+        >
+          <button type="button" className={item} onClick={() => { onPower(); setOpen(false); }}>
+            <Zap className="h-3.5 w-3.5 opacity-70" />
+            {powerMode ? "Power mode on" : "Power mode"}
+          </button>
+          <button type="button" className={item} disabled={locked} onClick={() => { onFolder(); setOpen(false); }}>
+            <FolderPlus className="h-3.5 w-3.5 opacity-70" />
+            Create folder
+          </button>
+          <button type="button" className={item} onClick={() => { onTheme(); setOpen(false); }}>
+            {light ? <Moon className="h-3.5 w-3.5 opacity-70" /> : <Sun className="h-3.5 w-3.5 opacity-70" />}
+            {light ? "Dark mode" : "Light mode"}
+          </button>
+          <button type="button" className={item} onClick={() => { onTour(); setOpen(false); }}>
+            How it works
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

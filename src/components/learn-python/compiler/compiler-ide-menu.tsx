@@ -54,16 +54,18 @@ function Menu({
     <div ref={ref} className="relative">
       <button
         type="button"
+        aria-label={label}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition",
+          "inline-flex h-8 items-center gap-1 rounded-md px-2 text-[12px] font-medium transition sm:h-9 sm:gap-1.5 sm:px-3 sm:text-[13px]",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
           open && (light ? "bg-black/[0.08]" : "bg-white/12 text-white"),
         )}
       >
         {icon}
         <span className="hidden sm:inline">{label}</span>
-        <ChevronDown className={cn("h-3 w-3 opacity-60 transition", open && "rotate-180")} />
+        <ChevronDown className={cn("hidden h-3 w-3 opacity-60 transition sm:block", open && "rotate-180")} />
       </button>
       {open ? (
         <div
@@ -214,8 +216,9 @@ export function CompilerIdeMenu({
         onClick={onShare}
         disabled={sharing}
         title={sharedUrl || "Share link"}
+        aria-label={sharedUrl ? "Link ready" : "Share"}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition disabled:opacity-60",
+          "inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-medium transition disabled:opacity-60 sm:h-9 sm:w-auto sm:px-3 sm:text-[13px]",
           light ? "bg-black/[0.04] text-[#3a4553] hover:bg-black/[0.07]" : "bg-white/[0.06] text-white/75 hover:bg-white/10 hover:text-white",
         )}
       >

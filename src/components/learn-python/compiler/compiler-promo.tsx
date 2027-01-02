@@ -57,7 +57,7 @@ export function CompilerPromo({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        "pointer-events-auto absolute bottom-[4.5rem] right-2.5 z-30 w-[min(18.75rem,calc(100%-4.25rem))] sm:bottom-4 sm:right-4 sm:w-[min(24rem,calc(100%-1.5rem))]",
+        "pointer-events-auto absolute bottom-[3.75rem] right-2 z-30 w-[min(16.5rem,calc(100%-1.25rem))] sm:bottom-4 sm:right-4 sm:w-[min(24rem,calc(100%-1.5rem))]",
         className,
       )}
     >
@@ -84,13 +84,13 @@ export function CompilerPromo({ className }: { className?: string }) {
             <h2 className="pr-6 text-[14px] font-extrabold leading-tight tracking-tight text-[#163e66] sm:text-[16px]">
               Python tutors online
             </h2>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#3d6288] sm:mt-1 sm:text-[12px]">
+            <p className="mt-0.5 hidden text-[11px] leading-snug text-[#3d6288] sm:mt-1 sm:block sm:text-[12px]">
               {total > 0 ? `${total} verified coding tutors` : "Verified coding tutors"} for Class 11, Class 12
               practicals, and beginners.
             </p>
 
             {tutors.length > 0 ? (
-              <div className="mt-2 sm:mt-3">
+              <div className="mt-2 hidden sm:mt-3 sm:block">
                 <div className="flex items-center pl-0.5">
                   {tutors.map((tutor, index) => (
                     <a
