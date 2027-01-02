@@ -243,9 +243,20 @@ export default function DashboardPage() {
       : user.premiumMentorStatus === "verified" &&
         user.mentrPremium?.type !== "premium";
 
-    const openedFromDemo =
-      typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).has("demo");
+    const params =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const openedFromDemo = Boolean(params?.has("demo"));
+    const openedFromUpgrade = params?.get("upgrade") === "1";
+    if (!isPremium && openedFromUpgrade) {
+      premiumUpgradeDismissed.current = true;
+      setPhotoNudgeOpen(false);
+      setPremiumUpgradeOpen(false);
+      setUpgradeSource("who_viewed");
+      setUpgradeCheckoutOpen(true);
+      return;
+    }
     if (!isPremium && !premiumUpgradeDismissed.current && !openedFromDemo) {
       setPhotoNudgeOpen(false);
       const timer = window.setTimeout(() => setPremiumUpgradeOpen(true), 700);
